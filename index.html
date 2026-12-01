@@ -7369,13 +7369,13 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
     var soltar=function(){ ativas--; var prox=espera.shift(); if(prox) prox(); };
     sb.rpc=function(nome,args,opcoes){
       if(!PESADAS[nome]) return original.apply(null,arguments);
-      var p=null;
+      var p=null, passos=[];   // 📄 MIL-LINHAS-0112: .order()/.range()/.limit() pedidos em cima da chamada (sbTudo, página por página)
       // como a consulta do supabase-js, só sai quando alguém espera por ela (await/then)
       var ir=function(){
         if(!p) p=new Promise(function(ok,falha){
           var rodar=function(){
             ativas++;
-            var q; try{ q=Promise.resolve(original(nome,args,opcoes)); }catch(e){ q=Promise.reject(e); }
+            var q; try{ var b=original(nome,args,opcoes); passos.forEach(function(s){ b=b[s[0]].apply(b,s[1]); }); q=Promise.resolve(b); }catch(e){ q=Promise.reject(e); }
             var solto=false, liberar=function(){ if(!solto){ solto=true; soltar(); } };
             var relogio=setTimeout(liberar,20000);   // pendurou? em 20 s a vaga volta pra fila (a resposta, se vier, chega igual)
             q.then(function(r){ clearTimeout(relogio); liberar(); ok(r); },function(e){ clearTimeout(relogio); liberar(); falha(e); });
@@ -7384,7 +7384,9 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
         });
         return p;
       };
-      return { then:function(a,b){ return ir().then(a,b); }, catch:function(b){ return ir().catch(b); }, finally:function(f){ return ir().finally(f); } };
+      var obj={ then:function(a,b){ return ir().then(a,b); }, catch:function(b){ return ir().catch(b); }, finally:function(f){ return ir().finally(f); } };
+      ['order','range','limit'].forEach(function(m){ obj[m]=function(){ passos.push([m,arguments]); return obj; }; });
+      return obj;
     };
     window.SB_PESADAS_MAX=MAX;
   }catch(e){}
@@ -30335,6 +30337,9 @@ async function sbTudo(montar){
     const d=(r&&r.data)||[];
     if(!d.length) break;
     todos=todos.concat(d); de+=d.length;
+    // 📄 MIL-LINHAS-0112: quando a consulta pede a contagem ({count:'exact'}), o servidor diz o total: chegou tudo, pára
+    // (sem a consulta vazia a mais — nas funções pesadas do painel ela custava de 1 a 3 s).
+    if(r&&typeof r.count==='number'&&r.count>=0&&todos.length>=r.count) break;
     // ⚡ 29/09: se uma página JÁ veio cheia (1000), o servidor entrega 1000 por vez — então uma página mais curta
     // depois dela é o fim, e a consulta vazia a mais (até 1,5 s no pico) não sai. Se nenhuma veio cheia (servidor
     // com limite menor que 1000, ou tudo coube na 1ª), continua como antes: pede até vir vazia. Nunca perde linha.
@@ -34706,7 +34711,9 @@ function tipoRealAssinante(a){
 async function loadAss(){
   let data;
   try{
-    const r=await sb.from('assinantes').select('*').order('criado_em',{ascending:false});
+    // 📄 MIL-LINHAS-0112: o banco entrega 1.000 linhas por consulta e já são mais de 1.200 cadastros — lida de uma vez só,
+    // a lista perdia os mais ANTIGOS (os assinantes de mais tempo sumiam da tela e da busca). Agora lê página por página.
+    const r=await sbTudo(function(){ return sb.from('assinantes').select('*').order('criado_em',{ascending:false}).order('id',{ascending:false}); });
     if(r.error){console.error('loadAss erro:',r.error);const w=document.getElementById('lista-ass');if(w)w.innerHTML='<div class="es" style="color:#b45309;">⚠️ Erro: '+(r.error.message||'desconhecido')+'</div>';return;}
     data=r.data;
   }catch(e){console.error(e);const w=document.getElementById('lista-ass');if(w)w.innerHTML='<div class="es" style="color:#b45309;">⚠️ Erro ao carregar.</div>';return;}
@@ -35160,7 +35167,8 @@ async function loadAbandonados(opcoes){
     // fica na lista com a etiqueta 🔁) e `pedido_convertido`. Antes a aba escondia TODO carrinho de quem já tinha comprado
     // alguma vez (26 em 7 dias, R$ 10 mil) e a lista de "quem já comprou" dependia da aba Pedidos de CADA navegador —
     // por isso cada computador via uma lista diferente. Agora é a mesma lista em qualquer navegador.
-    const {data,error}=await sb.rpc('admin_carrinhos_abandonados',{p_dias:30});
+    // 📄 MIL-LINHAS-0112: mês forte passa de 1.000 carrinhos e o banco entrega 1.000 por consulta — lê página por página.
+    const {data,error}=await sbTudo(function(){ return sb.rpc('admin_carrinhos_abandonados',{p_dias:30},{count:'exact'}).order('atualizado_em',{ascending:false}).order('id'); });
     if(error){console.error(error);w.innerHTML='<div class="es" style="color:#b45309;">⚠️ Erro: '+error.message+'</div>';return;}
     
     window.AB_DADOS=Array.isArray(data)?data:[];
@@ -40053,7 +40061,8 @@ async function loadDados(){
   // plástico R$ 13,50) + R$5 frete − R$1,50 emb.)
   let _lucro30=0,_lucroMes=0,_lucroTot=0,_mercadoMes=0,_dcMes=0,_nMercado=0,_nDc=0,_dinheiroMes=0,_nDin=0;
   try{
-    const {data:_peds}=await sb.from('pedidos_loja').select('valor_kit,kit_preco,valor_balm,valor_gel,valor_spray,valor_plano,kit_unidades,gold_qtd,black_qtd,numbgold_qtd,numb_qtd,brinde_gold,brinde_black,brinde_numbgold,brinde_numb,balm_qtd,brinde_balm,gel_qtd,spray_qtd,pagamento,valor_total,confirmado_em,criado_em,pix_conta'+(window.T0112?',gold99_qtd,brinde_gold99':'')/*MODELOS-0112*/).eq('status','confirmado');
+    // 📄 MIL-LINHAS-0112: são mais de 1.400 pedidos confirmados e o banco entrega 1.000 por consulta — a soma saía a menor.
+    const {data:_peds}=await sbTudo(function(){ return sb.from('pedidos_loja').select('valor_kit,kit_preco,valor_balm,valor_gel,valor_spray,valor_plano,kit_unidades,gold_qtd,black_qtd,numbgold_qtd,numb_qtd,brinde_gold,brinde_black,brinde_numbgold,brinde_numb,balm_qtd,brinde_balm,gel_qtd,spray_qtd,pagamento,valor_total,confirmado_em,criado_em,pix_conta'+(window.T0112?',gold99_qtd,brinde_gold99':'')/*MODELOS-0112*/).eq('status','confirmado').order('id'); });
     const _ag=new Date(); const _ini30=new Date(Date.now()-30*86400000); const _iniMes=new Date(_ag.getFullYear(),_ag.getMonth(),1);
     (_peds||[]).forEach(function(p){
       const dt=new Date(p.confirmado_em||p.criado_em);
@@ -42680,7 +42689,8 @@ function chV3Carregar(forcar){
   if(typeof sb==='undefined'||!sb||typeof sb.rpc!=='function'){ window.CH_V3={ok:false,erro:'sem conexão com o banco',em:Date.now()}; try{ chAgendar(); }catch(e){} return Promise.resolve(false); }
   var pega=function(e){ return {data:null,error:{message:String((e&&e.message)||e)}}; };
   var p1, p2;
-  try{ p1=Promise.resolve(sb.rpc('chamar_hoje_lista')); }catch(e){ p1=Promise.resolve(pega(e)); }
+  // 📄 MIL-LINHAS-0112: se a lista passar de 1.000 pessoas, vem inteira (página por página, na ordem do banco)
+  try{ p1=Promise.resolve(sbTudo(function(){ return sb.rpc('chamar_hoje_lista',{},{count:'exact'}).order('ordem'); })); }catch(e){ p1=Promise.resolve(pega(e)); }
   try{ p2=Promise.resolve(sb.rpc('pessoa_estado_resumo')); }catch(e){ p2=Promise.resolve(pega(e)); }
   // ⚡ 29/10: os cards desenham assim que a LISTA chega; o resumo do ⏸ (pessoa_estado_resumo) entra depois sem segurar a tela
   try{ p1.then(function(r1){ var l=(r1&&!r1.error&&Array.isArray(r1.data))?r1.data:null; if(l&&l.length){ var A=window.CH_V3; window.CH_V3={ok:true,lista:l,resumo:(A&&A.ok&&A.resumo)||[],em:Date.now(),erro:'',aviso:'',parcial:true}; try{ chAgendar(); }catch(e){} } },function(){}); }catch(e){}
@@ -42719,7 +42729,9 @@ function chV3EstadoCarregar(forcar){
   var E=window.CH_V3_ESTADO;
   if(!forcar&&E&&E.em&&(Date.now()-E.em)<(E.ok?5*60000:60000)) return Promise.resolve(false);
   if(typeof sb==='undefined'||!sb||typeof sb.rpc!=='function') return Promise.resolve(false);
-  var q; try{ q=Promise.resolve(sb.rpc('pessoa_estado')); }catch(e){ q=Promise.reject(e); }
+  // 📄 MIL-LINHAS-0112: já são quase 2.000 pessoas e o banco entrega 1.000 por consulta — as últimas (varejo, adormecido, parte
+  // do esperando) ficavam sem estado. Lê página por página, na MESMA ordem do banco (prioridade, evento mais novo), desempatada pela pessoa.
+  var q; try{ q=sbTudo(function(){ return sb.rpc('pessoa_estado',{},{count:'exact'}).order('prioridade').order('evento_em',{ascending:false,nullsFirst:false}).order('pessoa'); }); }catch(e){ q=Promise.reject(e); }
   window._chV3EstP=q.then(function(r){
     if(!r||r.error||!Array.isArray(r.data)){ window.CH_V3_ESTADO={ok:false,erro:(r&&r.error&&r.error.message)||'o banco não respondeu',em:Date.now()}; return false; }
     var mapa={};
@@ -43240,7 +43252,9 @@ async function carteiraCarregar(){
   window.CARTEIRA={}; window.CARTEIRA_RESUMO=null; window.CARTEIRA_OK=false;
   window.CARTEIRA_FIM=false;   // 📊 19/10: enquanto o servidor não responde, os 4 cards de situação mostram "…"
   let r1=null,r2=null;
-  try{ const rr=await Promise.all([sb.rpc('carteira_clientes'),sb.rpc('carteira_resumo')]); r1=rr[0]; r2=rr[1]; }
+  // 📄 MIL-LINHAS-0112: a carteira já passa de 900 clientes e o banco entrega 1.000 por consulta — lê página por página
+  // (com a contagem pedida: enquanto couber numa página, continua sendo 1 chamada só).
+  try{ const rr=await Promise.all([sbTudo(function(){ return sb.rpc('carteira_clientes',{},{count:'exact'}).order('telefone').order('primeiro_em').order('nome'); }),sb.rpc('carteira_resumo')]); r1=rr[0]; r2=rr[1]; }
   catch(e){ console.warn('carteira (rede):',e); window.CARTEIRA_FIM=true; return; }
   if(r1&&r1.error) console.warn('carteira_clientes:',r1.error.message);
   else if(r1&&Array.isArray(r1.data)){
@@ -45195,15 +45209,20 @@ async function _creditarPremioGanhador(rifaId){
     const cpf=String(r.ganhador_cpf||'').replace(/\D/g,'');
     // Procura a conta do ganhador comparando só os DÍGITOS (telefone pode estar salvo
     // formatado em um lugar e cru em outro). Casa por CPF primeiro, depois telefone.
-    let ass=null;
+    // 📄 MIL-LINHAS-0112: são mais de 1.200 contas e o banco entrega 1.000 por consulta — lida de uma vez só, a conta do
+    // ganhador podia ficar de fora e o painel criava uma conta repetida. Lê todas; se a leitura falhar, pára sem creditar.
+    let ass=null, _leuContas=false;
     try{
-      const {data:cands}=await sb.from('assinantes').select('id,nome,brinde_saldo,usuario,telefone,cpf');
+      const _rc=await sbTudo(function(){ return sb.from('assinantes').select('id,nome,brinde_saldo,usuario,telefone,cpf').order('id'); });
+      const cands=(_rc&&!_rc.error&&Array.isArray(_rc.data))?_rc.data:null;
+      _leuContas=!!cands;
       if(cands&&cands.length){
         ass=(cpf&&cands.find(a=>String(a.cpf||'').replace(/\D/g,'')===cpf))
           ||(tel&&cands.find(a=>String(a.telefone||'').replace(/\D/g,'')===tel))
           ||null;
       }
     }catch(e){console.warn('busca conta ganhador:',e);}
+    if(!_leuContas){ alert('⚠️ Não consegui ler as contas agora, então NADA foi creditado.\n\nTente de novo em instantes pelo botão "🎁 Creditar prêmio".'); return; }
     if(ass){
       await sb.from('assinantes').update({brinde_saldo:(Number(ass.brinde_saldo)||0)+qtd}).eq('id',ass.id);
       await sb.from('rifas').update({premio_brinde_creditado:true}).eq('id',rifaId);
