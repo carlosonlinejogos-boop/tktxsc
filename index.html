@@ -306,7 +306,7 @@ html.so-anual .lp-plans-grid, html.so-anual .np-plans-grid{grid-template-columns
     var tem=function(r){ return p===r||p.slice(-r.length)===r; };   // a MESMA regra do checkRoute (=== ou termina com)
     if(tem('/comprar')||tem('/bancada')||tem('/cartuchos')/*🔩 CARTUCHO-1911*/){   // 🎯 BANCADA-1811: /bancada é a página de compra em modo bancada (mesmo "Abrindo a loja…")
       document.documentElement.classList.add('rota-comprar');
-      if(tem('/bancada')){ document.documentElement.classList.add('rota-bancada'); var _lb=document.createElement('link'); _lb.rel='preload'; _lb.as='image'; _lb.href='/pecas3d/kit-bancada.png'; _lb.setAttribute('fetchpriority','high'); document.head.appendChild(_lb); }   // 🎯 BANCADA-1811: o topo aparece já na 1ª pintura
+      if(tem('/bancada')){ document.documentElement.classList.add('rota-bancada'); var _lb=document.createElement('link'); _lb.rel='preload'; _lb.as='image'; _lb.href='/pecas3d/kit-bancada-liso.png'; _lb.setAttribute('fetchpriority','high'); document.head.appendChild(_lb); }   // 🎯 BANCADA-1811: o topo aparece já na 1ª pintura
       // rede de segurança: se o script da loja falhar, no load a marca sai e a home volta a aparecer (como antes)
       window.addEventListener('load',function(){ try{ document.documentElement.classList.remove('rota-comprar'); }catch(e){} });
     }
@@ -3921,6 +3921,45 @@ html.rota-comprar.rota-bancada #bancada-topo,html.bancada #bancada-topo{display:
 .bnc-linha b{white-space:nowrap;color:#0f172a;}
 .bnc-linha em{font-style:normal;}
 .bnc-l{display:block;}
+/* 🧲 BANCADA-LP-0112: topo com mais presença: escuro no celular (peça branca), garantias e o atalho "só pomada, gel ou spray" */
+html #bancada-topo .bnc-olho{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#475569;line-height:1.3;}
+html #bancada-topo .bnc-so{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:4px;padding:0 8px;font-size:14px;font-weight:700;color:#0b0b0c;text-decoration:underline;text-underline-offset:3px;border-radius:8px;}
+html #bancada-topo .bnc-so:focus-visible{outline:3px solid #2563eb;outline-offset:2px;}
+html #bancada-topo .bnc-gar{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;text-align:left;font-size:14px;line-height:1.35;color:#0f172a;font-weight:600;}
+html #bancada-topo .bnc-gar li{position:relative;padding-left:26px;}
+html #bancada-topo .bnc-gar li::before{content:"\2713";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:#15803d;color:#ffffff;font-size:12px;font-weight:800;line-height:18px;text-align:center;}
+html #bancada-topo .bnc-palco{position:relative;width:100%;max-width:200px;aspect-ratio:1/1;margin:12px auto 10px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 36%,#ffffff 0%,#d4d4d8 100%);}
+html #bancada-topo .bnc-palco .bnc-foto{width:100%;max-width:none;height:100%;margin:0;object-fit:contain;}
+html #bancada-topo .bnc-nome{position:absolute;left:0;top:0;right:0;bottom:0;display:block;pointer-events:none;}
+html #bancada-topo .bnc-nome svg{display:block;width:100%;height:100%;}
+@media (max-width:899.98px){
+  html #bancada-topo .bnc-hero{background:#0b0b0c;border-color:#0b0b0c;border-radius:18px;padding:20px 16px 16px;}
+  html #bancada-topo .bnc-olho{color:#a1a1aa;}
+  html #bancada-topo .bnc-t{color:#ffffff;}
+  html #bancada-topo .bnc-s{color:#d4d4d8;}
+  html #bancada-topo .bnc-preco{color:#d4d4d8;}
+  html #bancada-topo .bnc-preco b{color:#ffffff;}
+  html #bancada-topo .bnc-preco b::before{content:"\A";white-space:pre;}
+  html #bancada-topo .bnc-preco .p3-de{color:#a1a1aa;}
+  html #bancada-topo .bnc-cta{background:#ffffff;color:#0b0b0c;}
+  html #bancada-topo .bnc-cta::after{background:linear-gradient(100deg,transparent,rgba(11,11,12,.14),transparent);}
+  html #bancada-topo .bnc-cta:focus-visible{outline-color:#ffffff;}
+  html #bancada-topo .bnc-so{color:#ffffff;}
+  html #bancada-topo .bnc-so:focus-visible{outline-color:#ffffff;}
+  html #bancada-topo .bnc-gar{color:#ffffff;}
+  html #bancada-topo .bnc-linha{color:#d4d4d8;}
+  html #bancada-topo .bnc-linha b{color:#ffffff;}
+}
+@media (min-width:900px){
+  html #bancada-topo .bnc-olho,html #bancada-topo .bnc-palco{display:none;}
+  html #bancada-topo .bnc-preco{display:inline-block;vertical-align:middle;}
+  html #bancada-topo .bnc-so{margin:10px 0 0 18px;vertical-align:middle;}
+  html #bancada-topo .bnc-gar{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:2px;font-size:13px;}
+  html #bancada-topo .bnc-linha{margin-top:2px;}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  html #bancada-topo .bnc-so{min-height:30px;}
+}
 html.bancada #page-comprar .cp-container{padding-top:16px;padding-left:16px;padding-right:16px;}
 /* o resto do /comprar some enquanto a página das peças está montada. A regra é por IRMÃO (tudo o que vem depois do #bancada-lp):
    quando o pedido fecha, a tela de pagamento troca o conteúdo inteiro, o #bancada-lp deixa de existir e nada mais fica escondido
@@ -3987,11 +4026,14 @@ html.bancada:not(.bnc-cart):not(.bnc-fin) #cp-sticky-bar{display:none !important
      O preço, as cores e o acréscimo saem do catálogo embutido (window.PECAS3D_CAT): o patch escreve e o script reescreve ao abrir (bancadaPintarTopo). -->
 <div id="bancada-topo" class="bnc-wrap">
   <div class="bnc-hero">
-    <h1 class="bnc-t">Peças de bancada com o nome do seu estúdio</h1>
-    <p class="bnc-s">Descanso de máquina, porta-batoque, plaquinha de balcão e mais.</p>
-    <img class="bnc-foto" src="/pecas3d/kit-bancada.png" width="512" height="512" alt="Kit bancada: descanso de máquina, porta-batoque e espremedor" fetchpriority="high" decoding="async"/>
+    <p class="bnc-olho">Para o seu estúdio de tatuagem</p>
+    <h1 class="bnc-t">Sua bancada com o nome do seu estúdio</h1>
+    <p class="bnc-s">Peças feitas sob encomenda. E pomada, gel e spray TKTX no mesmo frete.</p>
+    <div class="bnc-palco" id="bnc-palco"><img class="bnc-foto" src="/pecas3d/kit-bancada-liso.png" width="512" height="512" alt="Kit bancada: descanso de máquina, porta-batoque e espremedor, com o nome do estúdio em branco" fetchpriority="high" decoding="async"/><span class="bnc-nome" id="bnc-nome" aria-hidden="true"></span></div>
     <div class="bnc-preco">a partir de <b id="bancada-min">R$ 4,00</b></div>
-    <a class="bnc-cta" href="#bancada-pecas" onclick="if(window.bancadaIrLista){return bancadaIrLista();}">Escolher a peça</a>
+    <a class="bnc-cta" href="#bancada-pecas" onclick="if(window.bancadaIrLista){return bancadaIrLista();}">Montar minha bancada</a>
+    <a class="bnc-so" id="bnc-so" href="#bancada-pecas" onclick="if(window.bancadaIrJunto){return bancadaIrJunto();}">Quero só pomada, gel ou spray</a>
+    <ul class="bnc-gar" id="bnc-gar"><li>Você vê o nome na peça antes de pedir</li><li>Um frete só para tudo</li><li>Mais de 1.400 pedidos enviados pela TKTX SC</li></ul>
     <p class="bnc-linha"><span class="bnc-l"><em id="bancada-cores">Preta, branca ou azul</em>. Nome gravado: <b id="bancada-acr">+ R$ 5,00</b></span><span class="bnc-l">Envio para todo o Brasil. Sob encomenda: pode levar 1 dia útil a mais</span></p>
   </div>
 </div>
@@ -4621,6 +4663,30 @@ html.bancada #bancada-lp #bancada-pecas button:focus-visible{outline-color:#0b0b
 }
 /* ── /bancada, passo 1: a ação da peça aberta, "Seu pedido" e a barra fixa ── */
 #bancada-pecas{scroll-margin-top:60px;}
+/* 🧲 BANCADA-LP-0112: "Leve junto no mesmo frete" (pomada, gel e spray no passo 1) e "Como funciona" */
+.bnc-j1{margin:22px 0 0;padding:16px;border:1.5px solid #0b0b0c;border-radius:16px;background:#ffffff;scroll-margin-top:68px;}
+.bnc-j1[hidden]{display:none;}
+.bnc-j1-t{margin:0;font-size:18px;font-weight:800;color:#0b0b0c;line-height:1.25;}
+.bnc-j1-s{margin:4px 0 0;font-size:14px;color:#334155;line-height:1.35;}
+.bnc-j1-l{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;}
+.bnc-j1-i{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid #d4d4d8;border-radius:12px;background:#fafafa;}
+.bnc-j1-i.on{border-color:#15803d;background:#f0fdf4;}
+.bnc-j1-i img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#ffffff;}
+.bnc-j1-n{font-size:15px;font-weight:800;color:#0b0b0c;line-height:1.25;}
+.bnc-j1-p{font-size:13px;color:#334155;line-height:1.3;margin-top:2px;}
+.bnc-j1-b{min-height:44px;min-width:88px;padding:0 12px;border-radius:12px;border:1.5px solid #0b0b0c;background:#0b0b0c;color:#ffffff;font-size:14px;font-weight:800;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.bnc-j1-b.tirar{background:#ffffff;color:#0b0b0c;}
+.bnc-j1-b:focus-visible{outline:3px solid #2563eb;outline-offset:2px;}
+.bnc-como{margin:22px 0 0;padding:16px;border-radius:16px;background:#f4f4f5;}
+.bnc-como-t{margin:0;font-size:18px;font-weight:800;color:#0b0b0c;line-height:1.25;}
+.bnc-como-l{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;counter-reset:bncc;}
+.bnc-como-l li{position:relative;padding-left:44px;min-height:32px;font-size:14px;line-height:1.4;color:#334155;counter-increment:bncc;}
+.bnc-como-l li::before{content:counter(bncc);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:#0b0b0c;color:#ffffff;font-size:15px;font-weight:800;line-height:32px;text-align:center;}
+.bnc-como-l li b{display:block;font-size:15px;color:#0b0b0c;font-weight:800;line-height:1.3;}
+@media (min-width:900px){
+  .bnc-j1,.bnc-como{max-width:760px;margin-left:auto;margin-right:auto;}
+  .bnc-como-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+}
 #bancada-pecas .p3-erro{margin:14px 0 0;}
 #bnc-acao{margin-top:16px;}
 .bnc-nop{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;background:#f0fdf4;border:1.5px solid #15803d;color:#14532d;font-size:14px;font-weight:700;line-height:1.35;}
@@ -14839,7 +14905,7 @@ function pxmSeparar(peds,mes){
 async function pxmBuscar(){
   var todos=[];
   for(var volta=0;volta<100;volta++){
-    var r=await sb.from('pedidos_loja').select('id,nome_cliente,valor_total,pagamento,status,confirmado_em,criado_em,pix_conta,reembolso,pix_mercado_valor')   // PIX-DIVIDIDO-2210
+    var r=await sb.from('pedidos_loja').select('id,nome_cliente,valor_total,pagamento,status,confirmado_em,criado_em,pago_em,pix_conta,reembolso,pix_mercado_valor')   // PIX-DIVIDIDO-2210 · PXM-EXTRATO-3011: pago_em
       .eq('status','confirmado').ilike('pagamento','%pix%').order('id',{ascending:true}).range(todos.length,todos.length+999);
     if(r.error) throw new Error(r.error.message||'erro no banco');
     var d=r.data||[];
@@ -14889,6 +14955,10 @@ function pxmSaidasHtml(mes,entrou){
       '<b style="white-space:nowrap;color:'+(v<0?'#15803d':'#dc2626')+';">'+(v<0?'+ ':'− ')+pxmBrl(Math.abs(v))+'</b>'+
     '</div>';
   }).join('');
+  return h+pxmTotaisHtml(entrou,saiu,voltou);
+}
+function pxmTotaisHtml(entrou,saiu,voltou){   // PXM-EXTRATO-3011
+  var h='';
   saiu=Math.round(saiu*100)/100; voltou=Math.round(voltou*100)/100;
   var sobra=Math.round(((Number(entrou)||0)-saiu+voltou)*100)/100;
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;font-size:13px;color:#334155;">'+
@@ -14897,6 +14967,42 @@ function pxmSaidasHtml(mes,entrou){
     (voltou?'<span>Voltou <b style="color:#15803d;">'+pxmBrl(voltou)+'</b></span>':'')+
     '<span>Sobra do mês <b style="color:'+(sobra<0?'#dc2626':'#0f172a')+';">'+pxmBrl(sobra)+'</b></span></div>';
   return h;
+}
+// 🧾 PXM-EXTRATO-3011: monta o extrato do Mercado. Pix entra com a hora do pagamento (pago_em; sem ele, a da confirmação);
+// saída/devolução não tem hora lançada: fica no fim do dia dela, com "—" no lugar da hora.
+function pxmHora(p){ var s=p&&(p.pago_em||p.confirmado_em||p.criado_em); var d=s?new Date(s):null; return (d&&!isNaN(d))?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'—'; }
+function pxmExtratoHtml(cur,outra,NOME){
+  var c=PXM.saidas[PXM.mes]||{}, itens=[];
+  cur.lista.forEach(function(p){ var d=new Date(p.pago_em||p.confirmado_em||p.criado_em); itens.push({t:'p',k:d.getTime(),p:p,d:d}); });
+  (c.lista||[]).forEach(function(g){ var a=String(g.data||'').split('-'); var d=new Date(Number(a[0]),Number(a[1])-1,Number(a[2]),23,59,59); itens.push({t:'g',k:d.getTime(),g:g,d:d}); });
+  itens.sort(function(x,y){ return (x.k-y.k)||(x.t===y.t?((x.t==='p'?Number(x.p.id)-Number(y.p.id):Number(x.g.id)-Number(y.g.id))):(x.t==='p'?-1:1)); });
+  var saiu=0, voltou=0;
+  var h='<div style="font-size:12px;color:#64748b;margin:2px 0 6px;">🧾 Extrato do Mercado em '+pxmMesNome(PXM.mes)+': Pix que entrou e o que saiu, dia a dia</div>';
+  h+=itens.map(function(it){
+    var dia=String(it.d.getDate()).padStart(2,'0')+'/'+String(it.d.getMonth()+1).padStart(2,'0');
+    if(it.t==='g'){
+      var g=it.g, v=Number(g.valor)||0; if(v<0) voltou+=-v; else saiu+=v;
+      return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:0.5px solid #f1f5f9;font-size:13px;background:'+(v<0?'#f0fdf4':'#fef2f2')+';">'+
+        '<span style="color:#64748b;min-width:44px;padding-left:4px;">'+dia+'<br><span style="font-size:12px;">—</span></span>'+
+        '<span style="flex:1;min-width:120px;color:#0f172a;">'+(v<0?'':'💸 ')+pxmEsc(g.descricao||'—')+(v<0?' <span style="font-size:12px;color:#15803d;">↩️ devolução</span>':'')+'</span>'+
+        '<b style="white-space:nowrap;padding-right:4px;color:'+(v<0?'#15803d':'#dc2626')+';">'+(v<0?'+ ':'− ')+pxmBrl(Math.abs(v))+'</b>'+
+      '</div>';
+    }
+    var p=it.p;
+    var marca=(p.pix_conta==='mercado'||p.pix_conta==='dc')?' <span style="font-size:12px;color:#b45309;">✋ trocado</span>':'';
+    if(p.reembolso) marca+=' <span style="font-size:12px;color:#dc2626;">↩️ reembolsado</span>';
+    if(p._dividido) marca+=' <span style="font-size:12px;color:#7c3aed;">🔀 Pix dividido (pedido de '+pxmBrl(p.valor_total)+')</span>';
+    return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:0.5px solid #f1f5f9;font-size:13px;">'+
+      '<span style="color:#64748b;min-width:44px;padding-left:4px;">'+dia+'<br><span style="font-size:12px;">'+pxmHora(p)+'</span></span>'+
+      '<span style="flex:1;min-width:120px;color:#0f172a;">'+pxmEsc(p.nome_cliente||'—')+' <span style="color:#64748b;font-size:12px;">#'+Number(p.id)+'</span>'+marca+'</span>'+
+      '<b style="white-space:nowrap;color:#15803d;">+ '+pxmBrl(p._dividido?p._parte:p.valor_total)+'</b>'+
+      '<button onclick="pxmTrocar('+Number(p.id)+')" aria-label="Passar o pedido '+Number(p.id)+' para o Pix '+NOME[outra]+'" style="min-height:44px;padding:6px 10px;border-radius:8px;border:0.5px solid #e5e7eb;background:#f8fafc;color:#475569;font-size:12px;cursor:pointer;font-family:\'DM Sans\';white-space:nowrap;">↔️ '+(outra==='dc'?'DC':'Mercado')+'</button>'+
+    '</div>';
+  }).join('');
+  var tit='<div style="margin-top:14px;font-size:14px;font-weight:700;color:#0f172a;">💸 Saiu e voltou do Mercado em '+pxmMesNome(PXM.mes)+'</div>';
+  if(c.erro) return h+tit+'<div class="es" style="color:#dc2626;">⚠️ Não carregou as saídas. Toque em 🔄 Atualizar.</div>';
+  if(!c.lista) return h+tit+'<div class="es">🔄 Carregando as saídas...</div>';
+  return h+tit+pxmTotaisHtml(cur.total,saiu,voltou);
 }
 function pxmRender(){
   var w=document.getElementById('pm-cont'); if(!w) return;
@@ -14916,6 +15022,8 @@ function pxmRender(){
     lista.map(function(m){ return '<option value="'+m+'"'+(m===PXM.mes?' selected':'')+'>'+pxmMesNome(m)+'</option>'; }).join('')+'</select></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">'+botao('mercado')+botao('dc')+'</div>';
   if(!cur.lista.length){ w.innerHTML=h+'<div class="es">Nenhum Pix '+(PXM.conta==='mercado'?'no Mercado':'na DC Serviços')+' em '+pxmMesNome(PXM.mes)+'.</div>'+(PXM.conta==='mercado'?pxmSaidasHtml(PXM.mes,0):''); if(PXM.conta==='mercado') pxmCarregarSaidas(PXM.mes); return; }   // 🏦 PXM-SAIDAS-2711
+  // 🧾 PXM-EXTRATO-3011: no Mercado, Pix e saídas numa lista só, como o extrato do banco (dia e hora de cada Pix)
+  if(PXM.conta==='mercado'){ w.innerHTML=h+pxmExtratoHtml(cur,outra,NOME); pxmCarregarSaidas(PXM.mes); return; }
   h+=cur.lista.map(function(p){
     var d=pxmData(p), dia=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
     var marca=(p.pix_conta==='mercado'||p.pix_conta==='dc')?' <span style="font-size:12px;color:#b45309;">✋ trocado</span>':'';
@@ -20828,6 +20936,18 @@ function pecas3dVitLista(){
   l.forEach(function(p){ if(!tem[p.slug]&&(!r||r.todas||pecas3dCardLigado(p)||r.sel===p.slug)){ d.push(p); tem[p.slug]=1; } });   // "ver todas": as em destaque primeiro, depois as outras na ordem do catálogo
   return d;
 }
+// 🤍 BANCADA-LP-0112 (empresa: "as imagens com o nome em preto somem, tem que deixar peça preta nome branco"): a miniatura
+// é o MESMO desenho do palco: peça lisa + a marca escrita na cor do nome (branco na peça preta). Sem prévia: a foto de sempre.
+function pecas3dVitFoto(p,cz){
+  var r=window._p3R, x=(r&&r.it)?r.it[p.slug]:null;
+  if(cz&&x&&p.previa&&!p.variantes){
+    try{
+      var txt=String((window.PECAS3D_CAT&&window.PECAS3D_CAT.marca)||'TKTXSC');
+      return pecas3dSvgHtml(p,txt,cz.nome,'p3-svg-mini',false,pecas3dCnPeca(p,x,cz.nome).nome).replace('<svg class="','<svg aria-hidden="true" class="');
+    }catch(e){}
+  }
+  return '<img src="/pecas3d/'+pecas3dEsc(cz?pecas3dArqCor(p.imagem,cz.nome):p.imagem)+'" alt="" width="84" height="84" loading="lazy" onerror="this.style.display=\'none\'"/>';
+}
 function pecas3dVitHtml(){
   var r=window._p3R, l=pecas3dVitLista(), tot=pecas3dCatVenda().length, h='';
   l.forEach(function(p){
@@ -20836,7 +20956,7 @@ function pecas3dVitHtml(){
     else { q=pecas3dRascTotal(r.it[p.slug]); cz=pecas3dCorPeca(r.it[p.slug].cor); }
     if(r.inline&&typeof bancadaPassos==='function'&&bancadaPassos()&&!(r.ped&&r.ped[p.slug])) q=0;   // 🧭 BANCADA-LP-2911: na /bancada o número verde só aparece depois do "Adicionar ao pedido"
     h+='<button type="button" class="p3v-card" data-p3v="'+p.slug+'" aria-pressed="'+(on?'true':'false')+'" onclick="pecas3dSel(\''+p.slug+'\')">'+
-      '<span class="p3v-mp'+((cz&&pecas3dCorClara(cz))?' esc':'')+'"><img src="/pecas3d/'+pecas3dEsc(cz?pecas3dArqCor(p.imagem,cz.nome):p.imagem)+'" alt="" width="84" height="84" loading="lazy" onerror="this.style.display=\'none\'"/></span>'+
+      '<span class="p3v-mp'+((cz&&pecas3dCorClara(cz))?' esc':'')+'">'+pecas3dVitFoto(p,cz)+'</span>'+
       '<span class="p3v-n">'+pecas3dEsc(p.nome)+'</span><span class="p3v-pp">'+pecas3dBRL(p.preco_padrao)+'</span>'+
       (q>0?'<span class="p3v-q" aria-label="'+q+' no pedido">'+q+'</span>':'')+
     '</button>';
@@ -21992,6 +22112,11 @@ function bancadaEntrar(){
       '<section id="bancada-pecas" aria-labelledby="bancada-pecas-t">'+
         '<h2 class="bnc-h2" id="bancada-pecas-t">1 · Escolha a peça</h2>'+
         '<div id="bancada-lista"></div>'+
+        '<section class="bnc-j1" id="bnc-j1" aria-labelledby="bnc-j1-t" hidden></section>'+
+        '<section class="bnc-como" id="bnc-como" aria-labelledby="bnc-como-t"><h3 class="bnc-como-t" id="bnc-como-t">Como funciona</h3><ol class="bnc-como-l">'+
+          '<li><b>Escolha a peça e a cor</b>Descanso de máquina, porta-batoque, plaquinha de balcão e mais.</li>'+
+          '<li><b>Escreva o nome do estúdio</b>Você vê o nome na peça antes de pedir.</li>'+
+          '<li><b>Pague no Pix ou cartão</b>Enviamos para todo o Brasil.</li></ol></section>'+
         '<div class="p3-sug" id="p3-sug"></div>'+
       '</section>'+
       '<section id="bancada-fecha" aria-labelledby="bancada-fecha-t">'+
@@ -22016,6 +22141,7 @@ function bancadaEntrar(){
   var mover=function(el,dest){ if(!el||!dest||!el.parentNode) return; var c=document.createComment('bancada'); el.parentNode.insertBefore(c,el); window._bncVolta.push([c,el]); dest.appendChild(el); };
   var passo=function(id){ var e=bancadaEl(id); return e?e.closest('.cp-step'):null; };
   mover(passo('cp-kits'),bancadaEl('bancada-kits-w'));
+  if(!cart) mover(bancadaEl('cp-gel-section'),bancadaEl('bancada-spray-w'));   // 🧲 BANCADA-LP-0112
   mover(bancadaEl('cp-spray-section'),bancadaEl('bancada-spray-w'));
   mover(bancadaEl('cp-cart-bloco'),bancadaEl(window.CART_PAGINA?'cartpg-bloco':'bancada-spray-w'));   // 🔩 CARTUCHO-1911
   var f=bancadaEl('bancada-fecha');
@@ -22108,6 +22234,7 @@ function bancadaIrLista(){
 
 // ───── a página ─────
 function bancadaPintarTopo(){
+  try{ bancadaTopoNome(); }catch(e){}   // 🤍 BANCADA-LP-0112
   try{ var m=bancadaEl('bancada-min'); if(m){ m.textContent=pecas3dBRL(bancadaMinPreco()); var mp=bancadaMinProd(); var ant=m.parentNode&&m.parentNode.querySelector('.bnc-promo-de'); if(ant) ant.parentNode.removeChild(ant); if(mp&&pecas3dTemPromo(mp)&&m.parentNode) m.insertAdjacentHTML('afterend',' <span class="bnc-promo-de"><s class="p3-de">'+pecas3dBRL(mp.preco_de_padrao)+'</s> <span class="p3-promo">Promoção</span></span>'); } }catch(e){}
   try{ var a=bancadaEl('bancada-acr'); if(a) a.textContent='+ '+pecas3dBRL(bancadaAcrescimo()); }catch(e){}
   try{ var c=bancadaEl('bancada-cores'); if(c) c.textContent=bancadaCoresTxt().replace(/, mesmo preço$/,''); }catch(e){}
@@ -22159,6 +22286,7 @@ function bancadaResumo(){
   var q=parseInt(cpQtd,10)||0, h=document.documentElement;
   try{ h.classList.toggle('bnc-sem-kit',q<1); h.classList.toggle('bnc-com-pomada',q>0); }catch(e){}
   bancadaPintarJunto();
+  try{ bancadaJ1Pintar(); }catch(e){}   // 🧲 BANCADA-LP-0112
   try{ bancadaPedidoPintar(); }catch(e){}
   try{ if(cpFreteSel!==null&&cpFreteSel!==undefined&&bancadaAtiva()) bancadaEv1('bancada_frete'); }catch(e){}   // 🧭 escolheu o envio (CEP preenchido e frete cotado)
 }
@@ -22208,14 +22336,15 @@ function bancadaPedidoPintar(){
     return '<li class="bnc-ped-i"><span class="bnc-ped-n">'+pecas3dEsc(bancadaTextoItem(i))+'</span><span class="bnc-ped-v">'+pecas3dBRL(bancadaValorItem(i))+'</span>'+
       (tirar?'<button type="button" class="p3-tirar" id="bnc-tirar-'+k+'" onclick="bancadaTirar('+k+')" aria-label="Tirar do pedido: '+pecas3dEsc(bancadaTextoItem(i))+'">Tirar</button>':'')+'</li>'; }).join(''); };
   var h='';
-  if(l.length){
+  var ex=bancadaExtras(), exL=ex.map(function(x){ return '<li class="bnc-ped-i"><span class="bnc-ped-n">'+pecas3dEsc(x.nome+' × '+x.qtd)+'</span><span class="bnc-ped-v">'+pecas3dBRL(x.valor)+'</span></li>'; }).join(''), exV=bancadaExtrasValor();   // 🧲 BANCADA-LP-0112
+  if(l.length||ex.length){
     h='<div class="bnc-ped" id="bnc-ped">'+
         '<div class="bnc-ped-t"><i aria-hidden="true">✓</i><span>Seu pedido</span></div>'+
-        '<ul class="bnc-ped-l">'+linhas(true)+'</ul>'+
-        '<div class="bnc-ped-tot"><span>Total das peças</span><b id="bnc-ped-total">'+pecas3dBRL(v)+'</b></div>'+
+        '<ul class="bnc-ped-l">'+linhas(true)+exL+'</ul>'+
+        '<div class="bnc-ped-tot"><span>'+(ex.length?'Total':'Total das peças')+'</span><b id="bnc-ped-total">'+pecas3dBRL(Math.round((v+exV)*100)/100)+'</b></div>'+
         '<p class="bnc-ped-fr">O frete entra no próximo passo, pelo seu CEP.</p>'+
         '<button type="button" class="p3-add bnc-fin-bt" id="bnc-fin" onclick="bancadaFinalizar(\'pedido\')">Finalizar pedido</button>'+
-        '<p class="bnc-ped-so">Pode pedir só as peças, sem pomada.</p>'+
+        (ex.length?'':'<p class="bnc-ped-so">Pode pedir só as peças, sem pomada.</p>')+
       '</div>';
   }
   bancadaPoe(bancadaEl('bnc-pedido'),h);
@@ -22232,7 +22361,7 @@ function bancadaBarra(){
   var modo='';
   if(bancadaPassos()&&bancadaAtiva()&&!bancadaNoFecho()&&pecas3dLigado()){
     var l=bancadaItensPecas(), r=window._p3R, pc=bancadaEl('bancada-pecas');
-    if(l.length){ if(!bancadaNaTela(bancadaEl('bnc-fin'))) modo='fin'; }
+    if(l.length||bancadaExtrasTem()){ if(!bancadaNaTela(bancadaEl('bnc-fin'))) modo='fin'; }
     else if(r&&pc&&pc.getBoundingClientRect().top<(window.innerHeight||0)*0.55&&bancadaEl('bnc-add')&&!bancadaNaTela(bancadaEl('bnc-add'))) modo='add';
   }
   if(!modo){ if(!b.hidden) b.hidden=true; b._m=''; return; }
@@ -22242,6 +22371,7 @@ function bancadaBarra(){
     try{ tb=Number(window.CP_TOTAL_BASE)||0; }catch(e){}
     // só peças: o mesmo total de "Seu pedido"; se já há pomada, spray ou frete escolhido (voltou do passo 2), o total do pedido como o /comprar calcula
     if(tb>vp+0.004){ nn.textContent='Total do pedido'; tt.textContent=pecas3dBRL(tb); }
+    else if(!q){ nn.textContent='Seu pedido'; tt.textContent=pecas3dBRL(bancadaExtrasValor()); }   // 🧲 BANCADA-LP-0112: sem peça
     else { nn.textContent=q+' peça'+(q!==1?'s':'')+' no pedido'; tt.textContent=pecas3dBRL(vp); }
     bt.textContent='Finalizar pedido'; bt.classList.remove('add');
   }else{
@@ -22283,7 +22413,7 @@ function bancadaTirar(k){
 // "Finalizar pedido" (passo 1 → passo 2): confere as peças e abre o fechamento. Quem grava e cobra é o /comprar (#cp-btn-fin).
 function bancadaFinalizar(origem){
   if(!bancadaPassos()||!bancadaAtiva()||bancadaNoFecho()) return;
-  if(!bancadaItensPecas().length){ try{ cpToast('⚠️ Escolha pelo menos uma peça e toque em "Adicionar ao pedido"'); }catch(e){} bancadaIrLista(); return; }
+  if(!bancadaItensPecas().length&&!bancadaExtrasTem()){ try{ cpToast('⚠️ Escolha uma peça, pomada, gel ou spray'); }catch(e){} bancadaIrLista(); return; }
   var er=''; try{ er=pecas3dErroNome('cp'); }catch(e){}
   if(er){
     try{ var s=pecas3dPixPendente()||((pecas3dErroLista(pecas3dItens('cp'))||{}).slug)||''; if(s) pecas3dSel(s); }catch(e){}
@@ -22336,18 +22466,92 @@ function bancadaPintarJunto(){
   }
   if(w._h!==h){ var foco=(document.activeElement&&document.activeElement.id==='bancada-pomada-bt'); w.innerHTML=h; w._h=h; if(foco){ try{ bancadaEl('bancada-pomada-bt').focus({preventScroll:true}); }catch(e){} } }
   var sp=bancadaEl('cp-spray-section'), spOn=!!(sp&&sp.style.display!=='none');
-  var j=bancadaEl('bancada-junto'); if(j) j.hidden=!(temPom||spOn||cartNoJunto());/*🔩 CARTUCHO-1911*/
+  var glOn=false; try{ var _gl=bancadaEl('cp-gel-section'); glOn=!!(!window.CART_PAGINA&&_gl&&_gl.style.display!=='none'&&_gl.parentNode&&_gl.parentNode.id==='bancada-spray-w'); }catch(e){}   // 🧲 BANCADA-LP-0112
+  var j=bancadaEl('bancada-junto'); if(j) j.hidden=!(temPom||spOn||glOn||cartNoJunto());/*🔩 CARTUCHO-1911*/
   // 🧭 spray e cartuchos ficam recolhidos atrás de um botão pequeno (abertos se já houver algum no pedido)
   try{
     var mb=bancadaEl('bnc-mais-bt'), sw=bancadaEl('bancada-spray-w');
     if(mb&&sw&&!window.CART_PAGINA){
-      var ct=cartNoJunto(), tem=(spOn||ct);
-      if((Number(window.cpSprayQtd)||0)>0||cartQtd('cp')>0) window._bncMais=true;
+      var ct=cartNoJunto(), tem=(spOn||ct||glOn);
+      if((Number(window.cpSprayQtd)||0)>0||cartQtd('cp')>0||(glOn&&(Number(window.cpGelQtd)||0)>0)) window._bncMais=true;
       var aberto=!!(tem&&window._bncMais);
       sw.hidden=!aberto; mb.hidden=(!tem||aberto); mb.setAttribute('aria-expanded',aberto?'true':'false');
-      mb.textContent='Ver '+((spOn&&ct)?'spray e cartuchos':(spOn?'o spray':'os cartuchos'));
+      var _nm=[]; if(glOn) _nm.push('gel'); if(spOn) _nm.push('spray'); if(ct) _nm.push('cartuchos');
+      mb.textContent=(_nm.length===1)?('Ver '+(_nm[0]==='cartuchos'?'os cartuchos':('o '+_nm[0]))):('Ver '+_nm.slice(0,-1).join(', ')+' e '+_nm[_nm.length-1]);
     }
   }catch(e){}
+}
+// 🧲 BANCADA-LP-0112: pomada, gel e spray à vista no passo 1 ("Leve junto no mesmo frete"). Um toque põe 1 unidade; a
+// quantidade e o modelo se ajustam no passo 2 (os mesmos cartões do /comprar). Produto sem estoque não aparece.
+function bancadaExtras(){
+  var l=[];
+  try{ var q=parseInt(cpQtd,10)||0; if(q>0) l.push({id:'pom',nome:'Pomada TKTX',qtd:q,valor:Number(calcularPrecos(q).totalNormal)||0}); }catch(e){}
+  try{ var g=Number(window.cpGelQtd)||0; if(g>0) l.push({id:'gel',nome:'Gel',qtd:g,valor:Math.round(g*Number(window.gelPrecoUn(g))*100)/100}); }catch(e){}
+  try{ var s=Number(window.cpSprayQtd)||0; if(s>0) l.push({id:'spr',nome:'Spray',qtd:s,valor:Math.round(s*Number(window.sprayPrecoUn(s))*100)/100}); }catch(e){}
+  return l;
+}
+function bancadaExtrasTem(){ return bancadaExtras().length>0; }
+function bancadaExtrasValor(){ var v=0; bancadaExtras().forEach(function(x){ v+=Number(x.valor)||0; }); return Math.round(v*100)/100; }
+function bancadaJ1Pintar(){
+  var w=bancadaEl('bnc-j1'); if(!w) return;
+  if(!bancadaPassos()){ w.hidden=true; return; }
+  var est=window.ESTOQUE, it=[];
+  var q=parseInt(cpQtd,10)||0, g=Number(window.cpGelQtd)||0, s=Number(window.cpSprayQtd)||0;
+  try{
+    if((!est||Number(est.total)>0)||q>0){
+      var foto='/pomada-gold.png'; try{ var mid=modeloDisponivelOu(MODELO_SUGERIDO); MODELOS.forEach(function(m){ if(m.id===mid&&m.foto) foto=m.foto; }); }catch(e){}
+      it.push({id:'pom',nome:'Pomada TKTX',foto:foto,qtd:q,preco:pecas3dBRL(calcularPrecos(1).totalNormal)+' cada'});
+    }
+  }catch(e){}
+  try{ if(est&&window.gelEstoque()>0) it.push({id:'gel',nome:'Gel',foto:'/gel.png',qtd:g,preco:pecas3dBRL(window.gelPrecoUn(1))+' cada'}); }catch(e){}
+  try{ if(est&&window.sprayEstoque()>0) it.push({id:'spr',nome:'Spray',foto:'/spray.png',qtd:s,preco:pecas3dBRL(window.sprayPrecoUn(1))+' cada'}); }catch(e){}
+  var h='';
+  if(it.length){
+    h='<h3 class="bnc-j1-t" id="bnc-j1-t">Leve junto no mesmo frete</h3>'+
+      '<p class="bnc-j1-s">Pode levar só isto, sem peça. Na pomada, quanto mais leva, menor o preço.</p>'+
+      '<ul class="bnc-j1-l">'+it.map(function(x){
+        var on=x.qtd>0;
+        return '<li class="bnc-j1-i'+(on?' on':'')+'">'+
+          '<img src="'+pecas3dEsc(x.foto)+'" alt="" width="48" height="48" loading="lazy" onerror="this.style.visibility=\'hidden\'"/>'+
+          '<div><div class="bnc-j1-n">'+pecas3dEsc(x.nome)+'</div><div class="bnc-j1-p">'+(on?('✓ '+x.qtd+' no pedido'):pecas3dEsc(x.preco))+'</div></div>'+
+          '<button type="button" class="bnc-j1-b'+(on?' tirar':'')+'" id="bnc-j1-'+x.id+'" onclick="bancadaJ1(\''+x.id+'\','+(on?0:1)+')" aria-label="'+(on?'Tirar do pedido: ':'Pôr no pedido: ')+pecas3dEsc(x.nome)+'">'+(on?'Tirar':'Adicionar')+'</button>'+
+        '</li>'; }).join('')+'</ul>';
+  }
+  if(w._h!==h){ var fid=(document.activeElement&&/^bnc-j1-/.test(document.activeElement.id||''))?document.activeElement.id:''; w.innerHTML=h; w._h=h; if(fid){ try{ bancadaEl(fid).focus({preventScroll:true}); }catch(e){} } }
+  w.hidden=!it.length;
+}
+function bancadaJ1(id,n){
+  if(!bancadaAtiva()) return;
+  n=n>0?1:0;
+  if(id==='pom') bancadaPomada(n);
+  else if(id==='gel'){ try{ cpGelSetQtd(n); }catch(e){} if(n) pecas3dEvento('bancada_gel','bancada','1'); }
+  else if(id==='spr'){ try{ cpSpraySetQtd(n); }catch(e){} if(n) pecas3dEvento('bancada_spray','bancada','1'); }
+  try{ bancadaJ1Pintar(); bancadaPedidoPintar(); }catch(e){}
+  try{ var b=bancadaEl('bnc-j1-'+id); if(b) b.focus({preventScroll:true}); }catch(e){}
+}
+// o atalho do topo "Quero só pomada, gel ou spray": leva ao bloco (sem ele, por falta de estoque, leva às peças)
+function bancadaIrJunto(){
+  var w=bancadaEl('bnc-j1'); if(!w||w.hidden) return bancadaIrLista();
+  try{ w.scrollIntoView({behavior:(pecas3dMenosMovimento()?'auto':'smooth'),block:'start'}); }catch(e){}
+  try{ var b=w.querySelector('button'); if(b) b.focus({preventScroll:true}); }catch(e){}
+  try{ bancadaEv1('bancada_so_extras'); }catch(e){}
+  return false;
+}
+// 🤍 BANCADA-LP-0112: o nome em BRANCO na peça preta do topo (as letras do mesmo desenho do palco, por cima da foto lisa).
+// Com movimento liberado o nome troca a cada 2,4 s entre exemplos (mostra que é personalizado); sem movimento fica "SEU NOME".
+window.BNC_NOMES=['SEU NOME','INK ART','DARK INK','TATTOO'];
+function bancadaTopoNome(i){
+  var w=bancadaEl('bnc-nome'), p=pecas3dProduto('kit-bancada'); if(!w||!p||!p.previa) return;
+  var l=window.BNC_NOMES, k=((Number(i)||0)%l.length+l.length)%l.length;
+  w.innerHTML=pecas3dSvgHtml(p,l[k],'Preto','bnc-nome-svg',false,'Branco').replace(/<image[^>]*\/>/,'').replace(' role="img"',' aria-hidden="true"');
+  w._i=k;
+  if(window._bncNomeT||pecas3dMenosMovimento()) return;
+  window._bncNomeT=setInterval(function(){
+    var e=bancadaEl('bnc-nome');
+    if(!e||!bancadaModo()){ clearInterval(window._bncNomeT); window._bncNomeT=null; return; }
+    if(document.hidden||!bancadaNaTela(e)) return;
+    bancadaTopoNome((Number(e._i)||0)+1);
+  },2400);
 }
 function bancadaMais(){
   if(!bancadaAtiva()) return;
