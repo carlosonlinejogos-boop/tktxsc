@@ -2629,6 +2629,7 @@ html:has(input:focus,select:focus,textarea:focus) .cp-pay-card.cp-erro-card::aft
 .tc-aba[aria-selected="true"]{background:#0f172a;border-color:#0f172a;color:#fff;box-shadow:0 6px 16px -8px rgba(15,23,42,.7)}
 .tc-aba-75[aria-selected="true"]{background:linear-gradient(135deg,#b45309,#d97706);border-color:#b45309}
 .tc-aba:focus-visible,.tc-bt:focus-visible,.tc-rola:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.tc-aba[aria-disabled="true"]{background:#f1f5f9;border-style:dashed;border-color:#94a3b8;color:#475569;cursor:not-allowed;box-shadow:none}.tc-aba[aria-disabled="true"] img{opacity:.45;filter:grayscale(.6)}.tc-aba-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15}.tc-aba-sem{font-size:12px;font-weight:800;color:#b91c1c}/* 🎯 LINHA-ESCOLHIDA-0212: linha sem nada para vender = aba travada */
 .tc-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:700;color:#334155}
 .tc-leg span{display:inline-flex;align-items:center;gap:6px}
 .tc-leg i{width:14px;height:14px;border-radius:3px;flex:none}
@@ -2829,11 +2830,11 @@ html.bancada #cp-sticky-pop{display:none!important}
   <div id="barra-fixa-comprar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:#ffffff;border-top:1px solid #f1f5f9;box-shadow:0 -8px 32px rgba(15,23,42,0.05);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));animation:slideUp 0.3s ease-out;">
     <div style="max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px;">
       <div style="flex:1;min-width:0;">
-        <div id="lp-bar-label" style="font-size:10px;color:#64748b;letter-spacing:0.5px;text-transform:uppercase;font-weight:600;">A partir de</div>
+        <div id="lp-bar-label" style="font-size:12px;color:#64748b;letter-spacing:0;font-weight:600;line-height:1.25;">A partir de</div><!-- 🎯 LINHA-ESCOLHIDA-0212: a barra diz a linha escolhida; letra ≥ 12 px, em 1 linha no celular (botão com 16 px de lado) -->
         <div id="lp-bar-value" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#0f172a;letter-spacing:0.5px;line-height:1;"><!--TABELA-0112--><span class="t12-old">R$ 26</span><span class="t12-new">R$ 28</span><span style="font-size:13px;color:#64748b;font-family:'DM Sans';font-weight:500;"> /un</span></div>
-        <div id="lp-bar-unit" style="font-size:11px;color:#64748b;margin-top:2px;display:none;">R$ 35/un · economiza R$ 150</div>
+        <div id="lp-bar-unit" style="font-size:12px;color:#64748b;margin-top:2px;display:none;">R$ 35/un · economiza R$ 150</div>
       </div>
-      <button id="lp-bar-btn" onclick="window.lpGoCheckout && window.lpGoCheckout()" style="background:#1E88E5;color:#fff;border:none;border-radius:12px;padding:14px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans';white-space:nowrap;box-shadow:0 4px 16px rgba(30,136,229,0.4);">COMPRAR →</button>
+      <button id="lp-bar-btn" onclick="window.lpGoCheckout && window.lpGoCheckout()" style="background:#1E88E5;color:#fff;border:none;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans';white-space:nowrap;box-shadow:0 4px 16px rgba(30,136,229,0.4);">COMPRAR →</button>
     </div>
   </div>
 
@@ -3159,6 +3160,7 @@ html.bancada #cp-sticky-pop{display:none!important}
         var g=sec&&sec.querySelector('.lp-models'); if(!g||!t) return;
         g.innerHTML=t.innerHTML.replace(/^\s*<!--[^>]*-->/,'');
         g.classList.add('lp-models-0112');
+        g.querySelectorAll('.lp-model[data-modelo] .lp-model-cta').forEach(function(b){ b.setAttribute('onclick',"lpQueroModelo('"+b.closest('.lp-model').getAttribute('data-modelo')+"')"); });   /* 🎯 LINHA-ESCOLHIDA-0212: "Quero esse →" escolhe a linha e o modelo do cartão (antes só rolava a tela) */
         var tt=sec.querySelector('.lp-section-title'); if(tt) tt.textContent='Quatro modelos, um pedido só';
         var sb=sec.querySelector('.lp-section-sub'); if(sb) sb.innerHTML='Todas são TKTX original, com <b>6 a 8 horas</b> de efeito. Cada modelo tem o seu preço por unidade, e dá para misturar no mesmo pedido.';
         var p=sec.querySelector('.lp-section-inner > p'); if(p) p.style.display='none';
@@ -11510,7 +11512,7 @@ function vitrine0112Ocultos(){
 }
 function ocultoRedesenhar(){
   vitrine0112Ocultos();   // 🪟 VITRINE-OCULTOS-2711
-  try{ if(window.T0112&&document.getElementById('pm-planos-abas')&&typeof preencherTabelaPlanos==='function') preencherTabelaPlanos(); }catch(e){}   // DESENHO-0112: aba "Linha 99%" sem modelo oculto
+  try{ linhaRedesenhar(); }catch(e){}   // 🎯 LINHA-ESCOLHIDA-0212: a lista de escondidos ou o estoque chegou/mudou → toda tela com abas se refaz (antes do return cedo; a /planos do DESENHO-0112 entra aqui)
   if(!((window.MODELOS_OCULTOS||[]).length||semEstoqueHa())||typeof divisaoModelo==='undefined') return;   // 📦 SEM-ESTOQUE-0212: sem estoque também redesenha
   // 🎯 UM-MODELO-1910: a /promo guarda o modelo à parte (PROMOA.modelo, link ?modelo=) — oculto vira o que a loja tem
   try{ if(window.PROMOA&&modeloOculto(window.PROMOA.modelo)){ window.PROMOA.modelo=modeloDisponivelOu(window.PROMOA.modelo); window.promoModelo=window.PROMOA.modelo; } }catch(e){}
@@ -11582,6 +11584,7 @@ function umModeloLerInterruptor(){
     try{
       var r=await sb.from('site_config').select('valor').eq('chave','estoque_oculto_loja').limit(1);
       if(r&&!r.error&&!window.MODELOS_OCULTOS){ var v=(r.data&&r.data[0])?r.data[0].valor:''; window.MODELOS_OCULTOS=String(v||'').replace(/\s+/g,'').split(',').filter(function(k){ return MOD_IDS.indexOf(k)>=0; }); var _ot=pmOcultosTeste(); if(_ot) window.MODELOS_OCULTOS=_ot; /*MODELOS-0112*/ }
+      try{ if(Array.isArray(window.MODELOS_OCULTOS)) linhaRedesenhar(); }catch(e){}   // 🎯 LINHA-ESCOLHIDA-0212: telas que só leem o interruptor (/planos…) refazem as abas
     }catch(e){}
     window._umLendo=null;
   })();
@@ -12033,6 +12036,7 @@ async function carregarEstoque(){
         const d=divisaoModelo[pref]; if(!d) return;
         const tot=divTotal(d);
         if(tot>1) return;                                  // cliente já mexeu, não atropela
+        if(divTocouAlgum(pref)) return;                    // 🎯 LINHA-ESCOLHIDA-0212: a escolha do cliente (e a linha escolhida na página inicial) é sagrada, mesmo com 1 un
         let melhor=null, maior=-1;
         MODELOS.forEach(function(m){ const q=estoqueDe(m.id); if(q>maior&&!modeloOculto(m.id)){maior=q;melhor=m.id;} });   // 🚫 OCULTO-1910
         // 🎯 11/09: o pré-selecionado é o modelo que o site empurra (interruptor do painel). Antes era o
@@ -12042,7 +12046,8 @@ async function carregarEstoque(){
       });
     }catch(e2){}
 
-    try{ if(semEstoqueHa()||window._semEstoqueViu) ocultoRedesenhar(); }catch(e3){}   // 📦 SEM-ESTOQUE-0212: o estoque chegou → cartões "Sem estoque", vitrine e saldo na tela
+    try{ if(semEstoqueHa()||window._semEstoqueViu) ocultoRedesenhar(); }catch(e3){}
+    try{ linhaRedesenhar(); }catch(e4){}   // 🎯 LINHA-ESCOLHIDA-0212: o estoque chegou/mudou → aba "Sem estoque" travada e a linha ativa sempre uma que dá para comprar   // 📦 SEM-ESTOQUE-0212: o estoque chegou → cartões "Sem estoque", vitrine e saldo na tela
     return window.ESTOQUE;
   }catch(e){console.warn('Erro carregar estoque:',e);return null;}
 }
@@ -13138,18 +13143,9 @@ function renderSeletorQtd({prefix,qtd,assinante,disabled,onChangeFn,maxUnidades,
     }
   }
   
-  // Tabela de faixas
-  const tabelaHtml=pmDoisBlocos()?pmGruposTabela(qtd,pmGrupoPadrao(divisaoModelo[prefix]))/*MODELOS-0112 ORGANIZADO-2611*/:'<div style="margin-top:14px;background:#f8fafc;border:0.5px solid #f1f5f9;border-radius:10px;overflow:hidden;">'+
-    '<div style="padding:10px 12px;border-bottom:0.5px solid #f1f5f9;font-size:11px;color:#64748b;letter-spacing:1px;text-transform:uppercase;">📊 Tabela de preços'+(assinante?' (assinante)':'')+'</div>'+
-    FAIXAS_PRECO.map(fx=>{
-      const ativa=fx===f;
-      const precoMostrar=assinante?precoAssinanteUn(fx,plano):fx.precoUn;
-      return '<div '+(disabled?'':'onclick="'+onChangeFn+'('+fx.min+')"')+' style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:0.5px solid #f1f5f9;cursor:'+(disabled?'default':'pointer')+';background:'+(ativa?'#1e3a8a22':'transparent')+';">'+
-        '<div style="font-size:12px;color:'+(ativa?'#2563eb':'#64748b')+';font-weight:'+(ativa?'500':'400')+';">'+(ativa?'▸ ':'')+fx.label+'</div>'+
-        '<div style="font-size:12px;color:'+(ativa?'#fff':'#475569')+';font-weight:'+(ativa?'500':'400')+';">R$ '+precoMostrar.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'/un</div>'+
-      '</div>';
-    }).join('')+
-  '</div>';
+  // Tabela de faixas — 🎯 LINHA-ESCOLHIDA-0212: num lugar só (pmSqTabelaHtml), refeita quando a lista de escondidos ou o estoque chegam
+  (window._pmSqArgs=window._pmSqArgs||{})[prefix]={prefix:prefix,qtd:qtd,assinante:assinante,disabled:disabled,onChangeFn:onChangeFn,plano:plano};
+  const tabelaHtml='<div class="pm-sq-tab" data-pref="'+prefix+'" data-ls="'+linhaSig()+'">'+pmSqTabelaHtml(window._pmSqArgs[prefix])+'</div>';
   
   const corPrincipal=assinante?'#16a34a':'#fff';
   const opacityWrap=disabled?'opacity:0.5;pointer-events:none;':'';
@@ -15825,7 +15821,7 @@ function tcGrupo(onde){
   }catch(e){}
   return 'base';
 }
-function tcTem99(){ try{ return FAIXAS_PRECO_99!==FAIXAS_PRECO_BASE&&pmModelosGrupo('99').length>0; }catch(e){ return false; } }
+function tcTem99(){ try{ return pmDoisBlocos(); }catch(e){ return false; } }   // 🎯 LINHA-ESCOLHIDA-0212: as abas do gráfico só com as 2 linhas à mostra e a lista de escondidos conhecida (era: Linha 99% na lista do código)
 function tcFaixas(g){ return (g==='99')?FAIXAS_PRECO_99:FAIXAS_PRECO_BASE; }
 // as faixas do começo enquanto o preço sem plano desce (no máximo 6) — as mesmas posições nas 2 tabelas
 function tcEscada(g){
@@ -15866,20 +15862,20 @@ function tcGrafHtml(onde,g,q){
 function tcAbasHtml(onde,g){
   if(!tcTem99()) return '';
   const aba=function(id){
-    const m=tcModelo(id), on=id===g;
-    return '<button type="button" role="tab" class="tc-aba'+(id==='base'?' tc-aba-75':'')+'" id="tc-aba-'+onde+'-'+id+'" aria-selected="'+(on?'true':'false')+'" aria-controls="tc-graf-'+onde+'" data-g="'+id+'" onclick="tcAba(\''+onde+'\',\''+id+'\')">'+
-      (m&&m.foto?'<img src="'+m.foto+'" alt="" width="30" height="30" onerror="this.style.display=\'none\'">':'')+'<span>'+vipEsc(tcNomeGrupo(id))+'</span></button>';
+    const m=tcModelo(id), trav=linhaTravada(id), on=id===g&&!trav;   // 🎯 LINHA-ESCOLHIDA-0212: sem nada para vender = travada
+    return '<button type="button" role="tab" class="tc-aba'+(id==='base'?' tc-aba-75':'')+'" id="tc-aba-'+onde+'-'+id+'" aria-selected="'+(on?'true':'false')+'"'+(trav?' aria-disabled="true"':'')+' aria-controls="tc-graf-'+onde+'" data-g="'+id+'" onclick="tcAba(\''+onde+'\',\''+id+'\')">'+
+      (m&&m.foto?'<img src="'+m.foto+'" alt="" width="30" height="30" onerror="this.style.display=\'none\'">':'')+'<span class="tc-aba-t"><span>'+vipEsc(tcNomeGrupo(id))+'</span>'+(trav?'<span class="tc-aba-sem">Sem estoque</span>':'')+'</span></button>';
   };
   return '<div class="tc-abas" role="tablist" aria-label="Escolha o gráfico">'+aba('base')+aba('99')+'</div>';
 }
 function tcHtml(onde,q){
   try{
     window._tcAba=window._tcAba||{};
-    const g=window._tcAba[onde]||tcGrupo(onde);
+    const g=linhaOk(tcTem99()?(window._tcAba[onde]||tcGrupo(onde)):'base');   // 🎯 LINHA-ESCOLHIDA-0212: nunca a linha escondida nem a travada (só a 99% à mostra = o gráfico dela)
     if(!tcEscada(g).length) return '';
     const A=(typeof PLANOS_INFO!=='undefined'&&PLANOS_INFO.anual)?PLANOS_INFO.anual:null;
     const ult=tcEscada(g)[tcEscada(g).length-1], resto=tcFaixas(g).indexOf(ult)<tcFaixas(g).length-1;
-    return '<section class="tc" aria-labelledby="tc-t-'+onde+'" data-tc="'+onde+'" data-g="'+g+'">'+
+    return '<section class="tc" aria-labelledby="tc-t-'+onde+'" data-tc="'+onde+'" data-g="'+g+'" data-ls="'+linhaSig()+'">'+
       '<div class="tc-tit" id="tc-t-'+onde+'">💰 Quanto mais leva, menos paga por pomada</div>'+
       tcAbasHtml(onde,g)+
       '<div class="tc-leg"><span><i class="tc-q-sp" aria-hidden="true"></i>Sem plano</span><span><i class="tc-q-an" aria-hidden="true"></i>Anual'+(A?' ('+tcBrl(A.avista)+'/ano)':'')+'</span>'+(resto?'<span class="tc-mais">até '+ult.max+' un</span>':'')+'</div>'+
@@ -15919,6 +15915,7 @@ function tcRolaAqui(el){
 function tcFim(r){ try{ const el=r.closest('.tc'); if(el) el.classList.toggle('tc-fim',r.scrollLeft+r.clientWidth>=r.scrollWidth-2); }catch(e){} }
 function tcAba(onde,g){
   try{
+    if(linhaTravada(g)){ linhaAviso(g); return; }   // 🎯 LINHA-ESCOLHIDA-0212: aba travada não muda nada
     window._tcAba=window._tcAba||{}; window._tcAba[onde]=g;
     const box=document.getElementById(onde+'-tabela-cta'), el=box&&box.querySelector('.tc'); if(!el) return;
     const q=tcQtd(onde);
@@ -15983,8 +15980,7 @@ function tpnPainel(id,g,q,clicavel,dois){
 window.tpNovo=function(origem,qtd){
   const old=document.getElementById('tp-modal'); if(old) old.remove();
   const q=Math.max(0,parseInt(qtd)||0), clic=(origem==='cp'||origem==='fp');
-  const dois=(typeof pmDoisBlocos==='function')&&pmDoisBlocos();
-  const g=dois?((clic&&q>0)?tcGrupo(origem):((typeof pmGrupoPadrao==='function')?pmGrupoPadrao(null):'base')):'base';
+  const _tc=tpnCorpoHtml(origem,q), g=_tc.g;   // 🎯 LINHA-ESCOLHIDA-0212: o miolo sai de tpnCorpoHtml (refeito quando a lista de escondidos ou o estoque chegam)
   const A=(typeof PLANOS_INFO!=='undefined'&&PLANOS_INFO.anual)?PLANOS_INFO.anual:null;
   const ov=document.createElement('div');
   ov.id='tp-modal'; ov.className='tpn';
@@ -15993,8 +15989,7 @@ window.tpNovo=function(origem,qtd){
     '<div class="tpn-top"><div><div class="tpn-t" id="tpn-t">Tabela de preços</div><div class="tpn-s">Preço por pomada · quanto mais leva, menos paga</div></div>'+
       '<button type="button" class="tpn-x" aria-label="Fechar a tabela" onclick="tpnFechar()">✕</button></div>'+
     (A?'<div class="tpn-anual">⭐ <b>Plano Anual: '+tcBrl(A.avista)+'</b> uma vez, vale 12 meses, preço de assinante em todo pedido.</div>':'')+
-    '<div class="tpn-corpo"><div class="pm-grupos">'+(dois?pmAbasHtml(g):'')+tpnPainel('base',g,q,clic,dois)+(dois?tpnPainel('99',g,q,clic,dois):'')+
-      '<button type="button" class="tpn-mais" aria-expanded="false" onclick="pmMaisFaixas(this)">Ver tabela completa</button></div></div>'+
+    '<div class="tpn-corpo">'+_tc.html+'</div>'+
     '<div class="tpn-pe">'+(q>0?'<div class="tpn-dica">Sua quantidade ('+q+' un) está marcada em azul'+(clic?' · toque numa faixa para mudar':'')+'</div>':(clic?'<div class="tpn-dica">Toque numa faixa para montar o pedido</div>':''))+
       '<button type="button" class="tpn-b" id="tpn-b" onclick="tpnMontar()">'+(q>0?'Voltar pro pedido':'Fechar')+'</button></div>'+
   '</div>';
@@ -16182,7 +16177,8 @@ function preencherTabelaPlanos(){
     if(!tb||typeof FAIXAS_PRECO==='undefined') return;
     var COLS=[{k:'precoUn',cls:''},{k:'mensalUn',cls:''},{k:'semestralUn',cls:'pop'},{k:'anualUn',cls:'best'}].filter(t12Mostra);   // TABELA-0112
     var html='';
-    if(pmDoisBlocos()){ tb.innerHTML=pmGruposLinhasTabela(COLS.length+1); pmPlanosAbas(tb); /*MODELOS-0112: abas antes da tabela*/ return; }   // MODELOS-0112 ORGANIZADO-2611: um grupo por vez + faixas mais usadas
+    if(pmUsaGrupos()){ tb.innerHTML=pmGruposLinhasTabela(COLS.length+1); pmPlanosAbas(tb); tb.setAttribute('data-ls',linhaSig()); return; }   // MODELOS-0112 ORGANIZADO-2611 · 🎯 LINHA-ESCOLHIDA-0212: por linha (abas só com as 2 à mostra; só a 99% = a tabela dela)
+    { const _v=document.getElementById('pm-planos-abas'); if(_v&&_v.parentNode) _v.parentNode.removeChild(_v); tb.setAttribute('data-ls',linhaSig()); }   // 🎯 LINHA-ESCOLHIDA-0212: a lista chegou com a Linha 99% escondida → sem aba velha
     FAIXAS_PRECO.forEach(function(fx){
       var base=Number(fx.min)||1;                       // piso da faixa = o total que dá pra conferir
       var rotulo=(fx.max>=999?base+'+ un':base+' a '+fx.max+' un');
@@ -16521,7 +16517,161 @@ function precoMinLoja(plano){
 }
 // 2 blocos de preço (Gold Alumínio e Linha 99%) só a partir de 01/12 e quando tem modelo da linha 99 à venda
 function pmModelosGrupo(g){ try{ return modelosLoja().filter(function(m){ return grupoDe(m.id)===g; }); }catch(e){ return []; } }
-function pmDoisBlocos(){ try{ return !!window.T0112&&FAIXAS_PRECO_99!==FAIXAS_PRECO_BASE&&pmModelosGrupo('99').length>0; }catch(e){ return false; } }
+// 🎯 LINHA-ESCOLHIDA-0212 (vídeo da cliente 02/12, celular, página inicial: o bloco "Quantas pomadas você quer?" desenhou ANTES da lista de
+// escondidos chegar e mostrou "Linha 75% | Linha 99%" com a 99% toda escondida; ela tocou "Linha 99%", os preços mudaram e a barra não;
+// pôs 2, as abas sumiram, o preço voltou para a 75% e o pedido saiu 2 Gold 75%. Empresa: "dá pra arrumar isso de selecionar? olha a
+// confusão que fez"). Regras:
+//  A) as 2 abas só existem quando é verdade: a lista de escondidos já chegou (cliente; o admin fica como antes) e as DUAS linhas têm
+//     modelo à mostra. Linha toda escondida não existe para o cliente. Só a Linha 99% à mostra = as tabelas dela, sem abas.
+//  B) a lista ou o estoque chegaram/mudaram → linhaRedesenhar() refaz toda tela com abas (nunca fica aba velha).
+//  C) onde tem botão de comprar junto (página inicial e /comprar) a aba É a escolha da linha; nas tabelas só troca a tabela.
+//  D) linha à mostra sem nada para vender = aba travada ("Sem estoque"); a linha ativa é sempre uma que dá para comprar.
+function pmLinhas(){
+  try{
+    if(!window.T0112||FAIXAS_PRECO_99===FAIXAS_PRECO_BASE) return null;
+    if(typeof IA!=='undefined'&&IA===true) return pmModelosGrupo('99').length>0?['base','99']:null;   // admin: como antes
+    if(!Array.isArray(window.MODELOS_OCULTOS)) return null;   // a lista ainda não chegou (ou a leitura falhou): sem abas
+    const L=['base','99'].filter(function(g){ return pmModelosGrupo(g).length>0; });
+    return (L.length===2||(L.length===1&&L[0]==='99'))?L:null;   // só a Linha 75% à mostra = a tabela única de sempre
+  }catch(e){ return null; }
+}
+function pmDoisBlocos(){ const L=pmLinhas(); return !!L&&L.length===2; }
+function pmUsaGrupos(){ return !!pmLinhas(); }
+function linhaNome(g){ return (g==='99')?'Linha 99%':'Linha 75%'; }
+function linhaTravada(g){ try{ return grupoSemEstoque(g); }catch(e){ return false; } }
+// a linha que vale: a pedida, se está à mostra e dá para comprar; senão a outra que dá; as duas travadas = a Linha 75%
+function linhaOk(g){
+  try{
+    g=(g==='99')?'99':'base';
+    const L=pmLinhas()||['base'], ok=L.filter(function(x){ return !linhaTravada(x); });
+    if(ok.indexOf(g)>=0) return g;
+    if(ok.length) return ok[0];
+    return (L.indexOf('base')>=0)?'base':L[0];
+  }catch(e){ return 'base'; }
+}
+// a "verdade das abas" agora (quem desenhou com outra se refaz)
+function linhaSig(){ try{ return (pmLinhas()||[]).join(',')+'|'+(linhaTravada('base')?1:0)+(linhaTravada('99')?1:0); }catch(e){ return ''; } }
+function linhaDoPedido(div){ let b=0,n=0; try{ MODELOS.forEach(function(m){ const q=Number((div&&div[m.id])||0); if(grupoDe(m.id)==='99') n+=q; else b+=q; }); }catch(e){} return (n>b)?'99':'base'; }
+function linhaAviso(g){ try{ cpToast(linhaNome(g)+' sem estoque no momento.'); }catch(e){} }
+// o modelo que recebe o pedido numa linha: o do cartão tocado; senão o sugerido (se for da linha); senão o 1º da linha à venda (ordem de MODELOS)
+function linhaModeloAlvo(g,mod){
+  try{
+    const ids=modelosDisponiveis().filter(function(m){ return grupoDe(m.id)===g; }).map(function(m){ return m.id; });
+    if(!ids.length) return null;
+    if(mod&&ids.indexOf(mod)>=0) return mod;
+    if(ids.indexOf(MODELO_SUGERIDO)>=0) return MODELO_SUGERIDO;
+    return ids[0];
+  }catch(e){ return null; }
+}
+// /comprar: o pedido inteiro (q un) no modelo da linha, até o saldo. O que não couber fica "faltam N" para o cliente decidir:
+// nunca vai calado para a outra linha.
+function cpPedidoNaLinha(g,mod,q){
+  const alvo=linhaModeloAlvo(g,mod), d=(typeof divisaoModelo!=='undefined')?divisaoModelo.cp:null;
+  if(!alvo||!d) return false;
+  MOD_IDS.forEach(function(k){ d[k]=0; }); d[alvo]=Math.min(q,modeloLimite(alvo));
+  window._divTocados.cp={}; window._divTocados.cp[alvo]=true;   // escolha do cliente: o balanceamento e a troca de quantidade não atropelam
+  const w=document.getElementById('cp-divisao-wrap'); if(w) w.innerHTML=renderDivisaoModelo('cp',q,false);
+  divMudou('cp');
+  return true;
+}
+// /comprar, aba do painel de preços: linha com 0 un no pedido → o pedido inteiro vai para ela; linha que já tem unidade → só mostra
+function cpAbaLinha(g){
+  try{
+    if(typeof IA!=='undefined'&&IA===true) return false;   // admin: como antes (a aba só troca a tabela)
+    const d=divisaoModelo.cp||{}, q=parseInt(cpQtd)||0; if(q<1) return false;
+    let n=0; MODELOS.forEach(function(m){ if(grupoDe(m.id)===g) n+=Number(d[m.id])||0; });
+    if(n>0) return false;
+    return cpPedidoNaLinha(g,null,q);
+  }catch(e){ return false; }
+}
+// a escolha que veio da página inicial (lpGoCheckout), aplicada depois do cpSetQtd
+function cpLinhaAplicar(){
+  const L=window._cpLinha; window._cpLinha=null;
+  try{
+    const q=parseInt(cpQtd)||0; if(!L||q<1) return;
+    if(cpPedidoNaLinha(L.g,L.modelo,q)) return;
+    // a linha escolhida ficou sem nada à venda no caminho: não troca calado — pedido vazio para o cliente escolher, com o aviso
+    const d=divisaoModelo.cp; MOD_IDS.forEach(function(k){ d[k]=0; }); window._divTocados.cp={}; window._divTocados.cp[L.modelo||(L.g==='99'?'gold99':'gold')]=true;
+    const w=document.getElementById('cp-divisao-wrap'); if(w) w.innerHTML=renderDivisaoModelo('cp',q,false);
+    divMudou('cp'); linhaAviso(L.g);
+  }catch(e){}
+}
+// /comprar: a aba do painel segue o PEDIDO (a linha com mais unidades)
+function cpGrupoPedido(){ try{ return linhaOk(linhaDoPedido(divisaoModelo.cp)); }catch(e){ return 'base'; } }
+// o painel de preços do /comprar sozinho: refaz sem mexer nos cartões nem no campo da quantidade
+function cpPainelHtml(){
+  const f=calcularPrecos(cpQtd).faixa;
+  if(pmUsaGrupos()) return pmGruposQtd(cpQtd,cpGrupoPedido());
+  const _fmtTot=function(v){return (v%1===0)?('R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0})):('R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}));};
+  const _fmtUn=function(v){return (v%1===0)?('R$ '+v.toFixed(0)):('R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}));};
+  const _planos4=[
+    {nome:'Sem plano',desc:'compra avulsa',un:f.precoUn,dest:false,cor:'#64748b',bg:'#f8fafc'},
+    {nome:'Mensal',desc:'assinante',un:f.mensalUn,dest:false,cor:'#2563eb',bg:'#eff6ff'},
+    {nome:'Semestral',desc:'assinante',un:f.semestralUn,dest:false,cor:'#7c3aed',bg:'#f5f3ff'},
+    {nome:'Anual',desc:'o melhor preço',un:f.anualUn,dest:true,cor:'#16a34a',bg:'#f0fdf4'}
+  ].filter(t12Mostra);   // TABELA-0112
+  let _planoRows='';
+  _planos4.forEach(function(pl){
+    const _tot=pl.un*cpQtd;
+    _planoRows+='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:11px;margin-top:7px;background:'+pl.bg+';border:'+(pl.dest?'2px solid #16a34a':'1px solid #cbd5e1')+';">'+
+      '<div style="min-width:0;"><div style="font-size:13.5px;font-weight:800;color:'+pl.cor+';">'+(pl.dest?'⭐ ':'')+pl.nome+(pl.dest?' <span style="font-size:8px;background:#16a34a;color:#fff;border-radius:8px;padding:2px 6px;vertical-align:middle;letter-spacing:0.5px;">MELHOR</span>':'')+'</div><div style="font-size:10.5px;color:#64748b;margin-top:1px;">'+pl.desc+'</div></div>'+
+      '<div style="text-align:right;flex-shrink:0;"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:25px;line-height:1;color:'+pl.cor+';">'+_fmtUn(pl.un)+'<span style="font-family:\'DM Sans\',sans-serif;font-size:10px;color:#94a3b8;font-weight:600;">/un</span></div><div style="font-size:10.5px;color:#64748b;margin-top:1px;">'+cpQtd+'un = <b>'+_fmtTot(_tot)+'</b></div></div>'+
+    '</div>';
+  });
+  const _eco=(f.precoUn-f.anualUn)*cpQtd;
+  return _planoRows+(_eco>0?'<div style="margin-top:10px;padding:9px 12px;background:#f0fdf4;border:1px solid #16a34a33;border-radius:10px;text-align:center;font-size:12.5px;color:#15803d;font-weight:700;">💰 No Anual você economiza <b>'+_fmtTot(_eco)+'</b> nessas '+cpQtd+' un</div>':'');
+}
+function cpPainelPinta(){ try{ const el=document.getElementById('cp-pm-painel'); if(el) el.innerHTML=cpPainelHtml(); }catch(e){} }
+// página inicial: a linha do bloco "Quantas pomadas você quer?" (preços, barra, "falta só", pixel e o que vai para o /comprar)
+function lpLinha(){ return linhaOk(window._lpLinha||'base'); }
+function lpEscolheLinha(g){ try{ window._lpLinha=(g==='99')?'99':'base'; if(window._lpModelo&&grupoDe(window._lpModelo)!==window._lpLinha) window._lpModelo=null; if(window.lpRedesenhar) window.lpRedesenhar(); }catch(e){} }
+function lpQueroModelo(id){
+  try{ if(MOD_IDS.indexOf(id)>=0&&!modeloForaDeVenda(id)){ window._lpLinha=grupoDe(id); window._lpModelo=id; if(window.lpRedesenhar) window.lpRedesenhar(); } }catch(e){}
+  try{ document.getElementById('lp-comprar').scrollIntoView({behavior:'smooth'}); }catch(e){}
+}
+// gráfico de preços (/comprar e Fazer Pedido): refaz só quando a verdade das abas mudou
+function tcRefaz(onde){
+  try{
+    const box=document.getElementById(onde+'-tabela-cta'), el=box&&box.querySelector('.tc'); if(!el||el.getAttribute('data-ls')===linhaSig()) return;
+    box.innerHTML=tcHtml(onde,tcQtd(onde));
+    const n=box.querySelector('.tc'); if(n){ n.setAttribute('data-anim','1'); tcRolaAqui(n); }
+  }catch(e){}
+}
+// a tabela do seletor (Meu Kit / avulso) sozinha
+function pmSqTabelaHtml(o){
+  const prefix=o.prefix, qtd=o.qtd, assinante=o.assinante, disabled=o.disabled, onChangeFn=o.onChangeFn, plano=o.plano;
+  const f=calcularPrecos(qtd,assinante?plano:null,window.T0112?divisaoModelo[prefix]:undefined).faixa;
+  return pmUsaGrupos()?pmGruposTabela(qtd,pmGrupoPadrao(divisaoModelo[prefix]))/*MODELOS-0112 ORGANIZADO-2611*/:'<div style="margin-top:14px;background:#f8fafc;border:0.5px solid #f1f5f9;border-radius:10px;overflow:hidden;">'+
+    '<div style="padding:10px 12px;border-bottom:0.5px solid #f1f5f9;font-size:11px;color:#64748b;letter-spacing:1px;text-transform:uppercase;">📊 Tabela de preços'+(assinante?' (assinante)':'')+'</div>'+
+    FAIXAS_PRECO.map(fx=>{
+      const ativa=fx===f;
+      const precoMostrar=assinante?precoAssinanteUn(fx,plano):fx.precoUn;
+      return '<div '+(disabled?'':'onclick="'+onChangeFn+'('+fx.min+')"')+' style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:0.5px solid #f1f5f9;cursor:'+(disabled?'default':'pointer')+';background:'+(ativa?'#1e3a8a22':'transparent')+';">'+
+        '<div style="font-size:12px;color:'+(ativa?'#2563eb':'#64748b')+';font-weight:'+(ativa?'500':'400')+';">'+(ativa?'▸ ':'')+fx.label+'</div>'+
+        '<div style="font-size:12px;color:'+(ativa?'#fff':'#475569')+';font-weight:'+(ativa?'500':'400')+';">R$ '+precoMostrar.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'/un</div>'+
+      '</div>';
+    }).join('')+
+  '</div>';
+}
+// a tabela completa (janela): o miolo sozinho
+function tpnCorpoHtml(origem,q){
+  try{ umModeloGarantir(); }catch(e){}   // a janela pode abrir numa tela que ainda não leu a lista: lê e se refaz
+  const clic=(origem==='cp'||origem==='fp'), dois=pmDoisBlocos();
+  const g=linhaOk(dois?((clic&&q>0)?tcGrupo(origem):pmGrupoPadrao(null)):'base');
+  return {g:g,html:'<div class="pm-grupos" data-ls="'+linhaSig()+'">'+(dois?pmAbasHtml(g):'')+tpnPainel(dois?'base':g,g,q,clic,dois)+(dois?tpnPainel('99',g,q,clic,dois):'')+
+    '<button type="button" class="tpn-mais" aria-expanded="false" onclick="pmMaisFaixas(this)">Ver tabela completa</button></div>'};
+}
+// a lista de escondidos ou o estoque chegou/mudou: toda tela com abas na tela se refaz
+function linhaRedesenhar(){
+  const s=linhaSig();
+  try{ if(window._lpLinha&&pmLinhas()&&linhaOk(window._lpLinha)!==window._lpLinha){ window._lpLinha=null; window._lpModelo=null; } }catch(e){}   // a escolhida esgotou ou sumiu: volta para a outra em tudo
+  try{ if(typeof window.lpRedesenhar==='function') window.lpRedesenhar(); }catch(e){}
+  try{ cpPainelPinta(); }catch(e){}
+  try{ tcRefaz('cp'); tcRefaz('fp'); }catch(e){}
+  try{ const ov=document.getElementById('tp-modal'), pg=ov&&ov.querySelector('.tpn-corpo > .pm-grupos'); if(pg&&pg.getAttribute('data-ls')!==s) pg.parentNode.innerHTML=tpnCorpoHtml(ov.getAttribute('data-origem')||'',parseInt(ov.getAttribute('data-q'))||0).html; }catch(e){}
+  try{ document.querySelectorAll('.pm-sq-tab').forEach(function(el){ const a=(window._pmSqArgs||{})[el.getAttribute('data-pref')]; if(a&&el.getAttribute('data-ls')!==s){ el.innerHTML=pmSqTabelaHtml(a); el.setAttribute('data-ls',s); } }); }catch(e){}
+  try{ const tb=document.getElementById('planos-matrix-body'); if(tb&&window.T0112&&tb.getAttribute('data-ls')!==s) preencherTabelaPlanos(); }catch(e){}
+}
 function pmFaixa99(q){ q=Math.max(1,parseInt(q)||1); return FAIXAS_PRECO_99.find(function(f){ return q>=f.min&&q<=f.max; })||FAIXAS_PRECO_99[FAIXAS_PRECO_99.length-1]; }
 function pmFotoMini(m){ return '<img src="'+m.foto+'" alt="Caixa da '+m.nome+'" width="40" height="40" loading="lazy" onclick="verCaixaModelo(\''+m.id+'\')" style="width:40px;height:40px;flex:0 0 40px;object-fit:contain;border-radius:8px;background:#f1f5f9;cursor:zoom-in;" onerror="this.style.display=\'none\'">'; }
 // cabeçalho de um bloco: fotos + nome (+ lidocaína quando a empresa autorizou)
@@ -16673,14 +16823,18 @@ function pmOrdemCards(lista){
 // o resto fica em "Ver tabela completa" (recolhido). A troca de aba é só na tela (não refaz conta nem pedido).
 const PM_FAIXAS_COMUNS=[1,5,10,25,50];
 function pmGrupoPadrao(div){
-  try{ if(window._pmGrupo) return window._pmGrupo; let b=0,n=0; MODELOS.forEach(function(m){ const q=Number((div&&div[m.id])||0); if(grupoDe(m.id)==='99') n+=q; else b+=q; }); return n>b?'99':'base'; }catch(e){ return 'base'; }
+  try{ let g; if(window._pmGrupo) g=window._pmGrupo; else { let b=0,n=0; MODELOS.forEach(function(m){ const q=Number((div&&div[m.id])||0); if(grupoDe(m.id)==='99') n+=q; else b+=q; }); g=n>b?'99':'base'; } return linhaOk(g); }catch(e){ return 'base'; }   // 🎯 LINHA-ESCOLHIDA-0212: nunca a linha escondida nem a travada
 }
 function pmAba(btn,g){
   try{
-    window._pmGrupo=g;
+    if(btn&&btn.getAttribute&&btn.getAttribute('aria-disabled')==='true'){ linhaAviso(g); return; }   // 🎯 LINHA-ESCOLHIDA-0212 (D): aba travada não muda nada
+    if(btn&&btn.closest&&btn.closest('#lp-comprar')){ lpEscolheLinha(g); return; }   // 🎯 LINHA-ESCOLHIDA-0212 (C): página inicial — a aba É a escolha da linha (preços, barra, botão e o /comprar)
+    const naCp=!!(btn&&btn.closest&&btn.closest('#cp-kits'));
+    if(naCp&&cpAbaLinha(g)) return;   // 🎯 LINHA-ESCOLHIDA-0212 (C): /comprar — linha sem unidade no pedido = o pedido vai para ela; com unidade = só mostra
+    if(!naCp) window._pmGrupo=g;
     const tb=btn.closest('tbody');
     const box=tb||btn.closest('.pm-grupos'); if(!box) return;
-    box.querySelectorAll('.pm-aba').forEach(function(b){ const on=b.getAttribute('data-g')===g; b.setAttribute('aria-pressed',on?'true':'false'); b.style.background=on?'#0f172a':'#ffffff'; b.style.color=on?'#ffffff':'#0f172a'; b.style.borderColor=on?'#0f172a':'#cbd5e1'; });
+    box.querySelectorAll('.pm-aba').forEach(function(b){ if(b.getAttribute('aria-disabled')==='true') return; const on=b.getAttribute('data-g')===g; b.setAttribute('aria-pressed',on?'true':'false'); b.style.background=on?'#0f172a':'#ffffff'; b.style.color=on?'#ffffff':'#0f172a'; b.style.borderColor=on?'#0f172a':'#cbd5e1'; });
     if(tb){ pmTrPinta(tb); return; }
     { const ref=box.getAttribute('data-pmtb'); if(ref){ const t2=document.getElementById(ref); if(t2) pmTrPinta(t2); } }   // /planos: as abas ficam fora da tabela
     box.querySelectorAll('[data-pmg]').forEach(function(el){ el.style.display=(el.getAttribute('data-pmg')===g)?'':'none'; });
@@ -16692,15 +16846,16 @@ function pmMaisFaixas(btn){
     btn.setAttribute('aria-expanded',abre?'true':'false'); btn.textContent=abre?'Ver menos faixas':'Ver tabela completa'; }catch(e){}
 }
 function pmAbasHtml(g){
-  const aba=function(id,nome){ const on=id===g; const ms=pmModelosGrupo(id);
-    return '<button type="button" class="pm-aba" data-g="'+id+'" aria-pressed="'+(on?'true':'false')+'" onclick="pmAba(this,\''+id+'\')" style="flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border-radius:12px;border:1.5px solid '+(on?'#0f172a':'#cbd5e1')+';background:'+(on?'#0f172a':'#ffffff')+';color:'+(on?'#ffffff':'#0f172a')+';font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">'+
-      (ms[0]?'<img src="'+ms[0].foto+'" alt="" width="28" height="28" style="width:28px;height:28px;flex:0 0 28px;object-fit:contain;border-radius:6px;background:#fff;" onerror="this.style.display=\'none\'">':'')+'<span>'+nome+'</span></button>'; };
+  const aba=function(id,nome){ const trav=linhaTravada(id), on=id===g; const ms=pmModelosGrupo(id);   // 🎯 LINHA-ESCOLHIDA-0212 (D): sem nada para vender = travada, apagada, "Sem estoque"
+    const bg=trav?'#f1f5f9':(on?'#0f172a':'#ffffff'), cor=trav?'#475569':(on?'#ffffff':'#0f172a'), bd=trav?'dashed #94a3b8':('solid '+(on?'#0f172a':'#cbd5e1'));
+    return '<button type="button" class="pm-aba'+(trav?' pm-aba-trav':'')+'" data-g="'+id+'" aria-pressed="'+((on&&!trav)?'true':'false')+'"'+(trav?' aria-disabled="true"':'')+' onclick="pmAba(this,\''+id+'\')" style="flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border-radius:12px;border:1.5px '+bd+';background:'+bg+';color:'+cor+';font-size:13px;font-weight:800;cursor:'+(trav?'not-allowed':'pointer')+';font-family:inherit;">'+
+      (ms[0]?'<img src="'+ms[0].foto+'" alt="" width="28" height="28" style="width:28px;height:28px;flex:0 0 28px;object-fit:contain;border-radius:6px;background:#fff;'+(trav?'opacity:.45;filter:grayscale(.6);':'')+'" onerror="this.style.display=\'none\'">':'')+'<span style="display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2;"><span>'+nome+'</span>'+(trav?'<span class="pm-aba-sem" style="font-size:12px;font-weight:800;color:#b91c1c;">Sem estoque</span>':'')+'</span></button>'; };
   return '<div role="group" aria-label="Escolha a linha" style="display:flex;gap:8px;margin:4px 0 10px;">'+aba('base','Linha 75%')+aba('99','Linha 99%')+'</div>';   // NOMES-75-2611
 }
 function pmSubGrupo(g){ const ms=pmModelosGrupo(g); return ((g==='99')?ms.map(function(m){ return m.curto; }).join(' · '):(lidoDe(ms[0]||null)||'tubo de alumínio'))+(grupoSemEstoque(g)?semEstoqueNotaHtml():''); }   // 📦 SEM-ESTOQUE-0212: a linha toda sem estoque = aviso nas tabelas
 // preço NESTA quantidade, um grupo por vez (sem plano e Anual) — /comprar, explicador e página inicial
 function pmGruposQtd(q,g){
-  q=Math.max(1,parseInt(q)||1); g=g||pmGrupoPadrao(null);
+  q=Math.max(1,parseInt(q)||1); g=linhaOk(g||pmGrupoPadrao(null));   // 🎯 LINHA-ESCOLHIDA-0212: nunca a linha escondida nem a travada
   const painel=function(id){
     const fx=(id==='99')?pmFaixa99(q):faixaModelo('gold',q);
     const lin=function(nome,un,dest){ return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;margin-top:8px;background:'+(dest?'#f0fdf4':'#f8fafc')+';border:'+(dest?'2px solid #16a34a':'1px solid #e2e8f0')+';text-align:left;">'+
@@ -16708,11 +16863,11 @@ function pmGruposQtd(q,g){
       '<span style="text-align:right;line-height:1.2;"><b style="font-size:20px;color:'+(dest?'#15803d':'#0f172a')+';">'+pmBrl(un)+'</b><span style="font-size:12px;color:#64748b;font-weight:600;">/un</span><br><span style="font-size:12px;color:#64748b;">'+q+' un = <b>'+pmBrl(un*q)+'</b></span></span></div>'; };
     return '<div data-pmg="'+id+'" style="'+(id===g?'':'display:none;')+'"><div style="font-size:12px;color:#64748b;text-align:center;">'+pmSubGrupo(id)+'</div>'+lin('Sem plano',fx.precoUn,false)+lin('Anual',fx.anualUn,true)+'</div>';
   };
-  return '<div class="pm-grupos" style="margin-top:6px;">'+pmAbasHtml(g)+painel('base')+painel('99')+'</div>';
+  return '<div class="pm-grupos" style="margin-top:6px;">'+(pmDoisBlocos()?pmAbasHtml(g):'')/*🎯 LINHA-ESCOLHIDA-0212: abas só com as 2 linhas*/+painel('base')+painel('99')+'</div>';
 }
 // a tabela, um grupo por vez: faixas mais usadas + "Ver tabela completa" — modal, Meu Kit e avulso
 function pmGruposTabela(q,g){
-  q=parseInt(q)||0; g=g||pmGrupoPadrao(null);
+  q=parseInt(q)||0; g=linhaOk(g||pmGrupoPadrao(null));   // 🎯 LINHA-ESCOLHIDA-0212
   const COL='display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;';
   const painel=function(id){
     const F=(id==='99')?FAIXAS_PRECO_99:FAIXAS_PRECO_BASE;
@@ -16728,7 +16883,7 @@ function pmGruposTabela(q,g){
     });
     return h+'</div>';
   };
-  return '<div class="pm-grupos" style="margin-top:10px;">'+pmAbasHtml(g)+painel('base')+painel('99')+
+  return '<div class="pm-grupos" style="margin-top:10px;">'+(pmDoisBlocos()?pmAbasHtml(g):'')/*🎯 LINHA-ESCOLHIDA-0212*/+painel('base')+painel('99')+
     '<button type="button" aria-expanded="false" onclick="pmMaisFaixas(this)" style="display:block;width:100%;min-height:44px;margin-top:8px;background:#ffffff;color:#2563eb;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Ver tabela completa</button></div>';
 }
 // /planos (tabela da página): as mesmas abas e faixas, nas linhas da tabela que já existe (Quantidade · Sem plano · Anual)
@@ -16747,12 +16902,12 @@ function pmGruposLinhasTabela(nCols){
   h+='<tr class="pm-grupos-tr"><td colspan="'+nCols+'" style="padding:8px 0;background:transparent;"><button type="button" aria-expanded="false" onclick="pmMaisFaixasTr(this)" style="display:block;width:100%;min-height:44px;background:#ffffff;color:#2563eb;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Ver tabela completa</button></td></tr>';
   return h;
 }
-function pmTrPinta(tb){ try{ const g=window._pmGrupo||'base', abre=tb.getAttribute('data-aberta')==='1'; tb.querySelectorAll('tr[data-pmg]').forEach(function(tr){ const ok=tr.getAttribute('data-pmg')===g&&(abre||!tr.hasAttribute('data-pmx')); tr.style.display=ok?'':'none'; }); }catch(e){} }
+function pmTrPinta(tb){ try{ const g=linhaOk(window._pmGrupo||'base')/*🎯 LINHA-ESCOLHIDA-0212*/, abre=tb.getAttribute('data-aberta')==='1'; tb.querySelectorAll('tr[data-pmg]').forEach(function(tr){ const ok=tr.getAttribute('data-pmg')===g&&(abre||!tr.hasAttribute('data-pmx')); tr.style.display=ok?'':'none'; }); }catch(e){} }
 function pmMaisFaixasTr(btn){ try{ const tb=btn.closest('tbody'); const abre=tb.getAttribute('data-aberta')!=='1'; tb.setAttribute('data-aberta',abre?'1':'0'); btn.setAttribute('aria-expanded',abre?'true':'false'); btn.textContent=abre?'Ver menos faixas':'Ver tabela completa'; pmTrPinta(tb); }catch(e){} }
 // /planos: abas + "quais caixas" logo abaixo do título, fora da tabela
 function pmPlanosAbasHtml(g){
-  g=g||pmGrupoPadrao(null);
-  return '<div class="pm-grupos" id="pm-planos-abas" data-pmtb="planos-matrix-body" style="margin:0 auto 8px;">'+pmAbasHtml(g)+
+  g=linhaOk(g||pmGrupoPadrao(null));   // 🎯 LINHA-ESCOLHIDA-0212: abas só com as 2 linhas; só a 99% à mostra = a linha dela, sem abas
+  return '<div class="pm-grupos" id="pm-planos-abas" data-pmtb="planos-matrix-body" style="margin:0 auto 8px;">'+(pmDoisBlocos()?pmAbasHtml(g):'')+
     ['base','99'].map(function(id){ return '<div data-pmg="'+id+'" style="'+(id===g?'':'display:none;')+'font-size:12px;color:#64748b;text-align:center;margin:-2px 0 8px;line-height:1.4;">'+pmSubGrupo(id)+'</div>'; }).join('')+'</div>';
 }
 function pmPlanosAbas(tb){
@@ -16827,22 +16982,8 @@ function renderCpKits(){
     const on=(cpQtd===qc);
     _chips+='<button type="button" onclick="cpSetQtd('+qc+')" style="flex:0 0 auto;background:'+(on?'#2563eb':'#ffffff')+';color:'+(on?'#fff':'#0f172a')+';border:1.5px solid '+(on?'#2563eb':'#cbd5e1')+';border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:\'DM Sans\',sans-serif;">'+qc+'</button>';
   });
-  const _planos4=[
-    {nome:'Sem plano',desc:'compra avulsa',un:f.precoUn,dest:false,cor:'#64748b',bg:'#f8fafc'},
-    {nome:'Mensal',desc:'assinante',un:f.mensalUn,dest:false,cor:'#2563eb',bg:'#eff6ff'},
-    {nome:'Semestral',desc:'assinante',un:f.semestralUn,dest:false,cor:'#7c3aed',bg:'#f5f3ff'},
-    {nome:'Anual',desc:'o melhor preço',un:f.anualUn,dest:true,cor:'#16a34a',bg:'#f0fdf4'}
-  ].filter(t12Mostra);   // TABELA-0112
-  let _planoRows='';
-  _planos4.forEach(function(pl){
-    const _tot=pl.un*cpQtd;
-    _planoRows+='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:11px;margin-top:7px;background:'+pl.bg+';border:'+(pl.dest?'2px solid #16a34a':'1px solid #cbd5e1')+';">'+
-      '<div style="min-width:0;"><div style="font-size:13.5px;font-weight:800;color:'+pl.cor+';">'+(pl.dest?'⭐ ':'')+pl.nome+(pl.dest?' <span style="font-size:8px;background:#16a34a;color:#fff;border-radius:8px;padding:2px 6px;vertical-align:middle;letter-spacing:0.5px;">MELHOR</span>':'')+'</div><div style="font-size:10.5px;color:#64748b;margin-top:1px;">'+pl.desc+'</div></div>'+
-      '<div style="text-align:right;flex-shrink:0;"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:25px;line-height:1;color:'+pl.cor+';">'+_fmtUn(pl.un)+'<span style="font-family:\'DM Sans\',sans-serif;font-size:10px;color:#94a3b8;font-weight:600;">/un</span></div><div style="font-size:10.5px;color:#64748b;margin-top:1px;">'+cpQtd+'un = <b>'+_fmtTot(_tot)+'</b></div></div>'+
-    '</div>';
-  });
-  const _eco=pmDoisBlocos()?0:(f.precoUn-f.anualUn)*cpQtd;   // MODELOS-0112: com 2 blocos a economia certa (pela divisão) fica no resumo
-  if(pmDoisBlocos()) _planoRows=pmGruposQtd(cpQtd,pmGrupoPadrao(divisaoModelo.cp));   // MODELOS-0112 ORGANIZADO-2611: um grupo por vez (abas Gold Alumínio × Linha 99%)
+  // 🎯 LINHA-ESCOLHIDA-0212: o painel de preços (abas + Sem plano/Anual) sai de cpPainelHtml(): a aba segue o PEDIDO e o painel se refaz sozinho
+  // (lista de escondidos ou estoque chegando) sem redesenhar os cartões nem o campo da quantidade
 
   // Card ÚNICO (título + quantidade digitável/±/atalhos + 4 planos ao vivo). Sem botão que sai da aba.
   grid.innerHTML='<div style="background:linear-gradient(135deg,#f8fafc,#ffffff);border:1px solid var(--blue);border-radius:14px;padding:18px;">'+
@@ -16857,8 +16998,7 @@ function renderCpKits(){
       '<div style="font-size:11px;color:#64748b;margin-top:6px;">unidade'+(cpQtd>1?'s':'')+' de TKTX — digite ou toque num atalho:</div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;">'+_chips+'</div>'+
     '</div>'+
-    _planoRows+
-    (_eco>0?'<div style="margin-top:10px;padding:9px 12px;background:#f0fdf4;border:1px solid #16a34a33;border-radius:10px;text-align:center;font-size:12.5px;color:#15803d;font-weight:700;">💰 No Anual você economiza <b>'+_fmtTot(_eco)+'</b> nessas '+cpQtd+' un</div>':'')+
+    '<div id="cp-pm-painel">'+cpPainelHtml()+'</div>'+
     '<div id="cp-brinde-box">'+((typeof cpPresentesHtml==='function')?cpPresentesHtml():cpBrindeBoxHtml())+'</div>'+
     '<div id="cp-divisao-wrap">'+renderDivisaoModelo('cp',cpQtd,false)+'</div>'+
     gatilhoHtml+
@@ -28694,7 +28834,7 @@ function t12CalcResultado(q,f){
   if(!qtdMedia||!kitsPorMes) return;
   // MODELOS-0112: com a Linha 99% à venda, cada linha tem a sua economia (Gold Alumínio 35→30 · Linha 99% 38→35 em 10–24)
   const custo=Number(PLANOS_INFO.anual.avista)||358.80;
-  const _pmLs=[{nome:(window.T0112?'Linha 75%':'Gold Alumínio'),art:(window.T0112?'na':'no')/*NOMES-75-2611*/,fx:faixaModelo('gold',qtdMedia)}].concat(pmDoisBlocos()?[{nome:'Linha 99%',art:'na',fx:pmFaixa99(qtdMedia)}]:[]);
+  const _pmLs=[{nome:(window.T0112?'Linha 75%':'Gold Alumínio'),art:(window.T0112?'na':'no')/*NOMES-75-2611*/,fx:faixaModelo('gold',qtdMedia)}].concat((!!window.T0112&&FAIXAS_PRECO_99!==FAIXAS_PRECO_BASE&&pmModelosGrupo('99').length>0)/*🎯 LINHA-ESCOLHIDA-0212: é texto, não aba — fica como antes*/?[{nome:'Linha 99%',art:'na',fx:pmFaixa99(qtdMedia)}]:[]);
   _pmLs.forEach(function(l){ l.ecoAno=(l.fx.precoUn-l.fx.anualUn)*qtdMedia*kitsPorMes*12; l.vale=l.ecoAno>custo; });
   const fx=_pmLs[0].fx;
   const ecoAno=_pmLs[0].ecoAno;
@@ -45386,7 +45526,8 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
   function updateDisplay(){
     // Fonte ÚNICA de preço: FAIXAS_PRECO (a mesma do /comprar). Mostra os 4 planos ao vivo.
     const rows=document.getElementById('lp-planos-rows');
-    const fx=(typeof faixaDe==='function')?faixaDe(qty):null;
+    const _lg=(typeof lpLinha==='function')?lpLinha():'base', _dois=(typeof pmDoisBlocos==='function')&&pmDoisBlocos(), _usa=(typeof pmUsaGrupos==='function')&&pmUsaGrupos();   // 🎯 LINHA-ESCOLHIDA-0212: o bloco inteiro segue a linha ativa (a aba escolhida, ou a única à mostra)
+    const fx=(_lg==='99'&&typeof pmFaixa99==='function')?pmFaixa99(qty):((typeof faixaDe==='function')?faixaDe(qty):null);
     if(!rows||!fx)return;
     const price=fx.precoUn,total=price*qty;
     const fmtU=v=>v%1===0?'R$ '+v.toFixed(0):fmt(v);
@@ -45403,15 +45544,15 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
         '<div style="text-align:right;flex-shrink:0;"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;line-height:1;color:'+(p.dest?'#16a34a':'#334155')+';">'+fmtU(p.un)+'<span style="font-family:\'DM Sans\',sans-serif;font-size:11px;color:#94a3b8;font-weight:600;">/un</span></div><div style="font-size:11px;color:#64748b;margin-top:2px;">'+qty+' un = <b>'+fmt(p.un*qty)+'</b></div></div>'+
       '</div>';
     });
-    const ecoAnual=pmDoisBlocos()?0:(fx.precoUn-fx.anualUn)*qty;   // MODELOS-0112
-    if(pmDoisBlocos()) h=pmGruposQtd(qty);   // MODELOS-0112 ORGANIZADO-2611: um grupo por vez
+    const ecoAnual=_usa?0:(fx.precoUn-fx.anualUn)*qty;   // MODELOS-0112
+    if(_usa) h=pmGruposQtd(qty,_lg);   // MODELOS-0112 ORGANIZADO-2611: um grupo por vez
     if(ecoAnual>0) h+='<div style="text-align:center;margin-top:10px;font-size:12.5px;color:#15803d;font-weight:800;">💰 No Anual você economiza '+fmt(ecoAnual)+' nessas '+qty+' un</div>';
     rows.innerHTML=h;
     // upsell: próxima faixa REAL da tabela
     const up=document.getElementById('lp-upsell'),upt=document.getElementById('lp-upsell-text'),upb=document.getElementById('lp-upsell-btn');
     try{
-      const idx=FAIXAS_PRECO.indexOf(fx);
-      const nt=FAIXAS_PRECO[idx+1];
+      const _FX=(_lg==='99')?FAIXAS_PRECO_99:FAIXAS_PRECO, idx=_FX.indexOf(fx);   // 🎯 LINHA-ESCOLHIDA-0212: "Falta só N…" pela tabela da linha ativa
+      const nt=_FX[idx+1];
       if(up&&upt&&upb&&nt){
         const falta=nt.min-qty;
         if(falta>0&&falta<=5){
@@ -45423,7 +45564,7 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
       }else if(up){up.classList.remove('show');}
     }catch(e){}
     const cta=document.getElementById('lp-pricing-cta');
-    if(cta) cta.innerHTML='<span>Comprar '+qty+' agora</span> <span>→</span>';
+    if(cta) cta.innerHTML='<span>Comprar '+qty+(_dois?' da '+linhaNome(_lg):' agora')+'</span> <span>→</span>';   // 🎯 LINHA-ESCOLHIDA-0212: com abas, o botão diz a linha
     document.querySelectorAll('.lp-qty-quick').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.qty)===qty));
     // Atualiza a barra fixa de compra (sempre visível em mobile)
     try{
@@ -45431,7 +45572,7 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
       const bval=document.getElementById('lp-bar-value');
       const bunit=document.getElementById('lp-bar-unit');
       const bbtn=document.getElementById('lp-bar-btn');
-      if(blbl)blbl.textContent='Selecionado: '+qty+' un';
+      if(blbl)blbl.textContent='Selecionado: '+qty+' un'+(_dois?' · '+linhaNome(_lg):'');   // 🎯 LINHA-ESCOLHIDA-0212
       if(bval)bval.innerHTML=fmt(total);
       if(bunit){
         bunit.style.display='block';
@@ -45447,6 +45588,7 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
     if(inp)inp.value=qty;
     updateDisplay();
   };
+  window.lpRedesenhar=function(){ try{ updateDisplay(); }catch(e){} };   // 🎯 LINHA-ESCOLHIDA-0212: a lista de escondidos ou o estoque chegou → o bloco se refaz
   window.lpChangeQty=function(d){window.lpSetQty(qty+d);};
   window.lpOnInput=function(){
     // Permite vazio temporário durante digitação (cliente pode apagar pra digitar de novo)
@@ -45470,7 +45612,9 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
     try{updateDisplay();}catch(e){}
   };
   window.lpGoCheckout=function(){
-    try{if(typeof fbqAdvanced!=='undefined')fbqAdvanced('track','InitiateCheckout',{value:((typeof faixaDe==='function')?faixaDe(qty).precoUn:28)*qty,currency:'BRL',num_items:qty});}catch(e){}
+    let _lg='base', _lfx=null; try{ _lg=(typeof lpLinha==='function')?lpLinha():'base'; _lfx=(_lg==='99')?pmFaixa99(qty):faixaDe(qty); }catch(e){}   // 🎯 LINHA-ESCOLHIDA-0212: a linha ativa
+    try{if(typeof fbqAdvanced!=='undefined')fbqAdvanced('track','InitiateCheckout',{value:(_lfx?_lfx.precoUn:((typeof faixaDe==='function')?faixaDe(qty).precoUn:28))*qty,currency:'BRL',num_items:qty});}catch(e){}
+    try{ const _lm=(window._lpModelo&&grupoDe(window._lpModelo)===_lg)?window._lpModelo:null; window._cpLinha=(pmDoisBlocos()||_lm)?{g:_lg,modelo:_lm}:null; }catch(e){ window._cpLinha=null; }   // 🎯 LINHA-ESCOLHIDA-0212: a aba É a escolha — o /comprar abre com as N na linha (e no modelo do cartão tocado)
     // Salva a qty pro caso de a página recarregar
     try{sessionStorage.setItem('lp_qty',qty);sessionStorage.setItem('lp_mode',mode);}catch(e){}
     // Abre o checkout direto sem recarregar e seta a quantidade
@@ -45479,6 +45623,7 @@ async function sortear(){if(!RA)return;const {data:parts}=await sb.from('partici
         showComprar();
         setTimeout(function(){
           try{if(typeof cpSetQtd==='function')cpSetQtd(qty);}catch(e){}
+          try{ if(typeof cpLinhaAplicar==='function') cpLinhaAplicar(); }catch(e){}   // 🎯 LINHA-ESCOLHIDA-0212
         },150);
         return;
       }
