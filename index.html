@@ -1666,6 +1666,8 @@ body.admin-mode:not(.nav-cli-aberto) #sidebar > .ns,body.admin-mode:not(.nav-cli
    Abaixo de 375px vira uma coluna só. De 375px pra cima NADA muda (botão segue com 36px
    de alvo de toque) — encolher a coluna em vez de empilhar esmagava o botão pra 20px. */
 @media (max-width:374px){ .modelos-grid{grid-template-columns:1fr !important;} }
+/* BLACK99-0512: "Numb Black 99%" quebra em 2 linhas no cartão de 2 colunas; todos os nomes reservam 2 linhas para preço e botões ficarem na mesma altura */
+@media (min-width:375px) and (max-width:699px){ .modelos-grid.pm-nome2 .pm-nome{min-height:2.5em;display:flex;align-items:center;justify-content:center;} }
 /* 📦 Foto do pedido embalado — preenchida por montarFotoCaixa() na /comprar e na /promo.
    aspect-ratio + object-fit:cover = o navegador reserva o espaço ANTES de baixar a imagem
    (sem pulo de layout) e recorta sozinho em qualquer largura de tela. */
@@ -2579,6 +2581,9 @@ html:has(input:focus,select:focus,textarea:focus) .cp-pay-card.cp-erro-card::aft
 .tr2 .tr-col{justify-content:flex-end;align-items:center}
 .tr-pr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0 0 5px;padding:3px 2px 4px;width:100%;max-width:52px;box-sizing:border-box;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa}
 .tr-pr .tr-cx{display:block;width:22px;height:22px;object-fit:contain}
+/* BRINDE-VERDE-0412: miniatura recortada. A moldura esconde o resto da foto; a foto vai maior e deslocada por dentro (medidas no trCx) */
+.tr-pr .tr-cx-rec{display:block;position:relative;overflow:hidden;flex:0 0 auto;border-radius:1.5px}
+.tr-pr .tr-cx-rec .tr-cx{position:absolute;max-width:none;max-height:none;object-fit:fill}
 .tr-pr b{display:block;font-size:14px;font-weight:800;line-height:1;color:#b45309;white-space:nowrap}
 .tr-col.prox .tr-pr{background:#f59e0b;border-color:#f59e0b}
 .tr-col.prox .tr-pr b{color:#fff}
@@ -3068,7 +3073,7 @@ html.bancada #cp-sticky-pop{display:none!important}
           </div>
         </article>
         <article class="lp-model numb">
-          <div class="lp-model-tag-top">😀 Numb Black</div>
+          <div class="lp-model-tag-top">😀 Numb Black 99%</div><!--BLACK99-0512-->
           <div class="lp-model-img-wrap">
             <img src="/pomada-numbblack.png" alt="TKTX Numb Black 99% — tubo de plástico" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/pomada-tktxsc-numb.png';"/>
             <div class="lp-model-placeholder numb-ph" style="display:none;">TKTX<br><span style="font-size:14px;">NUMB BLACK 10g</span></div>
@@ -5790,7 +5795,7 @@ html.bancada #bancada-lp .bnc-volta:focus-visible,html.bancada #bancada-lp .bnc-
       </div>
       <div>
         <div style="display:inline-block;background:#2563eb;color:#fff;font-size:10px;font-weight:800;letter-spacing:2px;padding:5px 12px;border-radius:20px;margin-bottom:12px;">⭐ BÔNUS DE ENTRADA</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#0f172a;line-height:1.05;letter-spacing:1px;margin-bottom:10px;">VOCÊ GANHA 1 POMADA <span style="color:#2563eb;">TKTX GOLD</span> GRÁTIS</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#0f172a;line-height:1.05;letter-spacing:1px;margin-bottom:10px;">VOCÊ GANHA 1 POMADA <span style="color:#2563eb;" data-brinde-nome>TKTX GOLD</span><!--BRINDE-VERDE-0412: o nome e a foto seguem o modelo do brinde da loja (brindeSpotAplicar)--> GRÁTIS</div>
         <div style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:14px;">Junto com seu <b style="color:#0f172a;">primeiro pedido</b>, sem custo extra. É nossa forma de dizer "obrigado por confiar". Vai dentro da mesma caixa do seu kit.</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:11px;">
           <span style="background:#ffffff;border:0.5px solid #2563eb33;color:#1d4ed8;padding:5px 10px;border-radius:20px;font-weight:600;"><!--TABELA-0112--><span class="t12-old">✓ Valor de R$ 35</span><span class="t12-new">✓ Valor de R$ 45</span></span>
@@ -11192,7 +11197,7 @@ function aplicarModeloSugerido(id){
 async function carregarModeloSugerido(){
   try{
     // 13/09: a mesma leitura traz o interruptor do aviso de greve dos Correios (1 ida ao banco só).
-    var r=await sb.from('site_config').select('chave,valor').in('chave',['modelo_sugerido','aviso_greve_correios','estoque_oculto_loja','mp_pix','mp_cartao','pecas3d','pecas3d_promo','pecas3d_fora','pecas3d_pix_chave','pecas3d_conferidas'/*🖤 VISUAL-2611*/,'pix_corte_mercado'/*PIX-MP-0412*/]);   // 🏁 MP-100: interruptores do Mercado Pago
+    var r=await sb.from('site_config').select('chave,valor').in('chave',['modelo_sugerido','aviso_greve_correios','estoque_oculto_loja','mp_pix','mp_cartao','pecas3d','pecas3d_promo','pecas3d_fora','pecas3d_pix_chave','pecas3d_conferidas'/*🖤 VISUAL-2611*/,'pix_corte_mercado'/*PIX-MP-0412*/,'trilha_brinde_modelo'/*BRINDE-VERDE-0412*/]);   // 🏁 MP-100: interruptores do Mercado Pago
     var linhas=(r&&!r.error&&Array.isArray(r.data))?r.data:[];
     // 🚫 OCULTO-1910: modelo reservado pela empresa (site_config.estoque_oculto_loja) some do seletor do cliente
     if(r&&!r.error) window.MODELOS_OCULTOS=[];
@@ -11208,12 +11213,14 @@ async function carregarModeloSugerido(){
       if(x.chave==='estoque_oculto_loja') window.MODELOS_OCULTOS=String(x.valor||'').replace(/\s+/g,'').split(',').filter(function(k){ return MOD_IDS.indexOf(k)>=0; });
       if(x.chave==='mp_pix') window.MP_PIX=(String(x.valor||'on').trim().toLowerCase()!=='off');         // 🏁 MP-100
       if(x.chave==='pix_corte_mercado') pixCorteAplicar(x.valor);   // PIX-MP-0412
+      if(x.chave==='trilha_brinde_modelo') window.BRINDE_MODELO_CFG=String(x.valor||'').trim().toLowerCase();   // BRINDE-VERDE-0412: o modelo do brinde (o mesmo interruptor que o banco usa no brinde da conquista)
       if(x.chave==='mp_cartao') window.MP_CARTAO=(String(x.valor||'on').trim().toLowerCase()!=='off');   // 🏁 MP-100
     });
     { const _ot=pmOcultosTeste(); if(_ot) window.MODELOS_OCULTOS=_ot; }   // MODELOS-0112: ?ocultos= (teste, só nesta aba)
     try{ ocultoRedesenhar(); }catch(e){}
     if(r&&!r.error) window._msLidoEm=Date.now();   // 🎯 UM-MODELO-1910: hora da última leitura (aba velha do admin relê)
     try{ umModeloAplicar(); }catch(e){}            // 🎯 UM-MODELO-1910: vitrine, capa e textos fixos
+    try{ brindeSpotAplicar(); }catch(e){}          // 🎁 BRINDE-VERDE-0412: /planos, a pomada de boas-vindas é a do brinde da loja
     try{ if(r&&!r.error) pecas3dLeExtras(_p3x); }catch(e){}   // 🖤 VISUAL-2611: antes do interruptor principal, que é quem pinta
     try{ if(r&&!r.error) pecas3dLePromo(_p3p); }catch(e){}   // 🏷️ COR-NOME-2411: chave ausente = promoção ligada; só 'off' volta à tabela
     try{ pecas3dAplicarInterruptor((r&&!r.error)?_p3:null); }catch(e){}   // 🧩 PEÇAS-BANCADA-1211
@@ -11226,7 +11233,7 @@ async function carregarVendidas(){
 // ⚠️ A ORDEM DESTE ARRAY É A ORDEM DOS CARDS na tela — e o primeiro item também é o padrão
 // de várias telas. O sugerido vem primeiro DE PROPÓSITO.
 const MODELOS=[
-  {id:'numb',      col:'numb_qtd',     brindeCol:'brinde_numb',     nome:'TKTX Numb Black 99%', curto:'Numb Black', tubo:'plástico', emoji:'😀', cor:'#0f172a', bg:'#f8fafc', bd:'#334155', foto:'/pomada-numbblack.png'},
+  {id:'numb',      col:'numb_qtd',     brindeCol:'brinde_numb',     nome:'TKTX Numb Black 99%', curto:'Numb Black 99%'/*BLACK99-0512*/, tubo:'plástico', emoji:'😀', cor:'#0f172a', bg:'#f8fafc', bd:'#334155', foto:'/pomada-numbblack.png'},
   {id:'numbgold',  col:'numbgold_qtd', brindeCol:'brinde_numbgold', nome:'TKTX Numb Gold 99%',  curto:'Numb Gold',  tubo:'plástico', emoji:'😀', cor:'#b45309', bg:'#fffbeb', bd:'#fbbf24', foto:'/pomada-numbgold.png', lido:'29% de lidocaína'},
   {id:'black',     col:'black_qtd',    brindeCol:'brinde_black',    nome:'TKTX Black 99%',      curto:'Black',      tubo:'alumínio', emoji:'🖤', cor:'#0f172a', bg:'#f8fafc', bd:'#334155', foto:'/pomada-black.png'},
   {id:'gold',      col:'gold_qtd',     brindeCol:'brinde_gold',     nome:(window.T0112?'TKTX Gold 75%':'TKTX Gold Alumínio')/*NOMES-75-2611: a partir de 01/12 = Gold 75%*/,   curto:(window.T0112?'Gold 75%':'Gold Alumínio'), tubo:'alumínio', emoji:'🥇', cor:'#b45309', bg:'#fffbeb', bd:'#fbbf24', foto:'/pomada-gold.png?v=2611', lido:'25% de lidocaína'}   // GOLD-ALU-2611 (empresa 26/11): nome só "Gold Alumínio" + 25% de lidocaína; foto = caixa nova,
@@ -11777,6 +11784,41 @@ function umModeloAplicar(){
       qa('span',gs).forEach(function(sp){ if(String(sp.textContent||'').trim()==='TKTX GOLD') _umHtml(sp,'TKTX '+m.curto.toUpperCase()); });
     }
   }catch(e){}
+}
+// 🎁 BRINDE-VERDE-0412: /planos, quadro "BÔNUS DE ENTRADA": a pomada de boas-vindas é a do brinde da loja (interruptor
+// site_config.trilha_brinde_modelo; desde 04/12 a Verde 75%). Troca o nome e a foto; o valor do quadro (R$ 35) é o mesmo.
+// Sem o modelo do brinde à venda: Gold 75%, como era. Loja de 1 produto: a pomada que a loja tem (igual à UM-MODELO-1910).
+// Roda sempre DEPOIS de umModeloAplicar(), que desfaz e refaz as partes fixas da página.
+function brindeSpotAplicar(){
+  try{
+    var gs=document.querySelector('.np-gift-spot'); if(!gs) return;
+    var id=brindeModeloFixo();
+    if(!id){ var u=modeloUnico(); id=u?u.id:'gold'; }
+    var m=null; for(var i=0;i<MODELOS.length;i++){ if(MODELOS[i].id===id) m=MODELOS[i]; }
+    if(!m) return;
+    var nome=gs.querySelector('[data-brinde-nome]'), img=gs.querySelector('img');
+    if(nome){ var tx=(id==='gold')?'TKTX GOLD':('TKTX '+String(m.curto||'').toUpperCase()); if(nome.textContent!==tx) nome.textContent=tx; }
+    if(img){
+      var f=(id==='gold')?'/pomada-brinde.png':m.foto;
+      if(img.getAttribute('src')!==f) img.setAttribute('src',f);
+      img.setAttribute('alt','Pomada '+m.nome+' de boas-vindas, grátis pra assinantes');
+      img.style.borderRadius=(id==='gold')?'':'16px';
+    }
+  }catch(e){}
+}
+// O /planos não passa pela leitura geral dos interruptores (carregarModeloSugerido só roda com o estoque): lê só o modelo do brinde, 1 vez.
+// Leitura que falhou = fica sem valor (o quadro segue a regra de sempre: sem os interruptores a Verde não aparece, fica o Gold).
+function brindeLerInterruptor(){
+  if(window.BRINDE_MODELO_CFG!==undefined) return Promise.resolve();
+  if(window._brindeLendo) return window._brindeLendo;
+  window._brindeLendo=(async function(){
+    try{
+      var r=await sb.from('site_config').select('valor').eq('chave','trilha_brinde_modelo').limit(1);
+      if(r&&!r.error&&window.BRINDE_MODELO_CFG===undefined) window.BRINDE_MODELO_CFG=String(((r.data&&r.data[0])?r.data[0].valor:'')||'').trim().toLowerCase();
+    }catch(e){}
+    window._brindeLendo=null;
+  })();
+  return window._brindeLendo;
 }
 // Divisão vazia dos 4 (base de todo carrinho)
 function divZero(){ var o={}; MOD_IDS.forEach(function(k){o[k]=0;}); return o; }
@@ -13043,7 +13085,7 @@ function renderDivisaoModelo(prefix,total,disabled){
   // Os cards (2 por linha no celular)
   // 18/09: minmax(0,1fr) — com "1fr" puro a coluna do card RECOMENDADA (selo mais largo) roubava
   // 25px da coluna da direita, e era lá que o número não cabia.
-  h+='<div class="modelos-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;'+(_selV?'grid-auto-rows:1fr;':'')/*VERDE-0412: com a Verde, todas as linhas de cartões na mesma altura*/+'">';
+  h+='<div class="modelos-grid'+(disp.some(function(x){ return String(x.curto||'').length>11; })?' pm-nome2':'')/*BLACK99-0512: nome comprido reserva 2 linhas em todos os cartões*/+'" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;'+(_selV?'grid-auto-rows:1fr;':'')/*VERDE-0412: com a Verde, todas as linhas de cartões na mesma altura*/+'">';
   disp.forEach(function(m){   // 🚫 OCULTO-1910: era MODELOS (os 4 sempre)
     const q=d[m.id]||0;
     const est=estoqueDe(m.id);
@@ -13060,7 +13102,7 @@ function renderDivisaoModelo(prefix,total,disabled){
     h+='<div style="height:128px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffffff,#f1f5f9);border-radius:10px;margin-bottom:7px;overflow:hidden;">';
     h+='<img '+(window.T0112?'onclick="verCaixaModelo(\''+m.id+'\')" ':'')/*MODELOS-0112: foto abre a caixa grande*/+'src="'+m.foto+'" alt="'+m.nome+'" loading="lazy" style="'+(window.T0112?'cursor:zoom-in;':'')+(se?'opacity:.45;filter:grayscale(.6);':'')/*📦 SEM-ESTOQUE-0212*/+'width:100%;height:100%;object-fit:contain;padding:1px;box-sizing:border-box;" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.innerHTML=\'<div style=&quot;font-size:30px;&quot;>'+m.emoji+'</div>\';">';
     h+='</div>';
-    h+='<div style="font-size:12.5px;font-weight:800;color:'+m.cor+';line-height:1.25;">'+m.curto+'</div>';
+    h+='<div class="pm-nome" style="font-size:12.5px;font-weight:800;color:'+m.cor+';line-height:1.25;">'+m.curto+'</div>';
     h+=pmCardPreco(m,prefix,total);   // MODELOS-0112: R$/un deste modelo na quantidade TOTAL do pedido
     // selo do sugerido: a VENDA ACUMULADA (número verdadeiro e que só cresce).
     // 07/09: selo em TODOS os cards (escadinha), número real do banco — ver seloVendidas().
@@ -27717,7 +27759,7 @@ function conqTopo(titulo){
 // muda só o desenho: título grande "Faltam R$ X para ganhar +N TKTX", o mínimo de pomadas, a barra com uma bolinha por
 // degrau (o da vez ocupa mais espaço), "Este pedido +R$ C" listrado quando há pedido montado, e a escada completa.
 // Quem dá o brinde continua sendo o gatilho do banco: aqui é só espelho.
-function trModeloBrinde(){ try{ return 'TKTX '+vipModeloNome('gold'); }catch(e){ return 'TKTX Gold 75%'; } }   // TRILHA-2811: desde 27/11 o brinde é sempre Gold 75%
+function trModeloBrinde(){ try{ return 'TKTX '+vipModeloNome(brindeModeloPadrao()); }catch(e){ return 'TKTX Verde 75%'; } }   // TRILHA-2811 · BRINDE-VERDE-0412: o brinde da conquista é o modelo do interruptor (desde 04/12, Verde 75%)
 // TRILHA-2811b (empresa 28/11: "quando clica em brinde ela vê o gráfico e pronto"). A janela é SÓ: título curto, o gráfico de degraus
 // aberto (fotinho da Gold 75% + "+N" em cima, valor e "N+ un" embaixo; o cliente vê até onde chegou e "faltam R$ X" no próximo),
 // 1 linha "1 brinde por pedido · não vence" e, para o visitante, o CPF DENTRO da janela ("aí se a pessoa clica aqui sai da conquista").
@@ -27727,8 +27769,18 @@ function trRegraHtml(){
 }
 function trDegrausOrd(lista){ return (lista||[]).filter(function(d){ return vipNum(d&&d.valor)>0; }).slice().sort(function(a,b){ return vipNum(a.valor)-vipNum(b.valor); }); }
 function trCurto(v){ v=vipNum(v); return v>=10000?(Number(v/1000).toLocaleString('pt-BR')+' mil'):v.toLocaleString('pt-BR'); }
-// a fotinho da caixa do brinde (a mesma do modelo gold no site); alt vazio porque o "+N" do lado já diz
-function trCx(){ var f='/pomada-gold.png?v=2611'; try{ var m=MODELOS.find(function(x){ return x.id==='gold'; }); if(m&&m.foto) f=m.foto; }catch(e){} return '<img class="tr-cx" src="'+f+'" alt="" width="22" height="22" onerror="this.style.visibility=\'hidden\'">'; }
+// a fotinho da caixa do brinde (a mesma do modelo do brinde no site: desde 04/12 a Verde 75%, BRINDE-VERDE-0412); alt vazio porque o "+N" do lado já diz
+// A foto da Verde é de estúdio (fundo claro com um triângulo azul): na miniatura entra só a caixa, recortada pela medida dela na foto
+// (frações x0,y0,x1,y1 da imagem quadrada). Modelo sem medida aqui = a foto inteira em 22 px, como sempre foi.
+var TR_CX_RECORTE={verde:[0.1,0.393,0.892,0.672]};
+function trCx(){
+  var f='/pomada-verde.png?v=0412', id='verde';
+  try{ var pid=brindeModeloPadrao(), m=MODELOS.find(function(x){ return x.id===pid; }); if(m&&m.foto){ f=m.foto; id=pid; } }catch(e){}
+  var r=TR_CX_RECORTE[id];
+  if(!r) return '<img class="tr-cx" src="'+f+'" alt="" width="22" height="22" onerror="this.style.visibility=\'hidden\'">';
+  var L=30, w=L/(r[2]-r[0]), h=(r[3]-r[1])*w, px=function(n){ return (Math.round(n*100)/100)+'px'; };
+  return '<span class="tr-cx-rec" style="width:'+L+'px;height:'+px(h)+';margin:'+px(Math.max(0,(22-h)/2))+' 0"><img class="tr-cx" src="'+f+'" alt="" style="width:'+px(w)+';height:'+px(w)+';left:'+px(-r[0]*w)+';top:'+px(-r[1]*w)+'" onerror="this.parentNode.style.visibility=\'hidden\'"></span>';
+}
 // o gráfico: degraus que enchem até onde a pessoa chegou; o próximo destacado com "faltam R$ X"
 function trGrafHtml(D,acum,modo,prox){
   if(!D.length) return '';
@@ -28956,7 +29008,8 @@ function showPlanos(){
   document.getElementById('page-planos').style.display='block';
   try{mostrarNavPublico();}catch(e){}
   try{inserirBannerNaAba('page-planos');}catch(e){}
-  try{ umModeloLerInterruptor().then(function(){ try{ umModeloAplicar(); }catch(e){} }); }catch(e){}   // 🎯 UM-MODELO-1910
+  try{ umModeloLerInterruptor().then(function(){ try{ umModeloAplicar(); }catch(e){} try{ brindeSpotAplicar(); }catch(e){}   /* 🎁 BRINDE-VERDE-0412 */ }); }catch(e){}   // 🎯 UM-MODELO-1910
+  try{ brindeLerInterruptor().then(function(){ try{ brindeSpotAplicar(); }catch(e){} }); }catch(e){}   // 🎁 BRINDE-VERDE-0412: o modelo do brinde (interruptor) chega e o quadro "BÔNUS DE ENTRADA" acompanha
   try{ cartLerInterruptor(); }catch(e){}   // 🔩 CARTUCHO-1911: a chamada dos cartuchos precisa do interruptor e do estoque
   window.scrollTo(0,0);
   window.PLANO_QTD=null;
@@ -31788,7 +31841,7 @@ return L?'<div style="color:#15803d;">💰 Lucro: <b>R$ '+L.v.toLocaleString('pt
               (p.status==='confirmado'?'<button onclick="editarRastreio(\''+p.id+'\',\''+(p.codigo_rastreio||'').replace(/\'/g,"\\'")+'\')" class="bok" style="background:'+(p.codigo_rastreio?'#0891b2':'#2563eb')+';color:#fff;font-size:10px;padding:6px 10px;font-weight:600;">📦 '+(p.codigo_rastreio?'Editar rastreio':'Adicionar rastreio')+'</button>':'')+
               (p.status==='confirmado'?'<button onclick="marcarMotoboy(\''+p.id+'\','+(p.entrega_motoboy?'true':'false')+')" class="bok" style="background:'+(p.entrega_motoboy?'#0f766e':'#7c3aed')+';color:#fff;font-size:10px;padding:6px 10px;font-weight:600;">🛵 '+(p.entrega_motoboy?'Cancelar motoboy':'Entrega por motoboy')+'</button>':'')+
               (p.status==='confirmado'&&p.entrega_motoboy&&!p.entregue_em?'<button onclick="motoboyEntregue(\''+p.id+'\')" class="bok" style="background:#16a34a;color:#fff;font-size:10px;padding:6px 10px;font-weight:600;">✅ Entregue</button>':'')+
-              (p.status==='confirmado'?'<button onclick="adicionarBrindePedido(\''+p.id+'\','+(p.brinde_gold||0)+','+(p.brinde_numb||0)+')" class="bok" style="background:#fbbf24;color:#0f172a;font-size:10px;padding:6px 10px;font-weight:600;">🎁 '+(p.brinde_gold>0||p.brinde_numb>0?'Editar brindes':'Adicionar brinde')+'</button>':'')+
+              (p.status==='confirmado'?'<button onclick="adicionarBrindePedido(\''+p.id+'\','+(p.brinde_gold||0)+','+(p.brinde_numb||0)+')" class="bok" style="background:#fbbf24;color:#0f172a;font-size:10px;padding:6px 10px;font-weight:600;">🎁 '+(brindesDoPedido(p)>0/*BRINDE-VERDE-0412*/?'Editar brindes':'Adicionar brinde')+'</button>':'')+
               (p.status==='confirmado'?'<button onclick="editarDadosPedido(\''+p.id+'\')" class="bok" style="background:#475569;color:#fff;font-size:10px;padding:6px 10px;font-weight:600;">✏️ Editar pedido</button>':'')+
               // 📄 24/09: comprovante de entrega guardado pelo robô (entregas v7)
               (p.entrega_comprovante_url?'<a href="'+String(p.entrega_comprovante_url).replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" class="bok" style="background:#0f172a;color:#fff;font-size:10px;padding:6px 10px;text-decoration:none;display:inline-block;font-weight:600;">📄 Comprovante</a>':'')+
@@ -31934,7 +31987,7 @@ return L?'<div style="color:#15803d;">💰 Lucro: <b>R$ '+L.v.toLocaleString('pt
       '<button id="wa-cob-btn-'+p.id+'" onclick="cobrarPedidoWhats(\''+p.id+'\')" style="width:100%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:8px;padding:11px;min-height:44px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px;">💬 Cobrar pelo WhatsApp ('+escHtml(waNome(p.nome_cliente)||'cliente')+')</button>'+
       '<div id="wa-cob-info-'+p.id+'" style="font-size:12px;color:#334155;margin-top:4px;text-align:center;line-height:1.4;"></div>'+
       // Botão de adicionar brinde (amarelo)
-      '<button onclick="adicionarBrindePedido(\''+p.id+'\','+(p.brinde_gold||0)+','+(p.brinde_numb||0)+')" style="width:100%;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;margin-top:6px;">🎁 '+(p.brinde_gold>0||p.brinde_numb>0?'Editar brindes':'Adicionar brinde')+'</button>'+
+      '<button onclick="adicionarBrindePedido(\''+p.id+'\','+(p.brinde_gold||0)+','+(p.brinde_numb||0)+')" style="width:100%;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;margin-top:6px;">🎁 '+(brindesDoPedido(p)>0/*BRINDE-VERDE-0412*/?'Editar brindes':'Adicionar brinde')+'</button>'+
       // Botão de editar dados do pedido (cinza/laranja)
       '<button onclick="editarDadosPedido(\''+p.id+'\')" style="width:100%;background:linear-gradient(135deg,#475569,#334155);color:#fff;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;margin-top:6px;">✏️ Editar pedido (pomadas, endereço, nome, CPF...)</button>'+
       (pixContaEditavel(p)?'<button onclick="pixContaTrocar(\''+p.id+'\')" style="width:100%;background:'+(contaRecebimento(p)==='mercado'?'#0ea5e9':'#7c3aed')+';color:#fff;border:none;border-radius:8px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;margin-top:6px;">🏦 O Pix caiu no '+(contaRecebimento(p)==='mercado'?'Mercado':'DC Serviços')+' — trocar</button>':'')+
@@ -32094,13 +32147,15 @@ function pllPilula(p){
 }
 function pllAcao(rot,on,cls,id){ return {rot:rot,on:on,cls:cls||'',id:id||''}; }
 function pllLink(rot,href,cls){ return {rot:rot,href:href,cls:cls||''}; }
+// BRINDE-VERDE-0412: quantas pomadas de brinde o pedido já tem, somando TODOS os modelos (brinde_gold, brinde_numb, brinde_verde…)
+function brindesDoPedido(p){ var t=0; try{ MODELOS.forEach(function(m){ t+=Number(p&&p[m.brindeCol])||0; }); }catch(e){} return t; }
 // O QUE APARECE EM CADA ESTADO: {chave, principal, secundario, mais[]}. Função pura (o teste confere cada estado).
 // Os onclick são os MESMOS do card antigo (mesma função, mesmos argumentos).
 function pllEstado(p){
   var id=pllId(p), q="'"+id+"'", st=String(p.status||''), pg=String(p.pagamento||'').toLowerCase();
   var r={chave:'',principal:null,secundario:null,mais:[]};
   var g=Number(p.brinde_gold)||0, n=Number(p.brinde_numb)||0;
-  var brinde=pllAcao('🎁 '+((g>0||n>0)?'Editar brindes':'Adicionar brinde'),'adicionarBrindePedido('+q+','+g+','+n+')');
+  var brinde=pllAcao('🎁 '+((brindesDoPedido(p)>0)?'Editar brindes':'Adicionar brinde'),'adicionarBrindePedido('+q+','+g+','+n+')');   // BRINDE-VERDE-0412: conta o brinde de qualquer modelo (antes só Gold e Numb: pedido com brinde em Verde dizia "Adicionar brinde")
   var editar=pllAcao('✏️ Editar pedido','editarDadosPedido('+q+')');
   var pix=null; try{ if(pixContaEditavel(p)) pix=pllAcao('🏦 Pix: '+(contaRecebimento(p)==='mercado'?'Mercado':'DC Serviços')+' (trocar)','pixContaTrocar('+q+')'); }catch(e){}
   if(st==='aguardando'){
@@ -33967,10 +34022,12 @@ async function adicionarBrindePedido(id,brindeGoldAtual,brindeNumbAtual){
   const linhaEstoque=MODELOS.map(function(m){ return m.curto+': '+estDe(m.id); }).join(' · ');
   const linhaAtual=MODELOS.map(function(m){ return atual[m.id]; }).join(',');
   const ordem=MODELOS.map(function(m){ return m.curto; }).join(', ');
+  // BRINDE-VERDE-0412: o exemplo segue a ordem de verdade (hoje são 6 modelos) e usa o modelo do brinde da loja (desde 04/12, Verde 75%)
+  const _exI=Math.max(0,MODELOS.findIndex(function(m){ return m.id===brindeModeloPadrao(); })), _exBr=MODELOS.map(function(m,i){ return i===_exI?1:0; }).join(',');
 
   const resp=prompt('🎁 BRINDES NESTE PEDIDO\n\nEstoque agora:\n'+linhaEstoque+
     '\n\nDigite quantos de cada, separados por vírgula, nesta ordem:\n'+ordem+
-    '\n\nEx: 1,0,0,0  = 1 Gold de brinde\nEx: 0,2,0,1  = 2 Black + 1 Numb Black\n\n(0 em todos remove os brindes)', linhaAtual);
+    '\n\nEx: '+_exBr+'  = 1 '+MODELOS[_exI].curto+' de brinde\n\n(0 em todos remove os brindes)', linhaAtual);
   if(resp===null) return;
 
   const partes=String(resp).split(/[,;\s]+/).filter(function(x){return x!=='';});
@@ -34064,6 +34121,16 @@ function splitPagamentoAdmin(p){
 }
 // Bloco do brinde de aniversário no painel — usado nos DOIS cards (aguardando E confirmado),
 // pra você poder aprovar mesmo depois de já ter confirmado o pedido.
+// BRINDE-VERDE-0412 (empresa 04/12: "Os brinde agora vão as 75% Verde"): o botão principal do brinde de aniversário aprova no modelo do
+// brinde da loja (site_config.trilha_brinde_modelo; hoje Verde 75%). Gold 75% e Numb Black continuam embaixo, para quando a empresa quiser outro.
+function anivBotaoPadrao(id){
+  var k=brindeModeloPadrao(), m=modeloPorId(k)||{curto:k};
+  return '<button onclick="anivAprovar(\''+id+'\',\''+k+'\')" style="width:100%;background:#15803d;color:#fff;border:none;border-radius:7px;padding:10px;font-size:13px;font-weight:800;cursor:pointer;margin-top:6px;">✅ Aprovar: +1 '+m.curto+'</button>';
+}
+function anivBotoesOutros(id){
+  var est={gold:'background:#fbbf24;color:#0f172a',numb:'background:#1d4ed8;color:#fff'}, rot={gold:'Gold',numb:'Numb'}, pad=brindeModeloPadrao();
+  return ['gold','numb'].filter(function(k){ return k!==pad; }).map(function(k){ return '<button onclick="anivAprovar(\''+id+'\',\''+k+'\')" style="flex:1;'+est[k]+';border:none;border-radius:7px;padding:9px;font-size:12px;font-weight:800;cursor:pointer;">✅ +1 '+rot[k]+'</button>'; }).join('');
+}
 function anivBlocoAdmin(p){
   if(!p||!p.aniversario_status) return '';
   if(p.aniversario_status==='solicitado'){
@@ -34071,9 +34138,9 @@ function anivBlocoAdmin(p){
       '<div style="font-size:12px;color:#9d174d;font-weight:800;">🎂 Brinde de aniversário solicitado</div>'+
       '<div style="font-size:11px;color:#475569;margin-top:4px;">Nascimento: <b>'+anivAdminFmt(p.aniversario_nascimento)+'</b> '+(anivAdminMesOk(p.aniversario_nascimento)?'<span style="color:#15803d;font-weight:700;">✓ é o mês atual</span>':'<span style="color:#dc2626;font-weight:700;">⚠️ NÃO é o mês atual</span>')+'</div>'+
       '<button onclick="anivVerDoc(\''+(p.aniversario_foto||'')+'\')" style="width:100%;background:#0f172a;color:#fff;border:none;border-radius:7px;padding:9px;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px;">🔎 Ver documento</button>'+
+      anivBotaoPadrao(p.id)+   // BRINDE-VERDE-0412: o botão principal aprova no modelo do brinde da loja (desde 04/12, Verde 75%)
       '<div style="display:flex;gap:6px;margin-top:6px;">'+
-        '<button onclick="anivAprovar(\''+p.id+'\',\'gold\')" style="flex:1;background:#fbbf24;color:#0f172a;border:none;border-radius:7px;padding:9px;font-size:12px;font-weight:800;cursor:pointer;">✅ +1 Gold</button>'+
-        '<button onclick="anivAprovar(\''+p.id+'\',\'numb\')" style="flex:1;background:#1d4ed8;color:#fff;border:none;border-radius:7px;padding:9px;font-size:12px;font-weight:800;cursor:pointer;">✅ +1 Numb</button>'+
+        anivBotoesOutros(p.id)+
         '<button onclick="anivRecusar(\''+p.id+'\')" style="background:#fecaca;color:#7f1d1d;border:none;border-radius:7px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;">✕</button>'+
       '</div>'+
     '</div>';
@@ -34084,7 +34151,8 @@ function anivBlocoAdmin(p){
 }
 async function anivAprovar(id, modelo){
   try{
-    const {data:peds}=await sb.from('pedidos_loja').select('cpf,telefone,brinde_gold,brinde_numb,brinde_motivo,aniversario_status').eq('id',id).limit(1);
+    const _mAniv=modeloPorId(modelo)||modeloPorId('gold'), _colAniv=_mAniv.brindeCol;   // BRINDE-VERDE-0412: qualquer modelo da loja (antes só Gold e Numb)
+    const {data:peds}=await sb.from('pedidos_loja').select('cpf,telefone,'+_colAniv+',brinde_motivo,aniversario_status').eq('id',id).limit(1);
     const pp=(peds&&peds[0])||{};
     const cpf=String(pp.cpf||'').replace(/\D/g,'');
     const ano=new Date().getFullYear();
@@ -34098,17 +34166,16 @@ async function anivAprovar(id, modelo){
       }
     }
     if(pp.aniversario_status==='aprovado'){ if(!confirm('Esse brinde já foi aprovado antes. Aprovar de novo mesmo assim (adiciona +1)?')) return; }
-    const g=Number(pp.brinde_gold||0)+(modelo==='gold'?1:0);
-    const n=Number(pp.brinde_numb||0)+(modelo==='numb'?1:0);
+    const _upAniv={}; _upAniv[_colAniv]=Number(pp[_colAniv]||0)+1;   // BRINDE-VERDE-0412: +1 só na coluna do modelo aprovado
     // Não duplica "aniversário" no motivo se já estiver lá
     const jaTemAniv=/anivers/i.test(String(pp.brinde_motivo||''));
     const motivo=(jaTemAniv?String(pp.brinde_motivo):((pp.brinde_motivo?pp.brinde_motivo+' + ':'')+'🎂 Aniversário')).slice(0,250);
-    const {error}=await sb.from('pedidos_loja').update({brinde_gold:g,brinde_numb:n,brinde_motivo:motivo,aniversario_status:'aprovado'}).eq('id',id);
+    const {error}=await sb.from('pedidos_loja').update(Object.assign(_upAniv,{brinde_motivo:motivo,aniversario_status:'aprovado'})).eq('id',id);   // BRINDE-VERDE-0412
     if(error){ alert('⚠️ Erro: '+error.message); return; }
     try{ etiquetaAtualizarDeclaracao(id); }catch(_e){}   // 🏷️ 05/10: +1 de brinde → a declaração da etiqueta acompanha (sem await)
     // 🔒 Registra o resgate do ano (trava pra ela não pegar de novo em '+ano+')
     if(cpf){ try{ await sb.from('aniversario_resgates').insert({cpf:cpf,telefone:String(pp.telefone||'').replace(/\D/g,''),ano:ano,pedido_id:id}); }catch(e){} }
-    alert('🎂 Brinde de aniversário aprovado!\n+1 '+(modelo==='gold'?'Gold':'Numb')+' vai junto no envio.\n🔒 Registrado — ela não pega de novo em '+ano+'.');
+    alert('🎂 Brinde de aniversário aprovado!\n+1 '+_mAniv.curto+' vai junto no envio.\n🔒 Registrado — ela não pega de novo em '+ano+'.');   // BRINDE-VERDE-0412
     loadPedLoja();
   }catch(e){ alert('Erro: '+e.message); }
 }
@@ -34282,20 +34349,20 @@ async function confirmarPedidoLoja(id){
     
     // 1.b BRINDE AUTOMÁTICO: se tem plano + ainda não tem brinde adicionado
     // Pergunta se quer adicionar 1 pomada de brinde (direito de qualquer plano no 1º pedido)
-    let brindeAutomatico=null;// {gold: 0|1, numb: 0|1}
-    if(p.plano && !p.brinde_gold && !p.brinde_numb){
+    let brindeAutomatico=null;// BRINDE-VERDE-0412: {id, col} do modelo escolhido (antes {gold: 0|1, numb: 0|1})
+    if(p.plano && !p.brinde_gold && !p.brinde_numb && !p.brinde_verde){   // BRINDE-VERDE-0412: o brinde da conquista agora entra em brinde_verde; pedido que já tem brinde continua sem a pergunta
       // Verifica se é a 1ª compra COM plano desse cliente (pode ter pedidos antigos sem plano)
       const tel=(p.telefone||'').replace(/\D/g,'');
       let primeiraCompra=true;
       if(tel){
         try{
           const {data:antigos}=await sb.from('pedidos_loja')
-            .select('id,brinde_gold,brinde_numb,plano,status')
+            .select('id,brinde_gold,brinde_numb,brinde_verde,plano,status')   // BRINDE-VERDE-0412
             .eq('telefone',tel)
             .eq('status','confirmado')
             .neq('id',id);
           // Se tem pedido antigo CONFIRMADO com plano + brinde, não é a 1ª
-          if(antigos&&antigos.some(a=>a.plano&&((a.brinde_gold||0)>0||(a.brinde_numb||0)>0))){
+          if(antigos&&antigos.some(a=>a.plano&&((a.brinde_gold||0)>0||(a.brinde_numb||0)>0||(a.brinde_verde||0)>0/*BRINDE-VERDE-0412*/))){
             primeiraCompra=false;
           }
         }catch(e){}
@@ -34307,11 +34374,15 @@ async function confirmarPedidoLoja(id){
         let _mMais=MODELOS[0], _qMais=-1;
         MODELOS.forEach(function(m){ if((_dPed[m.id]||0)>_qMais){_qMais=_dPed[m.id]||0;_mMais=m;} });
         const modeloPedido=_mMais.curto;
-        const escolha=prompt('🎁 BRINDE DO PLANO\n\nEsse cliente tem plano '+(p.plano||'').toUpperCase()+' e é a 1ª compra com plano.\nDireito a 1 pomada GRÁTIS!\n\nQual modelo enviar de brinde?\n  G - Gold99% \n  N - Numb \n  (em branco) - Pular brinde\n\nSugestão (mesmo modelo do pedido): '+modeloPedido[0],modeloPedido[0]);
+        // BRINDE-VERDE-0412 (empresa 04/12: "Os brinde agora vão as 75% Verde"): a pergunta já vem no modelo do brinde da loja
+        // (site_config.trilha_brinde_modelo; hoje V = Verde 75%). G e N continuam para quando a empresa quiser outro modelo.
+        const _bLet={verde:'V',gold:'G',numb:'N',numbgold:'P',black:'B',gold99:'9'}, _bPad=brindeModeloPadrao();
+        const _bOps=[_bPad,'gold','numb'].filter(function(k,i,a){ return a.indexOf(k)===i&&modeloPorId(k)&&_bLet[k]; });
+        const escolha=prompt('🎁 BRINDE DO PLANO\n\nEsse cliente tem plano '+(p.plano||'').toUpperCase()+' e é a 1ª compra com plano.\nDireito a 1 pomada GRÁTIS!\n\nQual modelo enviar de brinde?\n'+_bOps.map(function(k){ return '  '+_bLet[k]+' - '+modeloPorId(k).curto; }).join('\n')+'\n  (em branco) - Pular brinde\n\nO brinde da loja agora vai em '+modeloPorId(_bPad).curto+': é só dar OK.',_bLet[_bPad]||'');
         if(escolha!==null){
           const escUp=(escolha||'').trim().toUpperCase();
-          if(escUp==='G') brindeAutomatico={gold:1,numb:0};
-          else if(escUp==='N') brindeAutomatico={gold:0,numb:1};
+          const _bK=_bOps.filter(function(k){ return _bLet[k]===escUp; })[0];
+          if(_bK) brindeAutomatico={id:_bK,col:modeloPorId(_bK).brindeCol};
         }
       }
     }
@@ -34322,14 +34393,11 @@ async function confirmarPedidoLoja(id){
       // ou "(cobrança WhatsApp)") e sobrescrever apagava a prova de onde o presente veio.
       const _motPlano='🎁 Brinde do plano '+(p.plano||'').toUpperCase()+' (1ª compra)';
       const _motVelho=String(p.brinde_motivo||'').trim();
-      await sb.from('pedidos_loja').update({
-        brinde_gold:brindeAutomatico.gold,
-        brinde_numb:brindeAutomatico.numb,
-        brinde_motivo:(_motVelho&&_motVelho!==_motPlano)?(_motPlano+' | '+_motVelho):_motPlano
-      }).eq('id',id);
+      const _upPlano={brinde_motivo:(_motVelho&&_motVelho!==_motPlano)?(_motPlano+' | '+_motVelho):_motPlano};
+      _upPlano[brindeAutomatico.col]=Number(p[brindeAutomatico.col]||0)+1;   // BRINDE-VERDE-0412: +1 na coluna do modelo escolhido
+      await sb.from('pedidos_loja').update(_upPlano).eq('id',id);
       // Atualiza o objeto local pra refletir no abate
-      p.brinde_gold=brindeAutomatico.gold;
-      p.brinde_numb=brindeAutomatico.numb;
+      p[brindeAutomatico.col]=_upPlano[brindeAutomatico.col];
     }
     
     // 2. Marcar como confirmado
@@ -38434,7 +38502,7 @@ function fpAtualizar(){
     // 🎁 Brindes resgatados (grátis)
     const brindeUsarR=Math.min(Number(fp.brindeUsar||0),Number(fp.brindeSaldo||0));
     if(brindeUsarR>0){
-      h+='<div style="display:flex;justify-content:space-between;color:#16a34a;font-weight:600;"><span>🎁 Brinde × '+brindeUsarR+' ('+(brindeModeloFixo()?modeloPorId('gold').curto/*🎁 BRINDE-75-2711*/:modelosDisponiveis().length<pmNModelos()/*MODELOS-0112*/?modeloPorId(modeloDisponivelOu(fp.brindeModelo||MODELO_SUGERIDO)).curto:(fp.brindeModelo==='numb'?'Numb':'Gold'))+')</span><span>GRÁTIS</span></div>';
+      h+='<div style="display:flex;justify-content:space-between;color:#16a34a;font-weight:600;"><span>🎁 Brinde × '+brindeUsarR+' ('+(brindeModeloFixo()?modeloPorId(brindeModeloFixo()).curto/*🎁 BRINDE-VERDE-0412*/:modelosDisponiveis().length<pmNModelos()/*MODELOS-0112*/?modeloPorId(modeloDisponivelOu(fp.brindeModelo||MODELO_SUGERIDO)).curto:(fp.brindeModelo==='numb'?'Numb':'Gold'))+')</span><span>GRÁTIS</span></div>';
     }
     // 💎 20/09: brinde de fidelidade (soma com o de indicação — são dois direitos diferentes)
     try{ if(typeof vipFpVale==='function'&&vipFpVale()) h+='<div style="display:flex;justify-content:space-between;color:#15803d;font-weight:700;"><span>🎁 Brinde da trilha × '+vipFpUnN()+'</span><span>GRÁTIS</span></div>'; }catch(e){}
@@ -38759,9 +38827,13 @@ function fpSetSprayQtd(v){
 }
 
 // === 🎁 RESGATE DE BRINDES (Fazer Pedido) ===
-// 🎁 BRINDE-75-2711 (empresa 27/11: "os brindes agora sempre vão as 75% Gold"): o brinde resgatado no site sai sempre em
-// Gold 75% (id 'gold'). Sem o Gold à venda (escondido ou sem estoque) devolve null e vale a regra antiga (o modelo que a loja tem).
-function brindeModeloFixo(){ try{ var d=(typeof modelosDisponiveis==='function')?modelosDisponiveis():[]; for(var i=0;i<d.length;i++){ if(d[i]&&d[i].id==='gold') return 'gold'; } }catch(e){} return null; }
+// 🎁 BRINDE-VERDE-0412 (empresa 04/12: "Os brinde agora vão as 75% Verde"; de 27/11 a 04/12 era sempre Gold 75%, BRINDE-75-2711).
+// O modelo do brinde vem de site_config.trilha_brinde_modelo (o MESMO interruptor que o banco usa no brinde da conquista);
+// chave ausente, valor estranho ou leitura que falhou = Verde 75%. O brinde resgatado no site (indicação e rifa) sai sempre nele.
+// Sem ele à venda (escondido ou sem estoque) vai o Gold 75% (a regra de 27/11); sem os dois, devolve null e vale a regra antiga
+// (o cliente escolhe entre os modelos que a loja tem). Trocar o modelo do brinde = gravar o interruptor, sem subir site.
+function brindeModeloPadrao(){ try{ var v=String(window.BRINDE_MODELO_CFG||'').trim().toLowerCase(); if(v&&MOD_IDS.indexOf(v)>=0) return v; }catch(e){} return 'verde'; }
+function brindeModeloFixo(){ try{ var d=(typeof modelosDisponiveis==='function')?modelosDisponiveis():[], ids=[brindeModeloPadrao(),'gold']; for(var k=0;k<ids.length;k++){ for(var i=0;i<d.length;i++){ if(d[i]&&d[i].id===ids[k]) return ids[k]; } } }catch(e){} return null; }
 function fpRenderBrindeBloco(){
   const bloco=document.getElementById('fp-brinde-bloco');
   if(!bloco||!window.FP) return;
@@ -44458,7 +44530,7 @@ async function verHistoricoCliente(tel){
 
     // Quebra por modelo — sem isso um pedido de 50 vira só "50 un" e some a informação
     const MOD=[['gold_qtd','Gold','#b45309'],['gold99_qtd','Gold 99%','#92400e']/*MODELOS-0112*/,['verde_qtd','Verde 75%','#15803d']/*VERDE-0412*/,['black_qtd','Black','#0f172a'],
-               ['numbgold_qtd','Numb Gold','#a16207'],['numb_qtd','Numb Black','#334155']];
+               ['numbgold_qtd','Numb Gold','#a16207'],['numb_qtd','Numb Black 99%'/*BLACK99-0512*/,'#334155']];
     const modelosDe=function(p){
       let s='';
       MOD.forEach(function(m){
@@ -46370,7 +46442,7 @@ function pvMod(id){
   var mg=modelosG();
   // 30/09: foto e cor do tubo também vêm do MODELOS[] (a contagem mostra qual tubo é qual)
   if(mg&&mg.length){ for(var i=0;i<mg.length;i++){ if(mg[i]&&mg[i].id===id) return {id:id,nome:String(mg[i].curto||mg[i].nome||id),tubo:String((mg[i].id==='verde'?'':mg[i].tubo)||'')/*VERDE-0412: a gaveta já escreve "tubo de 10 g"*/,foto:String(mg[i].foto||''),bd:String(mg[i].bd||'')}; } }
-  var r={gold:[(window.T0112?'Gold 75%':'Gold')/*NOMES-75-2611*/,'alumínio'],gold99:['Gold 99%','alumínio']/*MODELOS-0112*/,verde:['Verde 75%','']/*VERDE-0412: igual ao MODELOS[] (o tubo a gaveta já escreve)*/,black:['Black','alumínio'],numbgold:['Numb Gold','plástico'],numb:['Numb Black','plástico']}[id];
+  var r={gold:[(window.T0112?'Gold 75%':'Gold')/*NOMES-75-2611*/,'alumínio'],gold99:['Gold 99%','alumínio']/*MODELOS-0112*/,verde:['Verde 75%','']/*VERDE-0412: igual ao MODELOS[] (o tubo a gaveta já escreve)*/,black:['Black','alumínio'],numbgold:['Numb Gold','plástico'],numb:['Numb Black 99%'/*BLACK99-0512*/,'plástico']}[id];
   return r?{id:id,nome:r[0],tubo:r[1],foto:'',bd:''}:{id:String(id||''),nome:String(id||''),tubo:'',foto:'',bd:''};
 }
 function pvItensTxt(it){
