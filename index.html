@@ -594,7 +594,12 @@ window.ttTrack=async function(eventName,p,eid){
 // ============================================================
 // 💰 03/09 (TKTX): de quanto pra cima o Pix vai pra chave CNPJ do Mercado (sem MP). 04/11: abaixo disso é o Pix do Mercado Pago (QR).
 // FONTE ÚNICA — estava cravado 650 em 8 lugares. Pra mudar de novo, mexa SÓ aqui.
-window.PIX_CORTE_MERCADO=600;
+// 🔀 PIX-MP-0412 (04/12, empresa: "de momento tire o pix do mercado, só mercado pago"): o corte agora vem do interruptor site_config.pix_corte_mercado.
+// Padrão = MERCADO FORA: todo Pix é do Mercado Pago e a chave CNPJ do Mercado não aparece (nem como reserva). Religar: pix_corte_mercado='600' (sem subir site).
+window.PIX_CORTE_MERCADO=Infinity; window.PIX_MERCADO_LIGADO=false;
+function pixCorteAplicar(v){ var n=Number(String(v==null?'':v).trim().replace(',','.')); var lig=isFinite(n)&&n>0; window.PIX_CORTE_MERCADO=lig?n:Infinity; window.PIX_MERCADO_LIGADO=lig; return lig; }   // PIX-MP-0412: número > 0 = LIGADO com esse corte; '0', vazio, ausente, não numérico = FORA
+function pixChaveMercado(){ return window.PIX_MERCADO_LIGADO?(window.PIX_CHAVE_RESERVA||'20555189000196'):''; }   // PIX-MP-0412: a chave CNPJ do Mercado só existe com o Mercado LIGADO
+window.PIX_CONTA_CORTE=600;   // PIX-MP-0412: só a regra da CONTA (contaRecebimento, §3): 600 fixo, NÃO é o interruptor
 // 💸 30/10 (empresa): o Mercado Pago desconta 0,99% de cada Pix do QR. A taxa vai EMBUTIDA no frete, num valor só, sem linha própria.
 // Conta por dentro, igual à do cartão: sobra para a loja o valor cheio. Pix de R$ 600+ vai para a chave do Mercado (sem taxa do QR).
 window.PIX_TAXA_MP=0.0099;
@@ -1733,6 +1738,8 @@ html:has(input:focus,select:focus,textarea:focus) .cp-pay-card.cp-erro-card::aft
 #cp-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-20px);background:#dc2626;color:#fff;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:99999;box-shadow:0 12px 32px rgba(220,38,38,0.4);max-width:92vw;text-align:center;opacity:0;pointer-events:none;font-family:'DM Sans',sans-serif;line-height:1.4;transition:opacity .3s, transform .3s;}
 #cp-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 #cp-toast.cp-toast-ok{background:#16a34a;box-shadow:0 12px 32px rgba(22,163,74,0.4);}
+#cp-toast.cp-toast-linha{background:#15803d;box-shadow:0 12px 32px rgba(21,128,61,0.4);}/* ABA-ESCOLHA-0412: "Pedido trocado para ..." (branco sobre #15803d = 5,0:1) */
+#cp-toast.cp-toast-info{background:#1e293b;box-shadow:0 12px 32px rgba(15,23,42,0.4);}/* ABA-ESCOLHA-0412: "Seu pedido tem mais de um modelo..." (branco sobre #1e293b = 14:1) */
 .cp-input.loading{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" stroke="%232563eb" stroke-width="2" fill="none" stroke-dasharray="30 60"/></svg>');background-repeat:no-repeat;background-position:right 12px center;}
 .cp-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
 .cp-resumo{background:#f8fafc;border:1px solid #2563eb33;border-radius:12px;padding:1rem;margin-bottom:1rem;}
@@ -2704,6 +2711,8 @@ button.tpn-l{cursor:pointer}
 .tpn-b{display:block;width:100%;min-height:48px;background:#1d4ed8;color:#fff;border:0;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
 .tpn-x:focus-visible,.tpn-l:focus-visible,.tpn-b:focus-visible,.tpn-mais:focus-visible,#tp-modal .pm-aba:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 .tpn .pm-grupos{margin-top:4px}
+/* ABA-ESCOLHA-0412: na janela da tabela as abas das linhas ficam sempre à vista (a lista rola por baixo delas); em tela baixa (celular deitado) rolam junto, para sobrar lugar para as faixas */
+@media(min-height:520px){#tp-modal .tpn-corpo{scroll-padding-top:84px}#tp-modal .tpn-corpo [role="group"][aria-label="Escolha a linha"]{position:sticky;top:0;z-index:3;background:#fff;margin:0 -6px 2px!important;padding:6px 6px 8px}}
 
 /* ===== TABELA-CTA-2811: número da barra de baixo do /comprar (digitar + atalhos) ===== */
 .cp-sq-num{min-width:52px;min-height:44px;padding:0 6px;border:1.5px dashed #94a3b8;border-radius:8px;background:#fff;color:#0f172a;font-size:16px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
@@ -4217,7 +4226,7 @@ html.bancada:not(.bnc-cart):not(.bnc-fin) #cp-sticky-bar{display:none !important
       <div class="cp-input-row" style="margin-top:6px;">
         <label class="cp-label">🎁 Quem te indicou? <span style="color:#16a34a;font-weight:600;font-size:11px;">(ganhe 5% na 1ª compra)</span></label>
         <div style="display:flex;gap:6px;">
-          <input type="text" class="cp-input" id="cp-indicacao-input" placeholder="Código do amigo (ex: AMIGO472)" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="flex:1;text-transform:uppercase;"/>
+          <input type="text" class="cp-input" id="cp-indicacao-input" placeholder="Código ou cupom" maxlength="20" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="flex:1;text-transform:uppercase;"/><!-- CUPOM-CAMPO-0412: o campo aceita cupom também -->
           <button type="button" onclick="aplicarIndicacaoCp()" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:0 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans';">Aplicar</button>
         </div>
         <div id="cp-indicacao-feedback" style="display:none;font-size:11px;margin-top:6px;line-height:1.4;"></div>
@@ -8652,7 +8661,7 @@ async function reabrirPixPedido(pedidoId){
 
     // 04/11 (MP-TUDO): chave = CNPJ do Mercado. Abaixo do corte o Pix é o do Mercado Pago do PRÓPRIO pedido (a edge devolve
     // o mesmo QR se ainda vale, ou gera outro) — a chave CNPJ fica escondida como reserva.
-    let chavePix=window.PIX_CHAVE_RESERVA||'20555189000196', nomeRecebedor='TKTX SC OFICIAL';
+    let chavePix=pixChaveMercado()/*PIX-MP-0412*/, nomeRecebedor='TKTX SC OFICIAL';
     const _esp=mp100PixEspera(valor);
     if(_esp){ try{ delete window._mp100Pix[String(p.id)]; }catch(e){} }
     
@@ -8709,19 +8718,19 @@ async function reabrirPixPedido(pedidoId){
         '<input type="text" id="pix-chave-pedido" readonly value="'+chavePix+'" onclick="this.select()" style="width:100%;background:#f1f5f9;border:0.5px solid #f1f5f9;color:#15803d;padding:10px;border-radius:6px;font-size:13px;text-align:center;font-weight:600;font-family:\'DM Sans\';cursor:pointer;"/>'+
         '<button id="btn-rb-copy-chave" onclick="_rbCopyChave()" style="width:100%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:8px;padding:11px;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px;">📋 Copiar chave Pix</button>'+
       '</div>':'')+
-      '<div style="background:#eff6ff;border:1px solid #2563eb44;border-radius:10px;padding:11px;margin-bottom:12px;font-size:11px;color:#2563eb;line-height:1.7;">'+
+      '<div data-mp100-passos="1" style="background:#eff6ff;border:1px solid #2563eb44;border-radius:10px;padding:11px;margin-bottom:12px;font-size:11px;color:#2563eb;line-height:1.7;">'+   // PIX-MP-0412
         '<b>Como pagar:</b><br>'+
         '1️⃣ Copie o código/chave acima<br>'+
         '2️⃣ Abra o app do seu banco<br>'+
         '3️⃣ Vá em Pix → "Copia e Cola" ou "Pagar com chave"<br>'+
         '4️⃣ Cole, confirme e pronto!'+
       '</div>'+
-      '<button onclick="window.open(\'https://wa.me/554792444477?text=\'+encodeURIComponent('+JSON.stringify(msgWa)+'),\'_blank\');document.getElementById(\'modal-pix-pedido\').remove();" style="width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;border-radius:10px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.3px;">✅ JÁ PAGUEI — MANDAR COMPROVANTE</button>'+
-      '<div style="font-size:9px;color:#64748b;text-align:center;margin-top:8px;line-height:1.5;">Após o pagamento, mande o comprovante no WhatsApp.<br>Vamos confirmar e separar seu pedido na hora!</div>'+
+      '<button data-mp100-passos="1" onclick="window.open(\'https://wa.me/554792444477?text=\'+encodeURIComponent('+JSON.stringify(msgWa)+'),\'_blank\');document.getElementById(\'modal-pix-pedido\').remove();" style="width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;border-radius:10px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.3px;">✅ JÁ PAGUEI — MANDAR COMPROVANTE</button>'+   // PIX-MP-0412
+      '<div data-mp100-passos="1" style="font-size:9px;color:#64748b;text-align:center;margin-top:8px;line-height:1.5;">Após o pagamento, mande o comprovante no WhatsApp.<br>Vamos confirmar e separar seu pedido na hora!</div>'+   // PIX-MP-0412
     '</div>';
     
     document.body.appendChild(modal);
-    if(_esp){ mp100TelaPronta(null,'pix-qr-pedido'); mp100PixInjetar(p.id); }   // 🏁 MP-TUDO: Pix do Mercado Pago deste pedido
+    if(_esp){ mp100TelaPronta(null,'pix-qr-pedido',valor/*PIX-MP-0412*/); mp100PixInjetar(p.id); }   // 🏁 MP-TUDO: Pix do Mercado Pago deste pedido
     
     // Fechar ao clicar no fundo
     modal.addEventListener('click', function(e){
@@ -9868,7 +9877,7 @@ function _repetirMostrarPixNoModal(s,msg,valorTotal,valorKit,valorFrete){
   
   // 04/11 (MP-TUDO): chave = CNPJ do Mercado. Abaixo do corte o Pix é o QR do Mercado Pago, que chega quando o pedido grava
   // (_repetirSalvarBanco → mp100Pedido); até lá "Gerando seu Pix…"; a chave CNPJ é só a reserva se o MP falhar.
-  let chavePix=window.PIX_CHAVE_RESERVA||'20555189000196',nomeRecebedor='TKTX SC OFICIAL';
+  let chavePix=pixChaveMercado()/*PIX-MP-0412*/,nomeRecebedor='TKTX SC OFICIAL';
   const _esp=mp100PixEspera(valorTotal);
   
   // Gera BR Code (copia-e-cola)
@@ -9913,7 +9922,7 @@ function _repetirMostrarPixNoModal(s,msg,valorTotal,valorKit,valorFrete){
       '</div>':'')+
       
       // Instruções de pagamento (PRINCIPAL)
-      '<div style="background:#eff6ff;border:0.5px solid #2563eb44;border-radius:10px;padding:12px;margin-bottom:10px;font-size:11px;color:#2563eb;line-height:1.7;">'+
+      '<div data-mp100-passos="1" style="background:#eff6ff;border:0.5px solid #2563eb44;border-radius:10px;padding:12px;margin-bottom:10px;font-size:11px;color:#2563eb;line-height:1.7;">'+   // PIX-MP-0412
         '<b>Como pagar em 4 passos:</b><br>'+
         '1️⃣ Toque em <b>"COPIAR CÓDIGO PIX"</b> acima<br>'+
         '2️⃣ Abra o app do seu banco<br>'+
@@ -9931,14 +9940,14 @@ function _repetirMostrarPixNoModal(s,msg,valorTotal,valorKit,valorFrete){
       '</details>'+
       
       // Botão "já paguei"
-      '<button onclick="(function(){const u=\'https://wa.me/'+wpp+'?text=\'+encodeURIComponent('+JSON.stringify(msgPago)+');let j=null;try{j=window.open(u,\'_blank\');}catch(e){}if(!j){try{const a=document.createElement(\'a\');a.href=u;a.target=\'_blank\';a.rel=\'noopener\';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){window.location.href=u;}}})();" style="width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;border-radius:12px;padding:14px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.5px;margin-bottom:8px;">✅ JÁ PAGUEI — MANDAR COMPROVANTE</button>'+
+      '<button data-mp100-passos="1" onclick="(function(){const u=\'https://wa.me/'+wpp+'?text=\'+encodeURIComponent('+JSON.stringify(msgPago)+');let j=null;try{j=window.open(u,\'_blank\');}catch(e){}if(!j){try{const a=document.createElement(\'a\');a.href=u;a.target=\'_blank\';a.rel=\'noopener\';document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){window.location.href=u;}}})();" style="width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;border-radius:12px;padding:14px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:0.5px;margin-bottom:8px;">✅ JÁ PAGUEI — MANDAR COMPROVANTE</button>'+   // PIX-MP-0412
       
       // Fechar
       '<button onclick="_repetirFechar()" style="width:100%;background:transparent;color:#64748b;border:0.5px solid #e2e8f0;border-radius:8px;padding:9px;font-size:11px;cursor:pointer;font-family:\'DM Sans\',sans-serif;">Fechar (já anotei o código)</button>'+
     '</div>';
   
   overlay.scrollTop=0;
-  if(_esp) mp100TelaPronta(null,'rp-pix-qr');   // 🏁 MP-TUDO: rede de segurança de 40 s
+  if(_esp) mp100TelaPronta(null,'rp-pix-qr',valorTotal/*PIX-MP-0412*/);   // 🏁 MP-TUDO: rede de segurança de 40 s
 }
 
 // Helpers de cópia — usam a função copiarTextoUniversal já existente no app
@@ -11183,12 +11192,13 @@ function aplicarModeloSugerido(id){
 async function carregarModeloSugerido(){
   try{
     // 13/09: a mesma leitura traz o interruptor do aviso de greve dos Correios (1 ida ao banco só).
-    var r=await sb.from('site_config').select('chave,valor').in('chave',['modelo_sugerido','aviso_greve_correios','estoque_oculto_loja','mp_pix','mp_cartao','pecas3d','pecas3d_promo','pecas3d_fora','pecas3d_pix_chave','pecas3d_conferidas'/*🖤 VISUAL-2611*/]);   // 🏁 MP-100: interruptores do Mercado Pago
+    var r=await sb.from('site_config').select('chave,valor').in('chave',['modelo_sugerido','aviso_greve_correios','estoque_oculto_loja','mp_pix','mp_cartao','pecas3d','pecas3d_promo','pecas3d_fora','pecas3d_pix_chave','pecas3d_conferidas'/*🖤 VISUAL-2611*/,'pix_corte_mercado'/*PIX-MP-0412*/]);   // 🏁 MP-100: interruptores do Mercado Pago
     var linhas=(r&&!r.error&&Array.isArray(r.data))?r.data:[];
     // 🚫 OCULTO-1910: modelo reservado pela empresa (site_config.estoque_oculto_loja) some do seletor do cliente
     if(r&&!r.error) window.MODELOS_OCULTOS=[];
     var _p3p=null, _p3x={};   // 🖤 VISUAL-2611: pecas3d_fora, pecas3d_pix_chave, pecas3d_conferidas (ausentes = padrão seguro)
     var _p3=null;   // 🧩 PEÇAS-BANCADA-1211: chave ausente, valor estranho ou leitura que falhou = DESLIGADO
+    pixCorteAplicar(null);   // PIX-MP-0412: chave ausente ou leitura que falhou = Mercado FORA; o forEach liga se o valor for > 0
     linhas.forEach(function(x){
       if(x.chave==='pecas3d') _p3=x.valor;
       if(x.chave==='pecas3d_promo') _p3p=x.valor;   // 🏷️ COR-NOME-2411
@@ -11197,6 +11207,7 @@ async function carregarModeloSugerido(){
       if(x.chave==='aviso_greve_correios') window.AVISO_GREVE_CORREIOS=(String(x.valor==null?'1':x.valor).trim()!=='0');
       if(x.chave==='estoque_oculto_loja') window.MODELOS_OCULTOS=String(x.valor||'').replace(/\s+/g,'').split(',').filter(function(k){ return MOD_IDS.indexOf(k)>=0; });
       if(x.chave==='mp_pix') window.MP_PIX=(String(x.valor||'on').trim().toLowerCase()!=='off');         // 🏁 MP-100
+      if(x.chave==='pix_corte_mercado') pixCorteAplicar(x.valor);   // PIX-MP-0412
       if(x.chave==='mp_cartao') window.MP_CARTAO=(String(x.valor||'on').trim().toLowerCase()!=='off');   // 🏁 MP-100
     });
     { const _ot=pmOcultosTeste(); if(_ot) window.MODELOS_OCULTOS=_ot; }   // MODELOS-0112: ?ocultos= (teste, só nesta aba)
@@ -11986,7 +11997,7 @@ function divMudou(prefix){
     if(prefix==='promo'){ if(typeof promoAtualizaResumo==='function') promoAtualizaResumo(); }
     else if(prefix==='cp'){ if(typeof atualizaCpResumo==='function') atualizaCpResumo(); }
     else if(prefix==='rv'){ if(typeof rvRender==='function') rvRender(); }
-    else if(prefix==='fp'){ if(typeof fpAtualizar==='function') fpAtualizar(); }
+    else if(prefix==='fp'){ if(typeof fpAtualizar==='function') fpAtualizar(); try{ tcPintar('fp'); }catch(e){} }   // ABA-ESCOLHA-0412 (S): o gráfico segue o pedido
     if(window.T0112){   // MODELOS-0112: o preço depende do modelo — trocar o modelo refaz o preço na tela
       if(prefix==='cp'){ if(typeof renderCpKits==='function') renderCpKits(); try{ cpPlanosRender(); }catch(e){} }
       else if(prefix==='kit'||prefix==='av'){ const _el=document.getElementById(prefix+'-sq-preco'); if(_el) _el.innerHTML=pmSqBox(prefix); if(prefix==='kit'&&typeof atualizaKitResumo==='function') atualizaKitResumo(); if(prefix==='av'&&typeof atualizaAvResumo==='function') atualizaAvResumo(); }
@@ -15012,7 +15023,7 @@ function freteAvisoServico(empresa,nome){
   return '';
 }
 // 🏦 Em qual conta o dinheiro entra (regra da TKTX):
-// Dinheiro em mãos → sem NF (sem 7%) · Pix a partir do corte (window.PIX_CORTE_MERCADO) → Mercado (sem NF) · Pix menor OU Cartão OU misto → DC Serviços (NF → −7%)
+// Dinheiro em mãos → sem NF (sem 7%) · Pix a partir de window.PIX_CONTA_CORTE (600 fixo; PIX-MP-0412: não é o interruptor) → Mercado (sem NF) · Pix menor OU Cartão OU misto → DC Serviços (NF → −7%)
 // 🔀 PIX-DIVIDIDO-2210: Pix pago metade em cada conta (pedidos_loja.pix_mercado_valor = parte do Mercado; o resto na DC)
 function pixParteMercado(p){ var v=Number(p&&p.pix_mercado_valor)||0, t=Number(p&&p.valor_total)||0; return (v>0&&t>0)?Math.min(v,t):0; }
 function pixDivTxt(p){ var m=pixParteMercado(p); if(!m) return ''; var t=Number(p.valor_total)||0, f=function(x){ return 'R$ '+Number(x).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
@@ -15025,7 +15036,7 @@ function contaRecebimento(p){
   // 🔁 15/09: corrigido à mão na aba 🏦 Pix Mercado (onde o Pix CAIU de verdade). Cartão é sempre DC.
   if(pixPuro && (p.pix_conta==='mercado'||p.pix_conta==='dc')) return p.pix_conta;
   const v=Number(p&&p.valor_total)||0;
-  return (pixPuro && v>=window.PIX_CORTE_MERCADO)?'mercado':'dc';
+  return (pixPuro && v>=Number(window.PIX_CONTA_CORTE||600))?'mercado':'dc';   // PIX-MP-0412: 600 fixo (§3), não o interruptor
 }
 // ── 🏦 PIX MERCADO (15/09) ──   // PIX-MERCADO-NOMES-2210: nomes próprios (pxm*) — o 💰 Mês usa pm*
 // TKTX: "aba dos pedidos feitos para o Mercado pra eu conferir com a planilha e alternar pros 2 Pix se precisar".
@@ -15884,8 +15895,9 @@ function tcEscada(g){
   return out;
 }
 function tcRot(fx){ return (fx.max>=99999)?(fx.min+'+ un'):(fx.min===fx.max?fx.min+' un':fx.min+'–'+fx.max+' un'); }
-function tcModelo(g){ try{ if(g==='verde') return pmModelosGrupo('verde')[0]||MODELOS.find(function(x){ return x.id==='verde'; });   /*VERDE-0412*/ return (g==='99')?pmModelosGrupo('99').filter(function(m){ return m.id==='gold99'; })[0]||pmModelosGrupo('99')[0]:MODELOS.find(function(x){ return x.id==='gold'; }); }catch(e){ return null; } }
+function tcModelo(g){ try{ if(pmModelosGrupo(g).length>1){ const _a=linhaModeloAlvo(g,null), _m=_a&&MODELOS.find(function(x){ return x.id===_a; }); if(_m) return _m; }   /*ABA-ESCOLHA-0412 (N): mais de um modelo à mostra = a foto do que recebe o pedido*/ if(g==='verde') return pmModelosGrupo('verde')[0]||MODELOS.find(function(x){ return x.id==='verde'; });   /*VERDE-0412*/ return (g==='99')?pmModelosGrupo('99').filter(function(m){ return m.id==='gold99'; })[0]||pmModelosGrupo('99')[0]:MODELOS.find(function(x){ return x.id==='gold'; }); }catch(e){ return null; } }
 function tcNomeGrupo(g){ const m=tcModelo(g); return m?m.curto:(g==='99'?'Linha 99%':'Gold'); }
+function tcNomeAba(g){ try{ if(pmModelosGrupo(g).length>1) return linhaNome(g); }catch(e){} return tcNomeGrupo(g); }   // ABA-ESCOLHA-0412 (N): 2+ modelos à mostra = "Linha 99%" (igual ao painel); 1 modelo = o nome curto dele
 function tcQtd(onde){ try{ return onde==='fp'?Math.max(0,parseInt(window.FP&&window.FP.qtd)||0):Math.max(0,parseInt(typeof cpQtd!=='undefined'?cpQtd:window.cpQtd)||0); }catch(e){ return 0; } }
 function tcN(v){ v=Number(v)||0; return v.toLocaleString('pt-BR',{minimumFractionDigits:(Math.round(v*100)%100?2:0),maximumFractionDigits:2}); }   // o preço em cima da barra, sem "R$"
 // a linha curta: "📍 10–24 · +10 → R$ 32,50 | R$ 28" (azul = sem plano, verde = Anual; só se a faixa seguinte for mais barata)
@@ -15902,7 +15914,7 @@ function tcGrafHtml(onde,g,q){
   const max=Math.max.apply(null,L.map(function(f){ return Number(f.precoUn); }));
   const alt=function(v){ return Math.max(36,Math.round(36+84*Number(v)/max)); };   // TABELA-CTA-2811c: nunca um toco
   const lista=L.map(function(fx){ return tcRot(fx)+': sem plano '+tcBrl(fx.precoUn)+', Anual '+tcBrl(fx.anualUn); }).join('; ');
-  return (grupoSemEstoque(g)?semEstoqueNotaHtml('tc-sem'):'')/*📦 SEM-ESTOQUE-0212*/+'<div class="tc-rola" tabindex="0" aria-label="Gráfico de preços; no celular, deslize para o lado" onscroll="tcFim(this)"><div class="tc-graf" role="img" aria-label="'+vipEsc(tcNomeGrupo(g)+', preço por pomada. '+lista)+'" style="grid-template-columns:repeat('+L.length+',minmax(0,1fr))">'+
+  return (grupoSemEstoque(g)?semEstoqueNotaHtml('tc-sem'):'')/*📦 SEM-ESTOQUE-0212*/+'<div class="tc-rola" tabindex="0" aria-label="Gráfico de preços; no celular, deslize para o lado" onscroll="tcFim(this)"><div class="tc-graf" role="img" aria-label="'+vipEsc(tcNomeAba(g)/*ABA-ESCOLHA-0412 (N)*/+', preço por pomada. '+lista)+'" style="grid-template-columns:repeat('+L.length+',minmax(0,1fr))">'+
     L.map(function(fx,i){
       const on=q>=fx.min&&q<=fx.max;
       return '<div class="tc-col'+(on?' on':'')+'" data-min="'+fx.min+'" data-max="'+fx.max+'" style="--i:'+i+'">'+
@@ -15918,7 +15930,7 @@ function tcAbasHtml(onde,g){
   const aba=function(id){
     const m=tcModelo(id), trav=linhaTravada(id), on=id===g&&!trav;   // 🎯 LINHA-ESCOLHIDA-0212: sem nada para vender = travada
     return '<button type="button" role="tab" class="tc-aba'+(id==='base'?' tc-aba-75':'')+(id==='verde'?' tc-aba-verde':'')/*VERDE-0412*/+'" id="tc-aba-'+onde+'-'+id+'" aria-selected="'+(on?'true':'false')+'"'+(trav?' aria-disabled="true"':'')+' aria-controls="tc-graf-'+onde+'" data-g="'+id+'" onclick="tcAba(\''+onde+'\',\''+id+'\')">'+
-      (m&&m.foto?'<img src="'+m.foto+'" alt="" width="30" height="30" onerror="this.style.display=\'none\'">':'')+'<span class="tc-aba-t"><span>'+vipEsc(tcNomeGrupo(id))+'</span>'+(trav?'<span class="tc-aba-sem">Sem estoque</span>':'')+'</span></button>';
+      (m&&m.foto?'<img src="'+m.foto+'" alt="" width="30" height="30" onerror="this.style.display=\'none\'">':'')+'<span class="tc-aba-t"><span>'+vipEsc(tcNomeAba(id))/*ABA-ESCOLHA-0412 (N)*/+'</span>'+(trav?'<span class="tc-aba-sem">Sem estoque</span>':'')+'</span></button>';
   };
   const _L=pmLinhas()||['base','99'];   // VERDE-0412: uma aba por linha à mostra (Gold 75% · Verde 75% · Gold 99%)
   return '<div class="tc-abas" role="tablist" aria-label="Escolha o gráfico"'+(_L.length>2?' data-n="'+_L.length+'"':'')+'>'+_L.map(function(id){ return aba(id); }).join('')+'</div>';
@@ -15926,7 +15938,7 @@ function tcAbasHtml(onde,g){
 function tcHtml(onde,q){
   try{
     window._tcAba=window._tcAba||{};
-    const g=linhaOk(tcTem99()?(window._tcAba[onde]||tcGrupo(onde)):'base');   // 🎯 LINHA-ESCOLHIDA-0212: nunca a linha escondida nem a travada (só a 99% à mostra = o gráfico dela)
+    const g=linhaTela(onde);   // ABA-ESCOLHA-0412 (S): a linha à mostra da tela (a do pedido; a tocada enquanto o pedido não muda)   // 🎯 LINHA-ESCOLHIDA-0212: nunca a linha escondida nem a travada (só a 99% à mostra = o gráfico dela)
     if(!tcEscada(g).length) return '';
     const A=(typeof PLANOS_INFO!=='undefined'&&PLANOS_INFO.anual)?PLANOS_INFO.anual:null;
     const ult=tcEscada(g)[tcEscada(g).length-1], resto=tcFaixas(g).indexOf(ult)<tcFaixas(g).length-1;
@@ -15968,10 +15980,10 @@ function tcRolaAqui(el){
 }
 // a sombra da direita (dica de que tem mais) some quando chega no fim
 function tcFim(r){ try{ const el=r.closest('.tc'); if(el) el.classList.toggle('tc-fim',r.scrollLeft+r.clientWidth>=r.scrollWidth-2); }catch(e){} }
-function tcAba(onde,g){
+function tcAba(onde,g){ linhaToque(onde,g,document.getElementById('tc-aba-'+onde+'-'+g)); }   // ABA-ESCOLHA-0412 (R): a aba do gráfico É a escolha da linha do pedido
+// ABA-ESCOLHA-0412: só desenha a linha g no gráfico (abas, barras, linha curta) e anima; quem decide a linha é linhaToque/linhaTela
+function tcMostra(onde,g){
   try{
-    if(linhaTravada(g)){ linhaAviso(g); return; }   // 🎯 LINHA-ESCOLHIDA-0212: aba travada não muda nada
-    window._tcAba=window._tcAba||{}; window._tcAba[onde]=g;
     const box=document.getElementById(onde+'-tabela-cta'), el=box&&box.querySelector('.tc'); if(!el) return;
     const q=tcQtd(onde);
     el.setAttribute('data-g',g);
@@ -15989,7 +16001,8 @@ function tcPintar(onde){
   const q=tcQtd(onde);
   let el=box.querySelector('.tc');
   if(!el){ box.innerHTML=tcHtml(onde,q); el=box.querySelector('.tc'); tcAnima(el); return; }
-  const g=el.getAttribute('data-g')||'base';
+  const g=el.getAttribute('data-g')||'base', _g2=linhaTela(onde);   // ABA-ESCOLHA-0412 (S): o pedido mudou de linha → o gráfico vai junto (a animação só recomeça aqui)
+  if(_g2!==g){ tcMostra(onde,_g2); return; }
   el.querySelectorAll('.tc-col').forEach(function(d){ const on=q>=Number(d.getAttribute('data-min'))&&q<=Number(d.getAttribute('data-max')); d.classList.toggle('on',on); const s=d.querySelector('.tc-aqui-selo'); if(s) s.hidden=!on; });
   const m=el.querySelector('.tc-msg'); if(m){ m.innerHTML=tcMsgHtml(onde,g,q); m.hidden=!(q>0); }
   tcRolaAqui(el);
@@ -16028,7 +16041,7 @@ function tpnLinhas(id,q,clicavel){
 function tpnPainel(id,g,q,clicavel,dois){
   let sub=''; try{ sub=pmSubGrupo(id); }catch(e){ sub=''; }
   return '<div data-pmg="'+id+'"'+((id===g||!dois)?'':' style="display:none;"')+'>'+
-    (sub?'<div class="tpn-s" style="text-align:center;margin:-2px 0 6px;">'+(dois?'':'<b>'+tcNomeGrupo(id)+'</b> · ')+sub+'</div>':'')+
+    (sub?'<div class="tpn-s" style="text-align:center;margin:-2px 0 6px;">'+(dois?'':'<b>'+tcNomeAba(id)/*ABA-ESCOLHA-0412 (N): uma linha só com 2+ modelos à mostra = o nome da linha*/+'</b> · ')+sub+'</div>':'')+
     '<div class="tpn-cab" aria-hidden="true"><span>Quantidade</span><span>Sem plano</span><span>Anual</span></div>'+
     tpnLinhas(id,q,clicavel)+'</div>';
 }
@@ -16623,14 +16636,79 @@ function linhaModeloAlvo(g,mod){
 }
 // /comprar: o pedido inteiro (q un) no modelo da linha, até o saldo. O que não couber fica "faltam N" para o cliente decidir:
 // nunca vai calado para a outra linha.
-function cpPedidoNaLinha(g,mod,q){
-  const alvo=linhaModeloAlvo(g,mod), d=(typeof divisaoModelo!=='undefined')?divisaoModelo.cp:null;
-  if(!alvo||!d) return false;
+function cpPedidoNaLinha(g,mod,q){ return pedidoNaLinha('cp',g,mod,q); }   // ABA-ESCOLHA-0412: o mesmo, para qualquer tela (cp, fp)
+// ── ABA-ESCOLHA-0412 (empresa 04/12, print do /comprar: tocou "Verde 75%" no gráfico e a barra de baixo ficou em R$ 50,00 — "se a pessoa
+// seleciona ali devia atualizar o preço la em baixo"). Em toda tela de pedido (cp = /comprar, fp = Fazer Pedido) a aba de linha É a
+// escolha da linha do pedido: gráfico, painel de preços e janela da tabela completa chamam linhaToque; a linha à mostra é UMA por tela
+// (window._tcAba[onde] = a aba tocada, que vale enquanto a divisão do pedido não muda; mudou = a linha do pedido).
+// o pedido inteiro (q un) no modelo da linha, até o saldo (o resto fica "faltam N"); conta como escolha do cliente. Só a divisão.
+function linhaPoe(onde,g,mod,q){
+  const alvo=linhaModeloAlvo(g,mod), d=(typeof divisaoModelo!=='undefined')?divisaoModelo[onde]:null;
+  if(!alvo||!d) return null;
   MOD_IDS.forEach(function(k){ d[k]=0; }); d[alvo]=Math.min(q,modeloLimite(alvo));
-  window._divTocados.cp={}; window._divTocados.cp[alvo]=true;   // escolha do cliente: o balanceamento e a troca de quantidade não atropelam
-  const w=document.getElementById('cp-divisao-wrap'); if(w) w.innerHTML=renderDivisaoModelo('cp',q,false);
-  divMudou('cp');
+  window._divTocados[onde]={}; window._divTocados[onde][alvo]=true;   // escolha do cliente: o balanceamento e a troca de quantidade não atropelam
+  return alvo;
+}
+// + o mesmo caminho do toque no cartão "todas": cartões, divMudou (resumo, painel, gráfico, planos, chips) e, no Fazer Pedido, FP.* e carrinho
+function pedidoNaLinha(onde,g,mod,q){
+  if(!linhaPoe(onde,g,mod,q)) return false;
+  const w=document.getElementById(onde+'-divisao-wrap'); if(w) w.innerHTML=renderDivisaoModelo(onde,q,false);
+  if(onde==='fp'){ try{ fpSyncDoSeletor(); }catch(e){} }
+  divMudou(onde);
+  if(onde==='fp'){ try{ dispararCarrinhoFP(); }catch(e){} }
   return true;
+}
+// a linha à mostra da tela (S): a tocada enquanto a divisão não muda; senão a do pedido (a com mais unidades); pedido vazio = Gold 75%
+function linhaTela(onde){
+  try{
+    const T=window._tcAba=window._tcAba||{}, S=window._tcSig=window._tcSig||{}, d=(typeof divisaoModelo!=='undefined'&&divisaoModelo[onde])||{};
+    let t=0; const s=MOD_IDS.map(function(k){ const v=Math.max(0,Number(d[k])||0); t+=v; return v; }).join(',');
+    if(t>0&&S[onde]!==s){ S[onde]=s; T[onde]=null; }   // S1: a divisão mudou → a aba segue o pedido
+    if(!pmDoisBlocos()) return linhaOk('base');
+    return linhaOk(T[onde]||(t>0?linhaDoPedido(d):'base'));
+  }catch(e){ return 'base'; }
+}
+// mostra a linha g em todos os componentes da tela (gráfico, painel do /comprar, janela aberta dela), sem mexer no pedido
+function linhaMostra(onde,g){
+  try{ linhaTela(onde); window._tcAba[onde]=g; }catch(e){}
+  try{ tcPintar(onde); }catch(e){}
+  if(onde==='cp'){ try{ cpPainelPinta(); }catch(e){} }
+  try{ const ov=document.getElementById('tp-modal'), box=ov&&ov.getAttribute('data-origem')===onde&&ov.querySelector('.tpn-corpo > .pm-grupos'); if(box) pmAbasPinta(box,linhaTela(onde)); }catch(e){}
+}
+function pmAbasPinta(box,g){
+  box.querySelectorAll('.pm-aba').forEach(function(b){ if(b.getAttribute('aria-disabled')==='true') return; const on=b.getAttribute('data-g')===g; b.setAttribute('aria-pressed',on?'true':'false'); b.style.background=on?'#0f172a':'#ffffff'; b.style.color=on?'#ffffff':'#0f172a'; b.style.borderColor=on?'#0f172a':'#cbd5e1'; });
+  box.querySelectorAll('[data-pmg]').forEach(function(el){ el.style.display=(el.getAttribute('data-pmg')===g)?'':'none'; });
+}
+// de que tela de pedido é esta aba de painel/janela (null = tabela sem pedido: /planos, janela da /promo, Meu Kit/avulso)
+function linhaTelaDe(btn){
+  try{ if(btn.closest('#cp-kits')) return 'cp'; const ov=btn.closest('#tp-modal'); if(ov){ const o=ov.getAttribute('data-origem'); return (o==='cp'||o==='fp')?o:null; } }catch(e){}
+  return null;
+}
+// a linha guardada no toque com quantidade 0 (R2): o pedido nasce nela quando a quantidade passa a >= 1
+function linhaPendente(onde,n){
+  try{ const P=window._linhaPend||{}, g=P[onde]; if(!g||!(n>=1)) return null; P[onde]=null; return (linhaOk(g)===g&&!linhaTravada(g))?g:null; }catch(e){ return null; }
+}
+// A REGRA ÚNICA do toque numa aba de linha (R0 a R5), para qualquer componente de qualquer tela de pedido
+function linhaToque(onde,g,btn){
+  try{
+    g=(g==='99'||g==='verde')?g:'base';
+    if(linhaTravada(g)){ linhaAviso(g); return; }   // R0: travada = só o aviso
+    const foco=!!(btn&&document.activeElement===btn), sel=btn?(btn.id?'#'+btn.id:((btn.closest('#tp-modal')?'#tp-modal':'#cp-pm-painel')+' .pm-aba[data-g="'+g+'"]')):null;
+    const P=window._linhaPend=window._linhaPend||{};
+    if(typeof IA!=='undefined'&&IA===true) linhaMostra(onde,g);   // R1: admin = a aba só troca o que mostra
+    else {
+      const q=tcQtd(onde), d=divisaoModelo[onde]||{};
+      if(q<1){ P[onde]=g; if(!(divTotal(d)>0)) window._divTocados[onde]={}; linhaMostra(onde,g); }   // R2: sem quantidade = só mostra e guarda a escolha (a aba tocada vale mais que um cartão tocado antes)
+      else {
+        P[onde]=null;
+        let n=0,t=0; MODELOS.forEach(function(m){ const v=Math.max(0,Number(d[m.id])||0); t+=v; if(grupoDe(m.id)===g) n+=v; });
+        if(n===0){ const ok=pedidoNaLinha(onde,g,null,q); linhaMostra(onde,g); if(ok) cpToast('Pedido trocado para '+linhaNome(g)+'.','linha'); else linhaAviso(g); }   // R3: o pedido inteiro vai para a linha
+        else if(n===t) linhaMostra(onde,g);   // R4: já é a escolhida
+        else { linhaMostra(onde,g); cpToast('Seu pedido tem mais de um modelo. Mude as quantidades nos cartões dos modelos.','info'); }   // R5: pedido misturado = só mostra
+      }
+    }
+    if(foco&&document.activeElement!==btn){ const nb=btn.isConnected?btn:(sel&&document.querySelector(sel)); if(nb&&nb.focus) nb.focus({preventScroll:true}); }   // teclado e leitor de tela: o foco fica na aba tocada, sem rolar
+  }catch(e){ console.warn('linhaToque:',e); }
 }
 // /comprar, aba do painel de preços: linha com 0 un no pedido → o pedido inteiro vai para ela; linha que já tem unidade → só mostra
 function cpAbaLinha(g){
@@ -16655,7 +16733,7 @@ function cpLinhaAplicar(){
   }catch(e){}
 }
 // /comprar: a aba do painel segue o PEDIDO (a linha com mais unidades)
-function cpGrupoPedido(){ try{ return linhaOk(linhaDoPedido(divisaoModelo.cp)); }catch(e){ return 'base'; } }
+function cpGrupoPedido(){ return linhaTela('cp'); }   // ABA-ESCOLHA-0412 (S4): o mesmo estado do gráfico e da janela
 // o painel de preços do /comprar sozinho: refaz sem mexer nos cartões nem no campo da quantidade
 function cpPainelHtml(){
   const f=calcularPrecos(cpQtd).faixa;
@@ -16715,7 +16793,7 @@ function pmSqTabelaHtml(o){
 function tpnCorpoHtml(origem,q){
   try{ umModeloGarantir(); }catch(e){}   // a janela pode abrir numa tela que ainda não leu a lista: lê e se refaz
   const clic=(origem==='cp'||origem==='fp'), dois=pmDoisBlocos();
-  const g=linhaOk(dois?((clic&&q>0)?tcGrupo(origem):pmGrupoPadrao(null)):'base');
+  const g=clic?linhaTela(origem):linhaOk(dois?pmGrupoPadrao(null):'base');   // ABA-ESCOLHA-0412 (S4): tela de pedido = a linha à mostra dela; outro lugar = como antes
   return {g:g,html:'<div class="pm-grupos" data-ls="'+linhaSig()+'">'+(dois?pmAbasHtml(g):'')+(dois?(pmLinhas()||['base','99']).map(function(_id){ return tpnPainel(_id,g,q,clic,dois); }).join(''):tpnPainel(g,g,q,clic,dois))/*VERDE-0412: um painel por linha à mostra*/+
     '<button type="button" class="tpn-mais" aria-expanded="false" onclick="pmMaisFaixas(this)">Ver tabela completa</button></div>'};
 }
@@ -16897,9 +16975,8 @@ function pmAba(btn,g){
   try{
     if(btn&&btn.getAttribute&&btn.getAttribute('aria-disabled')==='true'){ linhaAviso(g); return; }   // 🎯 LINHA-ESCOLHIDA-0212 (D): aba travada não muda nada
     if(btn&&btn.closest&&btn.closest('#lp-comprar')){ lpEscolheLinha(g); return; }   // 🎯 LINHA-ESCOLHIDA-0212 (C): página inicial — a aba É a escolha da linha (preços, barra, botão e o /comprar)
-    const naCp=!!(btn&&btn.closest&&btn.closest('#cp-kits'));
-    if(naCp&&cpAbaLinha(g)) return;   // 🎯 LINHA-ESCOLHIDA-0212 (C): /comprar — linha sem unidade no pedido = o pedido vai para ela; com unidade = só mostra
-    if(!naCp) window._pmGrupo=g;
+    { const _o=linhaTelaDe(btn); if(_o){ linhaToque(_o,g,btn); return; } }   // ABA-ESCOLHA-0412 (R): /comprar e janela aberta do /comprar ou do Fazer Pedido = a regra única (o _pmGrupo global não muda)
+    window._pmGrupo=g;
     const tb=btn.closest('tbody');
     const box=tb||btn.closest('.pm-grupos'); if(!box) return;
     box.querySelectorAll('.pm-aba').forEach(function(b){ if(b.getAttribute('aria-disabled')==='true') return; const on=b.getAttribute('data-g')===g; b.setAttribute('aria-pressed',on?'true':'false'); b.style.background=on?'#0f172a':'#ffffff'; b.style.color=on?'#ffffff':'#0f172a'; b.style.borderColor=on?'#0f172a':'#cbd5e1'; });
@@ -17155,8 +17232,10 @@ function cpSetQtd(v){
     // sem estoque dele, cai no que tem mais — o cliente troca em 1 toque de qualquer jeito.
     let melhor=modeloDisponivelOu(MODELO_SUGERIDO), maior=estoqueDe(melhor);   // 🎯 UM-MODELO-1910: sugerido oculto → o que a loja tem
     if(maior<=0){ maior=-1; MODELOS.forEach(function(m){ const q=estoqueDe(m.id); if(q>maior&&!modeloOculto(m.id)){maior=q;melhor=m.id;} }); }
-    setTudoDe('cp',melhor,n,false);
+    const _lp=linhaPendente('cp',n);   // ABA-ESCOLHA-0412 (R2): tocou a aba com 0 pomada = o pedido nasce nessa linha
+    if(!(_lp&&linhaPoe('cp',_lp,null,n))) setTudoDe('cp',melhor,n,false);
   }else{
+    linhaPendente('cp',n);   // ABA-ESCOLHA-0412: já mexeu nos cartões = a escolha guardada não vale mais
     ajustarDivisao('cp',n);   // já escolheu: mantém a proporção dele
   }
   
@@ -18194,11 +18273,14 @@ function selecionarPlano(plano){
 function cpToast(msg, type){
   let toast=document.getElementById('cp-toast');
   if(!toast){toast=document.createElement('div');toast.id='cp-toast';document.body.appendChild(toast);}
-  toast.className='show'+(type==='ok'?' cp-toast-ok':'');
+  if(toast.getAttribute('role')!=='status'){ toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite'); toast.setAttribute('aria-atomic','true'); }   // ABA-ESCOLHA-0412: o leitor de tela lê o aviso
+  toast.className='show'+(type==='ok'?' cp-toast-ok':'')+(type==='linha'?' cp-toast-linha':'')+(type==='info'?' cp-toast-info':'');   // ABA-ESCOLHA-0412
   toast.textContent=msg;
   clearTimeout(toast._t);
   toast._t=setTimeout(()=>{toast.classList.remove('show');},4500);
 }
+// ABA-ESCOLHA-0412: a região do aviso nasce VAZIA junto com a página (uma região viva que já nasce com texto pode não ser lida)
+(function(){ function cria(){ try{ if(document.body&&!document.getElementById('cp-toast')){ const t=document.createElement('div'); t.id='cp-toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); t.setAttribute('aria-atomic','true'); document.body.appendChild(t); } }catch(e){} } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',cria); else cria(); })();
 
 // Marca visualmente em vermelho TUDO que está pendente. Não mostra toast nem scroll.
 // Usada ao abrir o checkout e ao sair de cada campo (blur), pra guiar o cliente.
@@ -18663,6 +18745,17 @@ async function finalizarPedido(){
   // === CUPOM (opcional, à prova de falha — nunca trava a venda) ===
   let cupomCodigo=null, cupomDesc=0, cupomFreteGratis=false;
   try{
+    if(window.CP_CUPOM && window.CP_CUPOM.codigo){   // CUPOM-CAMPO-0412: REVALIDA com o CPF/CNPJ final (o cupom do link entra antes do CPF). Já usado/inativo → sai; rede fora → fica
+      let _rc=null; try{ _rc=await validarCupom(window.CP_CUPOM.codigo,cpfLimpo); }catch(e){}
+      if(_rc&&(_rc.usado||_rc.inativo)){
+        const _cAnt=window.CP_CUPOM.codigo, _msgC='⚠️ '+_rc.erro+' O desconto do cupom saiu do pedido.';
+        window.CP_CUPOM=null;
+        try{const fbC=document.getElementById('cp-cupom-feedback');if(fbC){fbC.style.display='block';fbC.style.color='#dc2626';fbC.innerHTML=_msgC;}}catch(e){}
+        try{const fbI=document.getElementById('cp-indicacao-feedback');if(fbI&&fbI.innerHTML.indexOf('Cupom <b>'+_cAnt+'</b>')>=0){fbI.style.color='#dc2626';fbI.innerHTML=_msgC;}}catch(e){}
+        try{atualizaCpResumo();}catch(e){}
+        try{cpToast(_msgC,'erro');}catch(e){}   // a tela do pedido troca logo depois: o aviso fica à vista no balão
+      }
+    }
     if(window.CP_CUPOM && window.CP_CUPOM.codigo){
       const cp=window.CP_CUPOM;
       cupomCodigo=cp.codigo;
@@ -19520,6 +19613,7 @@ function aguardoLinkFechar(){
 // valor: valor em reais (ex: 95.01)
 // txid: identificador da transação (max 25 chars, alfanumérico)
 function gerarPixBRCode(chave,nome,cidade,valor,txid){
+  if(!chave) return '';   // PIX-MP-0412: sem chave (Mercado FORA) não há BR Code da chave
   // Helper: monta campo EMV "ID + tamanho(2 dígitos) + valor"
   const emv = (id, val) => id + String(val.length).padStart(2,'0') + val;
   
@@ -19753,7 +19847,7 @@ async function mostrarTelaPagamentoPix(nomeCliente,msgWhatsapp,valorTotal,mpEspe
   
   // CHAVE PIX (04/11, MP-TUDO): sempre o CNPJ do Mercado. Abaixo do corte o Pix é o QR do Mercado Pago (o pedido grava em
   // segundo plano e o mp100Pedido troca a tela); a chave CNPJ fica guardada como RESERVA, escondida até o MP falhar.
-  let chavePix=window.PIX_CHAVE_RESERVA||'20555189000196', nomeRecebedor='TKTX SC OFICIAL';
+  let chavePix=pixChaveMercado()/*PIX-MP-0412*/, nomeRecebedor='TKTX SC OFICIAL';
   const _esp=!!mpEspera&&mp100PixEspera(valorTotal);
   
   // Gera txid único baseado no timestamp
@@ -19845,7 +19939,7 @@ async function mostrarTelaPagamentoPix(nomeCliente,msgWhatsapp,valorTotal,mpEspe
     '</div>'+
     
     // PASSO A PASSO
-    '<div style="background:#f8fafc;border:0.5px solid #f1f5f9;border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;">'+
+    '<div data-mp100-passos="1" style="background:#f8fafc;border:0.5px solid #f1f5f9;border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;">'+   // PIX-MP-0412
       '<div style="font-size:11px;color:#b45309;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:12px;text-align:center;">📲 COMO PAGAR</div>'+
       '<div style="display:grid;gap:10px;font-size:12px;color:#475569;line-height:1.5;">'+
         '<div style="display:flex;gap:10px;align-items:start;"><span style="background:#fbbf24;color:#0f172a;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:11px;">1</span><span>Abra o app do seu banco</span></div>'+
@@ -19856,8 +19950,8 @@ async function mostrarTelaPagamentoPix(nomeCliente,msgWhatsapp,valorTotal,mpEspe
     '</div>'+
     
     // BOTÃO PRINCIPAL: JÁ PAGUEI
-    '<button onclick="abrirWhatsAppAgora()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.5px;box-shadow:0 4px 16px rgba(74,222,128,0.3);margin-bottom:10px;">✅ JÁ PAGUEI — ENVIAR COMPROVANTE</button>'+
-    '<div style="text-align:center;font-size:11px;color:#64748b;margin-bottom:1rem;line-height:1.5;">Após pagar, clique no botão acima.<br>O WhatsApp abrirá com sua mensagem pronta.</div>'+
+    '<button data-mp100-passos="1" onclick="abrirWhatsAppAgora()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.5px;box-shadow:0 4px 16px rgba(74,222,128,0.3);margin-bottom:10px;">✅ JÁ PAGUEI — ENVIAR COMPROVANTE</button>'+   // PIX-MP-0412
+    '<div data-mp100-passos="1" style="text-align:center;font-size:11px;color:#64748b;margin-bottom:1rem;line-height:1.5;">Após pagar, clique no botão acima.<br>O WhatsApp abrirá com sua mensagem pronta.</div>'+   // PIX-MP-0412
     
     // 🗣️ 30/09: pergunta de 1 toque — DEPOIS de tudo que é pagamento (QR, chave, "já paguei"); opcional
     utSlotHtml('ut-m0')+
@@ -19873,7 +19967,7 @@ async function mostrarTelaPagamentoPix(nomeCliente,msgWhatsapp,valorTotal,mpEspe
     renderizarQRCodePix(brCode);
   },100);
   
-  if(_esp) mp100TelaPronta(null,'pix-qr-container');   // 🏁 MP-TUDO: rede de segurança de 40 s
+  if(_esp) mp100TelaPronta(null,'pix-qr-container',valorTotal/*PIX-MP-0412*/);   // 🏁 MP-TUDO: rede de segurança de 40 s
   window.scrollTo(0,0);
 }
 
@@ -20070,7 +20164,8 @@ function copiarChavePix(evt){
   const display=document.getElementById('pix-chave-display');
   let chave='';
   if(display) chave=(display.value||display.textContent||'').trim();
-  if(!chave) chave=window.PIX_CHAVE_RESERVA||'20555189000196';   // 04/11: o e-mail não é mais chave Pix
+  if(!chave) chave=pixChaveMercado();   // PIX-MP-0412: Mercado FORA = nenhuma chave
+  if(!chave) return;   // 04/11: o e-mail não é mais chave Pix
   
   const btn=document.getElementById('btn-copiar-chave');
   const ok=copyTextSync(chave);
@@ -20131,7 +20226,7 @@ function enviarPixPorWhatsapp(chave,valor,brCode){
     const valorStr=Number(valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     let msg='Olá! Estou finalizando um pedido na TKTX SC e preciso dos dados do Pix aqui no chat (o copia-e-cola travou no meu navegador).\n\n';
     msg+='💵 Valor: R$ '+valorStr+'\n';
-    msg+='🔑 Chave Pix: '+chave+'\n';
+    chave=chave||pixChaveMercado(); if(chave) msg+='🔑 Chave Pix: '+chave+'\n';   // PIX-MP-0412
     if(brCode&&brCode.length>10){
       msg+='\n📋 Pix copia-e-cola:\n'+brCode+'\n';
     }
@@ -25807,9 +25902,10 @@ function mp100Log(ev,msg,extra){ try{ console.warn('mp100 '+ev+': '+msg); }catch
 // O e-mail da loja NÃO é mais chave Pix em lugar nenhum (continua só como e-mail).
 window.PIX_CHAVE_RESERVA='20555189000196';
 window._mp100Pix=window._mp100Pix||{};   // pedidoId → {fase:'ok'|'reserva', d}
-try{ (function(){ var st=document.createElement('style'); st.textContent='[data-mp100-chave][hidden],[data-mp100-oculto][hidden]{display:none!important}'; (document.head||document.documentElement).appendChild(st); })(); }catch(e){}
+try{ (function(){ var st=document.createElement('style'); st.textContent='[data-mp100-chave][hidden],[data-mp100-oculto][hidden],[data-mp100-passos][hidden]{display:none!important}'; (document.head||document.documentElement).appendChild(st); })(); }catch(e){}   // PIX-MP-0412
 // a tela espera o QR do MP? (Pix ligado e abaixo do corte; de R$ 600 pra cima é a chave CNPJ, sem MP)
-function mp100PixEspera(valor){ var v=Number(valor)||0; return mp100Ligado('pix')&&v>0&&v<Number(window.PIX_CORTE_MERCADO||600); }
+// PIX-MP-0412: Mercado FORA = toda tela com valor espera o Pix do MP (mesmo com o mp_pix desligado: a tela nunca desenha a chave)
+function mp100PixEspera(valor){ if(!window.PIX_MERCADO_LIGADO) return (Number(valor)||0)>0; var v=Number(valor)||0; return mp100Ligado('pix')&&v>0&&v<Number(window.PIX_CORTE_MERCADO||600); }
 // pedaços de HTML das telas em espera (vazios fora da espera: a tela fica como sempre, com a chave CNPJ)
 function mp100AttrQr(esp,br){ return esp?(' data-mp100-espera="1" data-mp100-br="'+bfMpEsc(br||'')+'"'):''; }
 function mp100AttrChave(esp){ return esp?' data-mp100-chave="1" hidden':''; }
@@ -25819,13 +25915,20 @@ function mp100GerandoHtml(){ return '<div role="status" aria-live="polite" style
 // rede de segurança: tela em espera que ninguém resolveu em 40 s cai na reserva (nunca fica "Gerando" pra sempre)
 function mp100EsperaArmar(qrId){
   // guarda o ELEMENTO (não o id): o relógio de uma tela velha nunca derruba uma tela nova com o mesmo id
-  try{ var el=document.getElementById(qrId); if(!el) return; setTimeout(function(){ try{ if(el.isConnected&&el.hasAttribute('data-mp100-espera')) mp100PixReserva('sem-resposta-40s'); }catch(e){} },40000); }catch(e){}
+  try{ var el=document.getElementById(qrId); if(!el) return; setTimeout(function(){ try{ if(el.isConnected&&el.hasAttribute('data-mp100-espera')&&!window._mp100Tentando) mp100PixReserva('sem-resposta-40s',window._mp100PixPedido/*PIX-MP-0412*/); }catch(e){} },40000); }catch(e){}
 }
 // chamada pela tela em espera logo depois de aparecer: o MP pode ter respondido ANTES da tela existir (/promo, Fazer Pedido)
-function mp100TelaPronta(pedidoId,qrId){
+function mp100TelaPronta(pedidoId,qrId,valor){
+  // PIX-MP-0412: Mercado FORA: a tela guarda o pedido (para o "Tentar de novo" da rede de 40 s) e o valor (se a edge mandar LIGAR o
+  // Mercado, a reserva monta a chave na hora). Com o mp_pix desligado não há Pix do MP para esperar: aviso já.
+  if(!window.PIX_MERCADO_LIGADO){
+    window._mp100PixPedido=pedidoId?String(pedidoId):null;
+    try{ var _q=document.getElementById(qrId); if(_q&&Number(valor)>0) _q.setAttribute('data-mp100-valor',String(Number(valor))); }catch(e){}
+    if(!mp100Ligado('pix')){ mp100PixReserva('mp-pix-desligado'); return; }
+  }
   try{
     var s=pedidoId?window._mp100Pix[String(pedidoId)]:null;
-    if(s&&s.fase==='reserva'){ mp100PixReserva('mp-ja-tinha-falhado'); return; }
+    if(s&&s.fase==='reserva'){ mp100PixReserva('mp-ja-tinha-falhado',pedidoId/*PIX-MP-0412*/); return; }
     if(s&&s.fase==='ok'&&s.d){ mp100PixAplicar(pedidoId,s.d); return; }
   }catch(e){}
   mp100EsperaArmar(qrId);
@@ -25839,7 +25942,81 @@ function mp100DesenharQR(el,text,tam){
   try{ var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload=faz; s.onerror=vazio; document.head.appendChild(s); }catch(e){ vazio(); }
 }
 // RESERVA: o MP não deu (3 tentativas), está desligado ou o pedido não tem nº → mostra a chave/QR do CNPJ que a tela já guardou
-function mp100PixReserva(motivo){
+// PIX-MP-0412: Mercado FORA = no lugar da chave, o aviso "Não conseguimos gerar o seu Pix agora" com "Tentar de novo" (só com nº
+// de pedido e MP ligado: refaz o Pix do MP do MESMO pedido) e "Chamar no WhatsApp". Nada de chave, QR da chave ou BR Code no DOM.
+function mp100AvisoHtml(pid,msgWa){
+  var num=(typeof WPP!=='undefined'&&WPP)?WPP:'554792444477';
+  var bt='display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;box-sizing:border-box;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;line-height:1.3;';
+  return '<div data-mp100-aviso-box="1" style="width:100%;box-sizing:border-box;text-align:center;padding:4px 0;">'+
+    '<div role="status" aria-live="polite">'+
+      '<div style="font-size:16px;font-weight:800;color:#0f172a;line-height:1.35;">Não conseguimos gerar o seu Pix agora</div>'+
+      '<div style="font-size:14px;color:#334155;line-height:1.5;margin:6px 0 14px;">'+(pid?('Seu pedido #'+pid+' está guardado. Toque em Tentar de novo. Se não der, chame a gente no WhatsApp.'):'Chame a gente no WhatsApp para receber o seu Pix.')+'</div>'+
+    '</div>'+
+    (pid?'<button type="button" onclick="mp100PixTentar(\''+pid+'\')" style="'+bt+'background:#15803d;color:#ffffff;border:2px solid #15803d;margin-bottom:10px;">Tentar de novo</button>':'')+
+    '<a href="https://wa.me/'+num+'?text='+encodeURIComponent(msgWa||'Olá! Preciso receber o Pix do meu pedido.')+'" target="_blank" rel="noopener" style="'+bt+'background:#ffffff;color:#14532d;border:2px solid #15803d;">Chamar no WhatsApp</a>'+
+  '</div>';
+}
+function mp100PixAviso(motivo,pedidoId){
+  var n=0, pid=String(pedidoId||'').replace(/[^0-9A-Za-z_-]/g,''), tentar=!!pid&&mp100Ligado('pix')&&!/desligado|corte/.test(String(motivo||''));
+  try{
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-espera]'),function(el){
+      n++; el.removeAttribute('data-mp100-espera'); el.removeAttribute('data-mp100-br'); el.setAttribute('data-mp100-aviso','1'); el.dataset.mp100='aviso';
+      // o título "Escaneie o QR Code" da mesma caixa some enquanto o aviso está lá (volta no "Tentar de novo" ou com o QR do MP)
+      try{ Array.prototype.forEach.call(el.parentElement?el.parentElement.children:[],function(s){ if(s!==el&&!s.hidden){ s.hidden=true; s.setAttribute('data-mp100-irmao','1'); } }); }catch(e){}
+      el.innerHTML=mp100AvisoHtml(tentar?pid:'',pid?('Olá! Preciso do Pix do pedido #'+pid+'.'):'');
+    });
+  }catch(e){}
+  if(n) mp100PassosEsconder();
+  if(n) mp100Log('mp100-pix-aviso','Mercado fora: aviso no lugar da chave: '+(motivo||''),{pedido_id:pid||null});
+  return n>0;
+}
+// com o aviso na tela, o passo a passo ("como pagar") e o "já paguei / enviar comprovante" mandam pagar com QR/código que não
+// existe: somem (hidden + data-mp100-irmao, como o título da caixa) e voltam no "Tentar de novo" e quando o QR do MP chega.
+// A caixa do aviso que fica por último não deixa margem sobrando embaixo (data-mp100-mb guarda a margem para voltar).
+function mp100PassosEsconder(){
+  try{
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-passos]'),function(s){ if(!s.hidden){ s.hidden=true; s.setAttribute('data-mp100-irmao','1'); } });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-aviso]'),function(el){
+      var box=el.parentElement, s, resto=false; if(!box||box.hasAttribute('data-mp100-mb')) return;
+      for(s=box.nextElementSibling;s;s=s.nextElementSibling){ if(!s.hidden&&getComputedStyle(s).display!=='none'&&s.offsetHeight>0){ resto=true; break; } }
+      if(!resto){ box.setAttribute('data-mp100-mb',box.style.marginBottom||''); box.style.marginBottom='0'; }
+    });
+  }catch(e){}
+}
+function mp100PassosVoltar(){
+  try{ Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-mb]'),function(b){ b.style.marginBottom=b.getAttribute('data-mp100-mb'); b.removeAttribute('data-mp100-mb'); }); }catch(e){}
+}
+// "Tentar de novo": a mesma caixa volta a "Gerando seu Pix…" e o MP é chamado de novo para o MESMO pedido (a edge é idempotente).
+// O botão some no 1º toque (a caixa vira "Gerando"); a rede de 40 s não atropela; falhou de novo = o mesmo aviso (1 só).
+function mp100PixTentar(pid){
+  pid=String(pid||''); if(!pid) return false;
+  var els=document.querySelectorAll('[data-mp100-aviso]'); if(!els.length) return false;
+  window._mp100Tentando=pid; window._mp100PixPedido=pid;
+  Array.prototype.forEach.call(els,function(el){ el.removeAttribute('data-mp100-aviso'); el.setAttribute('data-mp100-espera','1'); el.setAttribute('data-mp100-br',''); el.innerHTML=mp100GerandoHtml(); });
+  try{ Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-irmao]'),function(s){ s.hidden=false; s.removeAttribute('hidden'); s.removeAttribute('data-mp100-irmao'); }); }catch(e){}
+  mp100PassosVoltar();
+  try{ delete window._mp100Pix[pid]; }catch(e){}
+  var fim=function(){ window._mp100Tentando=null; };
+  return Promise.resolve().then(function(){ return mp100PixInjetar(pid); }).then(function(r){ fim(); return r; },function(e){ fim(); mp100PixReserva('erro',pid); return false; });
+}
+// a tela nasceu com o Mercado FORA (sem chave) e a edge mandou LIGAR (corte:true): monta a chave e o BR Code agora, pela tela
+function mp100ChaveCompletar(){
+  var k=pixChaveMercado(); if(!k) return;
+  try{
+    var br='', fez=false;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-espera][data-mp100-valor]'),function(el){
+      var b=el.getAttribute('data-mp100-br')||'', v=Number(el.getAttribute('data-mp100-valor'))||0;
+      if(!b&&v>0){ try{ b=gerarPixBRCode(k,'TKTX SC OFICIAL','BALN CAMBORIU',v,'TKTX'+Date.now().toString().substring(5)); }catch(e){ b=''; } if(b){ el.setAttribute('data-mp100-br',b); fez=true; } }
+      if(b&&!br) br=b;
+    });
+    if(!fez) return;
+    Array.prototype.forEach.call(document.querySelectorAll('input[data-mp100-br=""],textarea[data-mp100-br=""]'),function(el){ el.setAttribute('data-mp100-br',br); });
+    MP100_TELAS.forEach(function(t){ var c=mp100El(t.chave); if(c&&('value' in c)&&!c.value) c.value=k; });
+  }catch(e){}
+}
+function mp100PixReserva(motivo,pedidoId){
+  if(!window.PIX_MERCADO_LIGADO) return mp100PixAviso(motivo,pedidoId);   // PIX-MP-0412
+  mp100ChaveCompletar();   // PIX-MP-0412 (só faz algo numa tela desenhada com o Mercado FORA)
   var n=0;
   try{
     Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-espera]'),function(el){
@@ -25911,11 +26088,13 @@ async function mp100Pedido(pedidoId,meio,tel,valor,opts){
 // Pix: gera no MP e troca a tela que está aberta (qualquer uma de MP100_TELAS); falhou → reserva CNPJ
 async function mp100PixInjetar(pedidoId,opts){
   opts=opts||{};
+  if(!opts.semTela) window._mp100PixPedido=String(pedidoId);   // PIX-MP-0412: o pedido da tela aberta (rede de 40 s)
   const d=await mp100CriarPix(pedidoId);
   if(d&&d.ja_pago){ window._mp100Pix[String(pedidoId)]={fase:'pago'}; mp100Confirmado(pedidoId); return true; }
   if(!d||!d.ok||!d.copia_cola){
+    if(d&&d.corte&&Number(d.corte_valor)>0) pixCorteAplicar(d.corte_valor);   // PIX-MP-0412: a edge é a autoridade do corte
     window._mp100Pix[String(pedidoId)]={fase:'reserva'};
-    if(!opts.semTela){ await mp100EsperarTela(3000); mp100PixReserva(d&&d.corte?'corte':(d&&d.desligado?'mp-desligado':'mp-falhou')); }
+    if(!opts.semTela){ await mp100EsperarTela(3000); mp100PixReserva(d&&d.corte?'corte':(d&&d.desligado?'mp-desligado':'mp-falhou'),pedidoId/*PIX-MP-0412*/); }
     return false;
   }
   window._mp100Pix[String(pedidoId)]={fase:'ok',d:d};
@@ -25935,6 +26114,7 @@ function mp100PixAplicar(pedidoId,d){
     Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-oculto]'),function(el){ el.hidden=false; el.removeAttribute('hidden'); el.removeAttribute('data-mp100-oculto'); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-chave]'),function(el){ el.hidden=true; el.setAttribute('hidden',''); el.setAttribute('data-mp100-chave','mp'); });
   }catch(e){}
+  try{ if(qrBox) qrBox.removeAttribute('data-mp100-aviso'); Array.prototype.forEach.call(document.querySelectorAll('[data-mp100-irmao]'),function(s){ s.hidden=false; s.removeAttribute('hidden'); s.removeAttribute('data-mp100-irmao'); }); mp100PassosVoltar(); }catch(e){}   // PIX-MP-0412
   if(chave&&chave.parentElement){ chave.parentElement.style.display='none'; }
   try{ if(alvo.btn) alvo.btn.style.display='none'; }catch(e){}
   if(!document.getElementById('mp100-status')){
@@ -28381,7 +28561,7 @@ function mostrarTelaPagamentoPixRifa(nomeCliente,premio,cotas,valorTotal,msgWhat
   window._rifaPagaValor=valorTotal;
   // 04/11 (MP-TUDO): a rifa sozinha grava em participantes_rifa (não é pedido da loja: a edge do Mercado Pago não cobra) →
   // chave CNPJ do Mercado em qualquer valor. O e-mail não é mais chave Pix.
-  let chavePix=window.PIX_CHAVE_RESERVA||'20555189000196',nomeRecebedor='TKTX SC OFICIAL';
+  let chavePix=pixChaveMercado()/*PIX-MP-0412*/,nomeRecebedor='TKTX SC OFICIAL';
   const txid='RIFA'+Date.now().toString().substring(5);
   let brCode='';
   try{brCode=gerarPixBRCode(chavePix,nomeRecebedor,'BALN CAMBORIU',valorTotal,txid);}catch(e){console.warn('brCode:',e);}
@@ -28410,7 +28590,8 @@ function mostrarTelaPagamentoPixRifa(nomeCliente,premio,cotas,valorTotal,msgWhat
         '<div style="font-family:\'Bebas Neue\';font-size:40px;color:#fff;line-height:1;letter-spacing:1px;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,0.12);">'+valTxt+'</div>'+
       '</div>'+
       
-      // QR Code container
+      // QR Code container · PIX-MP-0412: a rifa sozinha não tem Pix do MP → com o Mercado FORA, aviso só com WhatsApp no lugar do QR e da chave
+      (chavePix?(
       '<div style="background:#ffffff;border:2px solid #16a34a;border-radius:14px;padding:1rem;text-align:center;margin-bottom:1rem;">'+
         '<div style="font-size:10px;color:#15803d;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;margin-bottom:10px;">📱 Escaneie o QR Code</div>'+
         '<div id="rifa-pix-qrcode" style="display:flex;justify-content:center;padding:6px;background:#fff;min-height:200px;align-items:center;"><div style="color:#64748b;font-size:12px;">Gerando QR...</div></div>'+
@@ -28430,11 +28611,13 @@ function mostrarTelaPagamentoPixRifa(nomeCliente,premio,cotas,valorTotal,msgWhat
       '<div style="background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;padding:10px 12px;margin-bottom:1.25rem;text-align:center;">'+
         '<div style="font-size:10px;color:#1d4ed8;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Chave PIX</div>'+
         '<div style="font-size:13px;color:#0f172a;font-weight:600;word-break:break-all;">'+chavePix+'</div>'+
-      '</div>'+
+      '</div>'
+      ):'<div style="background:#ffffff;border:2px solid #16a34a;border-radius:14px;padding:1rem;">'+mp100AvisoHtml('','Olá! Preciso receber o Pix da rifa.')+'</div>')+   // PIX-MP-0412
       
       // Botão "Já paguei"
+      (chavePix?(   // PIX-MP-0412: sem Pix na tela (Mercado FORA) não tem "já paguei"
       '<button onclick="rifaConfirmarPago()" class="rifa-cta-pulse" style="width:100%;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#fff;border:none;padding:18px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:\'DM Sans\';letter-spacing:0.6px;text-transform:uppercase;box-shadow:0 12px 32px rgba(22,163,74,0.4);">✓ JÁ PAGUEI — ENVIAR COMPROVANTE</button>'+
-      '<div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;line-height:1.5;">Após o pagamento, clique acima pra abrir o WhatsApp e enviar o comprovante. Seus números são liberados na confirmação.</div>'+
+      '<div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;line-height:1.5;">Após o pagamento, clique acima pra abrir o WhatsApp e enviar o comprovante. Seus números são liberados na confirmação.</div>'):'')+
     '</div>';
   
   document.body.appendChild(overlay);
@@ -28477,7 +28660,7 @@ function mostrarTelaPlanoMisto(nomeCliente, msgWhatsapp, valorPix, valorCartao, 
   // Chave/QR do Pix é SÓ da parte das pomadas+frete (o plano vai no cartão, à parte)
   // 04/11 (MP-TUDO): o Pix desta tela é SÓ uma parte do pedido (valorPix ≠ valor_total) → o Pix do MP cobraria o valor errado.
   // Fica a chave CNPJ (reserva). Obs.: hoje nenhuma tela chama esta função.
-  let chavePix=window.PIX_CHAVE_RESERVA||'20555189000196',nomeRecebedor='TKTX SC OFICIAL';
+  let chavePix=pixChaveMercado()/*PIX-MP-0412*/,nomeRecebedor='TKTX SC OFICIAL';
   const txid='TKTX'+Date.now().toString().substring(5);
   let brCode='';
   try{brCode=gerarPixBRCode(chavePix,nomeRecebedor,'BALN CAMBORIU',valorPix,txid);}catch(e){console.warn('brCode misto:',e);}
@@ -28506,19 +28689,22 @@ function mostrarTelaPlanoMisto(nomeCliente, msgWhatsapp, valorPix, valorCartao, 
         '<a href="'+waUrl+'" target="_blank" style="display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:11px;border-radius:10px;margin-top:10px;">📲 Avisar no WhatsApp pra receber o link</a>'+
       '</div>'+
       // PARTE 2 — PIX (pomadas + frete)
-      '<div style="background:#f0fdf4;border:1.5px solid #16a34a55;border-radius:16px;padding:16px;margin-bottom:14px;">'+
+      '<div style="background:#f0fdf4;border:1.5px solid #16a34a55;border-radius:16px;padding:16px;margin-bottom:'+(chavePix?'14px':'0')+';">'+   // PIX-MP-0412
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="background:#16a34a;color:#fff;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span><span style="font-size:13px;font-weight:800;color:#15803d;">💠 Pomadas + frete no Pix</span></div>'+
         '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;"><span style="font-size:12px;color:#475569;">Pode pagar essa parte agora</span><span style="font-family:\'Bebas Neue\';font-size:26px;color:#15803d;">'+valPixTxt+'</span></div>'+
+        (chavePix?(   // PIX-MP-0412: o misto não tem Pix do MP → com o Mercado FORA, aviso só com WhatsApp no lugar do QR e da chave
         '<div id="pedido-pix-qrcode" style="display:flex;justify-content:center;padding:6px;background:#fff;border-radius:10px;min-height:180px;align-items:center;"><div style="color:#64748b;font-size:12px;">Gerando QR...</div></div>'+
         '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-top:10px;">'+
           '<div style="font-size:10px;color:#64748b;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:6px;">Pix Copia e Cola</div>'+
           '<textarea id="pedido-pix-brcode" readonly onclick="this.select();" style="width:100%;background:#f8fafc;border:1px solid #e5e7eb;color:#0f172a;padding:9px 11px;border-radius:8px;font-size:11px;font-family:monospace;cursor:pointer;resize:none;height:58px;word-break:break-all;">'+(brCode||'').replace(/"/g,'&quot;')+'</textarea>'+
           '<button onclick="(function(b){const t=document.getElementById(\'pedido-pix-brcode\');if(!t)return;const ok=copyTextSync(t.value);if(ok){b.textContent=\'✓ Copiado!\';b.style.background=\'#16a34a\';setTimeout(function(){b.textContent=\'📋 Copiar código Pix\';b.style.background=\'#0f172a\';},2500);}else{try{t.focus();t.select();}catch(e){}}})(this)" style="margin-top:8px;width:100%;background:#0f172a;color:#fff;border:none;padding:11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:\'DM Sans\';">📋 Copiar código Pix</button>'+
           '<div style="text-align:center;font-size:11px;color:#1d4ed8;margin-top:8px;">Chave Pix: <b>'+chavePix+'</b></div>'+
-        '</div>'+
+        '</div>'
+        ):mp100AvisoHtml('',''))+   // PIX-MP-0412
       '</div>'+
+      (chavePix?(   // PIX-MP-0412: sem Pix na tela (Mercado FORA) não tem "já paguei"
       '<button onclick="pedidoConfirmarPago()" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;padding:16px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;font-family:\'DM Sans\';letter-spacing:0.4px;text-transform:uppercase;box-shadow:0 12px 32px rgba(22,163,74,0.35);">✅ Já paguei o Pix — enviar comprovante</button>'+
-      '<div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;line-height:1.5;">O Pix das pomadas você paga agora. O plano você assina pelo link do cartão que a gente te manda. 💜</div>'+
+      '<div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;line-height:1.5;">O Pix das pomadas você paga agora. O plano você assina pelo link do cartão que a gente te manda. 💜</div>'):'')+
     '</div>';
   document.body.appendChild(overlay);
   setTimeout(function(){
@@ -28547,8 +28733,8 @@ function mostrarTelaPagamentoPixOverlay(nomeCliente,msgWhatsapp,valorTotal,descr
   window._pedidoPagaValor=valorTotal;
   
   // Chave PIX: SEMPRE o CNPJ do Mercado (04/11: o e-mail não é mais chave). Abaixo do corte ela é só a RESERVA do Pix do MP.
-  let chavePix=window.PIX_CHAVE_RESERVA||'20555189000196',nomeRecebedor='TKTX SC OFICIAL';
-  const _esp=!!mpPedido&&mp100PixEspera(valorTotal);
+  let chavePix=pixChaveMercado()/*PIX-MP-0412*/,nomeRecebedor='TKTX SC OFICIAL';
+  const _esp=(!!mpPedido||!window.PIX_MERCADO_LIGADO)&&mp100PixEspera(valorTotal);   // PIX-MP-0412: Mercado FORA = nunca a chave; sem nº de pedido vira o aviso logo abaixo
   const txid='TKTX'+Date.now().toString().substring(5);
   let brCode='';
   try{brCode=gerarPixBRCode(chavePix,nomeRecebedor,'BALN CAMBORIU',valorTotal,txid);}catch(e){console.warn('brCode:',e);}
@@ -28610,13 +28796,13 @@ function mostrarTelaPagamentoPixOverlay(nomeCliente,msgWhatsapp,valorTotal,descr
       '</div>'+
       
       // Já paguei
-      '<button onclick="pedidoConfirmarPago()" style="width:100%;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#fff;border:none;padding:18px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:\'DM Sans\';letter-spacing:0.6px;text-transform:uppercase;box-shadow:0 12px 32px rgba(22,163,74,0.4);">✅ JÁ PAGUEI — ENVIAR COMPROVANTE</button>'+
-      '<div style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;line-height:1.5;">Após o pagamento, clique acima pra abrir o WhatsApp.</div>'+
+      '<button data-mp100-passos="1" onclick="pedidoConfirmarPago()" style="width:100%;background:linear-gradient(135deg,#16a34a 0%,#15803d 100%);color:#fff;border:none;padding:18px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:\'DM Sans\';letter-spacing:0.6px;text-transform:uppercase;box-shadow:0 12px 32px rgba(22,163,74,0.4);">✅ JÁ PAGUEI — ENVIAR COMPROVANTE</button>'+   // PIX-MP-0412
+      '<div data-mp100-passos="1" style="text-align:center;font-size:11px;color:#64748b;margin-top:10px;line-height:1.5;">Após o pagamento, clique acima pra abrir o WhatsApp.</div>'+   // PIX-MP-0412
       utSlotHtml()+   // 🗣️ 30/09: pergunta de 1 toque ('' quando a tela não veio de um pedido com pomada)
     '</div>';
   
   document.body.appendChild(overlay);
-  if(_esp) mp100TelaPronta(mpPedido,'pedido-pix-qrcode');   // 🏁 MP-TUDO: o MP pode ter respondido antes da tela
+  if(_esp) mp100TelaPronta(mpPedido,'pedido-pix-qrcode',valorTotal); if(_esp&&!mpPedido) mp100PixReserva('pedido-sem-numero');   // PIX-MP-0412   // 🏁 MP-TUDO: o MP pode ter respondido antes da tela
   
   // Renderiza QR
   setTimeout(()=>{
@@ -33223,17 +33409,20 @@ function waCobrarChave(p){
       return {rotulo:'Pix copia e cola (Mercado Pago, confirma sozinho):',chave:cp};
   }catch(e){}
   // 04/11 (MP-TUDO): sem Pix do MP válido → chave CNPJ do Mercado em qualquer valor (o e-mail não é mais chave Pix)
-  return {rotulo:'Chave Pix Mercado Serafini:', chave:window.PIX_CHAVE_RESERVA||'20555189000196'};
+  if(!window.PIX_MERCADO_LIGADO) return {rotulo:'',chave:''};   // PIX-MP-0412: Mercado FORA = sem chave (o Cobrar barra o Pix sem MP antes do texto)
+  return {rotulo:'Chave Pix Mercado Serafini:', chave:pixChaveMercado()};
 }
 // 🏁 31/10 (#2413): pedido abaixo do corte sem Pix do MP válido (não gerou no site ou o QR venceu) → gera AGORA, pra cobrança nunca
 // sair na chave antiga por falta de QR. Devolve '' se ok; texto do problema se vai ter que sair na chave (a equipe é avisada antes).
 async function waCobrarGarantirPixMp(p){
   try{
     if(Number(p.valor_total||0)>=Number(window.PIX_CORTE_MERCADO||600)) return '';
-    if(waCobrarChave(p).chave===String(p.mp_pix_copia||'').trim()) return '';
+    var _chv=waCobrarChave(p).chave; if(_chv&&_chv===String(p.mp_pix_copia||'').trim()) return '';   // PIX-MP-0412
     var d=await mp100CriarPix(p.id);   // 04/11: 3 tentativas antes de cair na chave CNPJ
     if(d&&d.ok&&d.copia_cola){ p.mp_pix_copia=d.copia_cola; p.mp_status='pix_gerado'; p.mp_pix_expira_em=d.expira_em; return ''; }
-    if(d&&(d.desligado||d.corte)) return '';
+    if(d&&d.corte&&Number(d.corte_valor)>0) pixCorteAplicar(d.corte_valor);   // PIX-MP-0412: a edge é a autoridade do corte
+    if(d&&(d.desligado||d.corte)&&window.PIX_MERCADO_LIGADO) return '';
+    if(d&&(d.desligado||d.corte)) return d.desligado?'o Pix do Mercado Pago está desligado':'o Mercado Pago recusou pelo valor';   // PIX-MP-0412: FORA = sem chave
     if(d&&d.ja_pago) return 'O Mercado Pago diz que o pedido #'+p.id+' já foi pago.';
     return (d&&d.erro)||'sem resposta do Mercado Pago';
   }catch(e){ return (e&&e.message)||'erro ao chamar o Mercado Pago'; }
@@ -33413,6 +33602,7 @@ async function waCobrar(id,porta){
         var m0=waCobrarMontar(p,ramo,info,{recorrente:recorrente});
         if(m0&&m0.bloqueio) return m0;
         var pixProblema=(ramo.forma==='pix')?(await waCobrarGarantirPixMp(p)):'';
+        if(ramo.forma==='pix'&&!window.PIX_MERCADO_LIGADO&&(pixProblema||!waCobrarChave(p).chave)) return {bloqueio:'⚠️ Não consegui gerar o Pix do Mercado Pago do pedido #'+p.id+(pixProblema?' ('+pixProblema+')':'')+'.\n\nNada foi mandado: o Pix do Mercado está fora, então a mensagem não sai com chave. Tente de novo daqui a pouco.'};   // PIX-MP-0412
         // 🎁 a partir da 2ª mensagem (ou em pedido que já nasceu com o brinde pelo link): pede o Balm AO BANCO
         // antes de abrir o WhatsApp. Reabrindo o texto de hoje, só repete o brinde se a mensagem de hoje já falou dele.
         var lr=waLerRef(info.refHoje), repete=!!(info.jaHoje&&!m0.mesmoDia);
@@ -33425,6 +33615,7 @@ async function waCobrar(id,porta){
         }
         var lk=(ramo.forma==='cartao')?(await waPrepararLinkPagamento(p.telefone,ramo.link)):{url:''};
         var m=waCobrarMontar(p,ramo,info,{recorrente:recorrente,brinde:brinde,link:lk.url});
+        if(m&&m.msg&&!window.PIX_MERCADO_LIGADO) m.msg=String(m.msg).replace(/\s+$/,'');   // PIX-MP-0412: sem chave, sem a linha vazia no fim
         if(m&&!m.bloqueio&&pixProblema) m.confirmar=['⚠️ Não consegui gerar o Pix do Mercado Pago do pedido #'+p.id+' ('+pixProblema+').\n\nSe continuar, vai a chave Pix CNPJ do Mercado Serafini (20555189000196): esse pagamento NÃO confirma sozinho — confira o extrato do Mercado.'].concat(m.confirmar||[]);
         if(m&&!m.bloqueio&&porta==='link'&&!(info.jaHoje&&!m.mesmoDia))
           m.confirmar=[m.mesmoDia?'✅ Link salvo!\n\nMandar o link no WhatsApp? Hoje ele já levou uma mensagem: esta não conta como vez nova.':'✅ Link salvo!\n\nMandar a '+info.vez+'ª mensagem no WhatsApp?'].concat(m.confirmar||[]);
@@ -33615,7 +33806,7 @@ async function editarDadosPedido(pedidoId){
     // 🏦 24/09: conta que recebeu o Pix (só aparece em pedido pago no Pix puro). Vazio = regra automática do corte.
     (pixContaEditavel(ped)?'<div style="margin-bottom:14px;background:#f1f5f9;border:0.5px solid #e2e8f0;border-radius:8px;padding:10px 12px;"><label for="ep-pix-conta" style="font-size:11px;color:#64748b;display:block;margin-bottom:4px;">🏦 Em qual conta o Pix caiu?</label>'+
       '<select id="ep-pix-conta" style="width:100%;min-height:44px;background:#fff;border:0.5px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;color:#0f172a;font-family:\'DM Sans\';">'+
-      '<option value=""'+(!ped.pix_conta?' selected':'')+'>Automático pela regra (R$ '+Number(window.PIX_CORTE_MERCADO||600)+'+ = Mercado; abaixo = DC) — hoje: '+(contaRecebimento(ped)==='mercado'?'Mercado':'DC Serviços')+'</option>'+
+      '<option value=""'+(!ped.pix_conta?' selected':'')+'>Automático pela regra (R$ '+Number(window.PIX_CONTA_CORTE/*PIX-MP-0412*/||600)+'+ = Mercado; abaixo = DC) — hoje: '+(contaRecebimento(ped)==='mercado'?'Mercado':'DC Serviços')+'</option>'+
       '<option value="mercado"'+(ped.pix_conta==='mercado'?' selected':'')+'>Mercado (Pix Mercado)</option>'+
       '<option value="dc"'+(ped.pix_conta==='dc'?' selected':'')+'>DC Serviços (Pix DC)</option>'+
       '</select><div style="font-size:10px;color:#64748b;margin-top:6px;line-height:1.4;">Muda só a conta e o lucro (NF). A chave que o cliente viu não muda.</div></div>':'')+
@@ -36172,18 +36363,18 @@ async function validarCupom(codigo,cpf){
     const cod=(codigo||'').trim().toUpperCase();
     if(!cod) return {valido:false,erro:'Digite um cupom.'};
     const {data,error}=await sb.from('cupons').select('*').eq('codigo',cod).eq('ativo',true).limit(1);
-    if(error) return {valido:false,erro:'Não foi possível validar agora.'};
-    if(!data||!data.length) return {valido:false,erro:'Cupom inválido ou inativo.'};
+    if(error) return {valido:false,erro:'Não foi possível validar agora.',falha:true};   // CUPOM-CAMPO-0412: marcas (falha/inativo/usado) sem mudar as frases
+    if(!data||!data.length) return {valido:false,erro:'Cupom inválido ou inativo.',inativo:true};
     const c=data[0];
     if(c.um_por_cpf){
       const cpfLimpo=(cpf||'').replace(/\D/g,'');
       if(cpfLimpo.length===11||cpfLimpo.length===14){   // 01/10: CNPJ é pessoa nova (usa o cupom de novo com o documento dele)
         const {data:usos}=await sb.from('cupom_usos').select('id').eq('cupom_codigo',cod).eq('cpf',cpfLimpo).limit(1);
-        if(usos&&usos.length) return {valido:false,erro:'Esse cupom já foi usado nesse CPF/CNPJ.'};
+        if(usos&&usos.length) return {valido:false,erro:'Esse cupom já foi usado nesse CPF/CNPJ.',usado:true};   // CUPOM-CAMPO-0412
       }
     }
     return {valido:true,codigo:cod,tipo:c.tipo,valor:Number(c.valor)||0,freteGratis:c.tipo==='frete_gratis'};
-  }catch(e){console.warn('validarCupom:',e);return {valido:false,erro:'Não foi possível validar agora.'};}
+  }catch(e){console.warn('validarCupom:',e);return {valido:false,erro:'Não foi possível validar agora.',falha:true};}   // CUPOM-CAMPO-0412
 }
 
 // Registra o uso do cupom (chamado após o pedido ser criado). Nunca trava nada.
@@ -36435,7 +36626,7 @@ async function validarIndicacao(codigo,telefone,cpf){
     const cpfLimpo=(cpf||'').replace(/\D/g,'');
     // 1. O código existe?
     const {data:ind}=await (async()=>{const _x=await sb.rpc('validar_codigo_indicacao',{p_codigo:cod,p_tel:telLimpo||'',p_cpf:cpfLimpo||''});return{data:(_x.data&&_x.data.valido)?[_x.data]:[]};})();
-    if(!ind||!ind.length) return {valido:false,erro:'Código não encontrado. Confere com quem te indicou.'};
+    if(!ind||!ind.length) return {valido:false,erro:'Código não encontrado. Confere com quem te indicou.',naoExiste:true};   // CUPOM-CAMPO-0412: marca para o campo tentar como cupom
     const indicador=ind[0];
     // 13/08: a RPC olha assinantes E pedidos_loja — quem já comprou uma vez
     // (mesmo sem ter criado conta) não usa código de indicação de novo.
@@ -36480,7 +36671,23 @@ async function aplicarIndicacaoCp(){
     showFb('✅ Código <b>'+r.codigo+'</b> aplicado — <b>'+_pct+'% de desconto</b> nos produtos! 🎁'+(_completo?'':'<br><span style="color:#64748b;">Válido pra sua 1ª compra (cliente novo).</span>'),'#16a34a');
   }else{
     window.CP_INDICACAO=null;
-    showFb('⚠️ '+(r.erro||'Código inválido.'),'#dc2626');
+    if(!r.naoExiste){ showFb('⚠️ '+(r.erro||'Código inválido.'),'#dc2626'); }
+    else{   // CUPOM-CAMPO-0412: não é indicação → pode ser cupom (TAISE10 digitado aqui). Aplica pelo campo do cupom; nunca trava a venda
+      try{
+        const _cc=cod.trim().toUpperCase(), _ok='✅ Cupom <b>'+_cc+'</b> aplicado! O desconto já está no total.';
+        if(window.CP_CUPOM&&window.CP_CUPOM.codigo===_cc){ showFb(_ok,'#16a34a'); }
+        else{
+          const rc=await validarCupom(_cc,cpf);
+          if(rc.valido){
+            const _ci=document.getElementById('cp-cupom-input'); if(_ci) _ci.value=_cc;
+            await aplicarCupomCp();
+            if(window.CP_CUPOM&&window.CP_CUPOM.codigo===_cc) showFb(_ok,'#16a34a'); else showFb('⚠️ Não foi possível validar agora.','#dc2626');
+          }
+          else if(rc.usado||rc.falha) showFb('⚠️ '+rc.erro,'#dc2626');
+          else showFb('⚠️ '+(r.erro||'Código inválido.'),'#dc2626');
+        }
+      }catch(e){ showFb('⚠️ Não foi possível validar agora.','#dc2626'); }
+    }
   }
   try{atualizaCpResumo();}catch(e){}
 }
@@ -37912,6 +38119,7 @@ function fpSetQtd(v){
   // Quem garante a conta fechada agora é o divisaoOk() no finalizar.
   if(!divisaoModelo.fp) divisaoModelo.fp=divZero();
   ajustarDivisao('fp',n);
+  { const _lp=linhaPendente('fp',n); if(_lp&&!divTocouAlgum('fp')&&divTotal(divisaoModelo.fp)===0) linhaPoe('fp',_lp,null,n); }   // ABA-ESCOLHA-0412 (R2)
   fpSyncDoSeletor();
   
   // Atualiza inputs
@@ -46151,6 +46359,13 @@ function pvMai(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1);
    A ordem da gaveta é fixa (a do MODELOS[] muda sozinha com o modelo sugerido).
    A reserva só existe se o script principal não carregar — e é igual ao MODELOS[]. */
 var PV_G4=['gold','black','numbgold','numb'].concat(window.T0112?['gold99']:[]).concat(window.T0112?['verde']:[])/*VERDE-0412*/;   // MODELOS-0112: a gaveta do revendedor conhece o Gold 99% a partir de 01/12
+/* VERDE-0412 (conserto, 04/12): a gaveta só OFERECE para contar, vender ou usar numa tattoo o modelo que o banco da gaveta conhece.
+   O banco diz quais conhece no rev_home (gaveta.modelos; em 04/12 só os 4 de sempre). O rev_contar e o rev_lancar_venda não têm
+   p_verde nem p_gold99, e o rev_lancar_tattoo recusa modelo fora dos 4: mandar a Verde (ou o Gold 99%) fazia a gravação falhar.
+   Quando o banco puser a Verde (ou o Gold 99%) na gaveta, a linha e o botão aparecem sozinhos, sem subir o site de novo. */
+function pvGavConhece(k,H){ var m=pvGav(H||PV.home).modelos; return ['gold','black','numbgold','numb'].indexOf(k)>=0||!!(m&&Object.prototype.hasOwnProperty.call(m,k)); }
+function pvModsGav(H){ return PV_G4.filter(function(k){ return pvGavConhece(k,H); }); }
+function pvModeloGav(H){ var k=pvModeloAlvo(H); return pvGavConhece(k,H)?k:'gold'; }
 function pvMod(id){
   var mg=modelosG();
   // 30/09: foto e cor do tubo também vêm do MODELOS[] (a contagem mostra qual tubo é qual)
@@ -47307,7 +47522,7 @@ function pvCont(pref){ return pref==='p0'?PV.p0:(PN&&PN.cont); }
 function pvLinhasConta(pref){
   var o=pvCont(pref);
   // 30/09: no celular o "tubo de 10 g" é dito 1 vez só, em cima (em cada linha ficava 4 vezes e, com a foto, quebrava em 3 linhas)
-  return '<p class="pn-mini pn-mc-un">Cada unidade é 1 tubo de 10 g.</p>'+PV_G4.map(function(k){
+  return '<p class="pn-mini pn-mc-un">Cada unidade é 1 tubo de 10 g.</p>'+pvModsGav()/*VERDE-0412 (conserto): só os modelos que o banco da gaveta conhece*/.map(function(k){
     var md=pvMod(k);
     // 📸 30/09: foto e cor do tubo (decorativa: o nome está escrito ao lado). Só caminho e cor do próprio MODELOS[].
     var ft=/^\/[\w.\-\/]+$/.test(md.foto||'')?md.foto:'', bd=/^#[0-9a-fA-F]{3,8}$/.test(md.bd||'')?md.bd:'#cbd5e1';
@@ -47364,10 +47579,10 @@ window.pnContar=function(pref){
   Object.keys(o.nao).forEach(function(id){ if(o.nao[id]) nao.push(parseInt(id,10)); });
   o.salvando=true;
   var bt=pref==='p0'?'pn-p0-ok':'pn-cf-ok'; pvTrava(bt,true);
-  pvChamar('rev_contar',Object.assign({p_gold:o.v.gold,p_black:o.v.black,p_numbgold:o.v.numbgold,p_numb:o.v.numb,p_ja_chegaram:ja,p_origem:origem,p_nao_chegaram:nao},(Number(o.v.gold99)>0?{p_gold99:Number(o.v.gold99)}:{}),(Number(o.v.verde)>0?{p_verde:Number(o.v.verde)}:{})/*VERDE-0412: só quando tem*/)/*MODELOS-0112: p_gold99 só quando tem (a chamada antiga continua valendo)*/).then(function(d){
+  pvChamar('rev_contar',Object.assign({p_gold:o.v.gold,p_black:o.v.black,p_numbgold:o.v.numbgold,p_numb:o.v.numb,p_ja_chegaram:ja,p_origem:origem,p_nao_chegaram:nao},(pvGavConhece('gold99')&&Number(o.v.gold99)>0?{p_gold99:Number(o.v.gold99)}:{}),(pvGavConhece('verde')&&Number(o.v.verde)>0?{p_verde:Number(o.v.verde)}:{})/*VERDE-0412: só quando tem e o banco da gaveta conhece o modelo (o rev_contar de 04/12 não tem p_verde nem p_gold99)*/)/*MODELOS-0112: p_gold99 só quando tem (a chamada antiga continua valendo)*/).then(function(d){
     o.salvando=false;
     if(!d.ok){ pvTrava(bt,false); pvErroEm(pref==='p0'?'pn-p0-erro':'pn-cf-erro',d.msg); return; }
-    var txt=pvItensTxt({gold:o.v.gold,black:o.v.black,numbgold:o.v.numbgold,numb:o.v.numb,verde:o.v.verde/*VERDE-0412: só Verde na gaveta não vira "gaveta zerada"*/})||'gaveta zerada';
+    var txt=pvItensTxt({gold:o.v.gold,black:o.v.black,numbgold:o.v.numbgold,numb:o.v.numb,verde:(pvGavConhece('verde')?o.v.verde:0)/*VERDE-0412: só Verde na gaveta não vira "gaveta zerada"; só cita a Verde que foi para o banco*/})||'gaveta zerada';
     var cal=d.data.calibrou?' E a conta aprendeu: agora 1 tattoo ≈ 1/'+pvQ(d.data.divisor_depois)+' do tubo.':'';
     if(pref==='p0'){ PV.p0=null; PV.querContar=false; pvCarregar(); try{ window.scrollTo(0,0); }catch(e){} return; }
     ULT={acao:'add',tipo:'contagem',id:d.data.id};
@@ -47439,7 +47654,7 @@ window.pnTattoo=function(){
 };
 function pvChipsModelo(ids,sel,fn){
   var H=PV.home;
-  return '<div class="pn-chips" role="group" aria-label="qual pomada">'+ids.map(function(k){
+  return '<div class="pn-chips" role="group" aria-label="qual pomada">'+ids.filter(function(k){ return pvGavConhece(k,H); })/*VERDE-0412 (conserto): só os modelos que o banco da gaveta conhece*/.map(function(k){
     var md=pvMod(k), tem=pvNum(pvGavMod(H,k).tubos);
     return '<button type="button" class="pn-chip'+(k===sel?' on':'')+'" data-mod="'+k+'" onclick="'+fn+'(\''+k+'\')" aria-pressed="'+(k===sel)+'">'+pvEsc(md.nome)
       +'<small>'+pvEsc(md.tubo)+' · tem '+pvQ(tem)+'</small></button>';
@@ -47464,7 +47679,7 @@ function pvCorpoTattoo(){
 window.pnTVal=function(v){ if(!PN) return; PN.valor=String(v||'').replace(/[^0-9,.]/g,''); var b=el('pn-salvar'); if(b&&!PN.salvando) b.disabled=!(pvValor(PN.valor)>0); };
 window.pnTSempre=function(){ if(!PN) return; PN.valor=String(PN.sempre).replace('.',','); var e=el('pn-tval'); if(e) e.value=PN.valor; var b=el('pn-salvar'); if(b) b.disabled=false; };
 window.pnTMod=function(k){ if(!PN) return; PN.modelo=k; pvSelChip(null,'data-mod',k); };
-window.pnTOutros=function(){ if(!PN) return; PN.outros=true; if(!PN.modelo) PN.modelo=pvModeloAlvo(PV.home); var u=el('pn-uso'); if(u) u.innerHTML=pvChipsModelo(PV_G4,PN.modelo,'pnTMod'); };
+window.pnTOutros=function(){ if(!PN) return; PN.outros=true; if(!PN.modelo) PN.modelo=pvModeloGav(PV.home)/*VERDE-0412 (conserto): o rev_lancar_tattoo recusa modelo fora dos que ele conhece*/; var u=el('pn-uso'); if(u) u.innerHTML=pvChipsModelo(PV_G4,PN.modelo,'pnTMod'); };
 window.pnSalvarTattoo=function(){
   if(!PN||PN.tipo!=='tattoo'||PN.salvando) return;
   var v=pvValor(PN.valor); if(!(v>0)){ pvErroEm('pn-s-erro','Coloque quanto você cobrou.'); return; }
@@ -47490,7 +47705,7 @@ window.pnVenda=function(){
   var H=PV.home; if(!H) return;
   // 21/09: o valor já vem pela faixa da quantidade (10 → o preço dele pra "10 ou mais")
   var mods=pvNaGaveta(H), pf=pvPrecoFaixa(H,10);
-  PN={tipo:'venda',qtd:10,modelo:mods.length?mods[0]:pvModeloAlvo(H),valor:pf>0?pvFxStr(10*pf):'',mexeu:false,apelido:'',pago:true,quando:'hoje',outro:'',preco:pf};
+  PN={tipo:'venda',qtd:10,modelo:mods.length?mods[0]:pvModeloGav(H)/*VERDE-0412 (conserto): gaveta zerada e a loja empurrando a Verde não abre a venda na Verde*/,valor:pf>0?pvFxStr(10*pf):'',mexeu:false,apelido:'',pago:true,quando:'hoje',outro:'',preco:pf};
   pvAbrirSheet('Vendi pomada',pvCorpoVenda());
   pvVConta();
 };
@@ -47649,7 +47864,7 @@ window.pnDesfazer=function(){
   else if(u.acao==='del'&&u.ap){
     var a=u.ap;
     if(a.tipo==='tattoo') p=pvChamar('rev_lancar_tattoo',{p_valor:pvNum(a.valor),p_modelo:a.modelo||null,p_apelido:a.apelido||null,p_pago:a.pago!==false,p_data:a.data||null});
-    else if(a.tipo==='venda'){ var it=a.itens||{}; p=pvChamar('rev_lancar_venda',Object.assign({p_gold:pvNum(it.gold),p_black:pvNum(it.black),p_numbgold:pvNum(it.numbgold),p_numb:pvNum(it.numb),p_valor:pvNum(a.valor),p_apelido:a.apelido||null,p_pago:a.pago!==false,p_data:a.data||null},(pvNum(it.gold99)>0?{p_gold99:pvNum(it.gold99)}:{}),(pvNum(it.verde)>0?{p_verde:pvNum(it.verde)}:{})/*VERDE-0412: só quando tem*/)/*MODELOS-0112*/); }
+    else if(a.tipo==='venda'){ var it=a.itens||{}; p=pvChamar('rev_lancar_venda',Object.assign({p_gold:pvNum(it.gold),p_black:pvNum(it.black),p_numbgold:pvNum(it.numbgold),p_numb:pvNum(it.numb),p_valor:pvNum(a.valor),p_apelido:a.apelido||null,p_pago:a.pago!==false,p_data:a.data||null},(pvGavConhece('gold99')&&pvNum(it.gold99)>0?{p_gold99:pvNum(it.gold99)}:{}),(pvGavConhece('verde')&&pvNum(it.verde)>0?{p_verde:pvNum(it.verde)}:{})/*VERDE-0412: só quando tem e o banco da gaveta conhece o modelo (o rev_lancar_venda de 04/12 não tem p_verde nem p_gold99)*/)/*MODELOS-0112*/); }
   }
   if(!p) return;
   p.then(function(d){
