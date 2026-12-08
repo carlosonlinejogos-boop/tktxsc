@@ -4098,14 +4098,7 @@ html.bancada:not(.bnc-cart):not(.bnc-fin) #cp-sticky-bar{display:none !important
     <!-- TABELA-CTA-2811: "Quanto mais leva, menos paga por pomada" — a 1ª informação do /comprar (preenchido por tcPintar, faixas reais) -->
     <div id="cp-tabela-cta"></div>
 
-    <!-- CONFIANÇA: um único bloco contra o medo de golpe (vídeo = ação principal, provas = secundária) -->
-    <div style="background:#f0fdf4;border:1.5px solid #16a34a44;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-      <div style="font-size:12.5px;color:#15803d;font-weight:700;line-height:1.4;text-align:center;margin-bottom:9px;">😟 Medo de comprar pela internet? Normal.</div><!--VIDEO-MEDO-0712-->
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-<!--SEM-VIDEO-NOME-0712--><button type="button" class="vm-cta-cp" onclick="abrirVideoMedo('comprar')"><span class="vm-play" aria-hidden="true">▶</span>Veja em 30 s</button><!--VIDEO-MEDO-0712-->
-        <button onclick="window.open('/provas','_blank')" style="flex:1;min-width:110px;background:#fff;color:#15803d;border:1px solid #16a34a55;border-radius:10px;padding:11px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans';">🛡️ Ver provas</button>
-      </div>
-    </div>
+<!--VIDEO-MEDO-0712: bloco de confianca desceu para depois do CEP-->
 
     <!-- (Explicador de preços foi UNIDO ao seletor de quantidade abaixo — um controle só) -->
 
@@ -4149,6 +4142,14 @@ html.bancada:not(.bnc-cart):not(.bnc-fin) #cp-sticky-bar{display:none !important
       </div>
     </div>
 
+    <!-- CONFIANÇA: um único bloco contra o medo de golpe (vídeo = ação principal, provas = secundária) -->
+    <div style="background:#f0fdf4;border:1.5px solid #16a34a44;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+      <div style="font-size:12.5px;color:#15803d;font-weight:700;line-height:1.4;text-align:center;margin-bottom:9px;">😟 Medo de comprar pela internet? Normal.</div><!--VIDEO-MEDO-0712-->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+<!--SEM-VIDEO-NOME-0712--><button type="button" class="vm-cta-cp" onclick="abrirVideoMedo('comprar')"><span class="vm-play" aria-hidden="true">▶</span>Veja em 30 s</button><!--VIDEO-MEDO-0712-->
+        <button onclick="window.open('/provas','_blank')" style="flex:1;min-width:110px;background:#fff;color:#15803d;border:1px solid #16a34a55;border-radius:10px;padding:11px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans';">🛡️ Ver provas</button>
+      </div>
+    </div><!--VIDEO-MEDO-0712-->
     <!-- 3. PLANO (cliente decide ANTES de preencher dados) -->
     <div class="cp-step" id="cp-step-plano">
       <div class="cp-step-title"><span class="cp-step-num">3</span> Escolha seu plano</div>
