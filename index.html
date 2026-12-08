@@ -180,7 +180,7 @@ html.so-anual .lp-plans-grid, html.so-anual .np-plans-grid{grid-template-columns
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type":"Question","name":"Como sei que a pomada TKTX é original?","acceptedAnswer":{"@type":"Answer","text":"A TKTX original tem o creme em cor ROSA dentro da bisnaga — esse é o jeito mais fácil de identificar autenticidade. Pomadas falsas geralmente vêm com creme branco, amarelado ou esverdeado. Toda caixa TKTX SC vem lacrada e acompanha card oficial com selo de autenticidade."}},
+    {"@type":"Question","name":"Como sei que a pomada TKTX é original?","acceptedAnswer":{"@type":"Answer","text":"Toda caixa TKTX SC vem lacrada e acompanha card oficial com selo de autenticidade. Na linha 75%, a cor do creme pode variar (marrom, branco, rosa ou rosa escuro)."}},
     {"@type":"Question","name":"Quanto tempo demora pra chegar?","acceptedAnswer":{"@type":"Answer","text":"Postamos em até 2 dias úteis pelos Correios, de Santa Catarina pra todo Brasil. Contando a postagem: Sul/Sudeste 3-6 dias úteis, Norte/Nordeste 6-11 dias úteis. Na hora de escolher o frete o site já mostra o prazo de cada transportadora (contado a partir da postagem), e você acompanha tudo pelo código de rastreio."}},
     {"@type":"Question","name":"Qual a diferença entre os modelos de TKTX?","acceptedAnswer":{"@type":"Answer","text":"O creme é EXATAMENTE O MESMO nos quatro: mesma qualidade e mesma duração (6 a 8 horas de efeito). Muda só a embalagem. Gold 99% e Black 99% vêm em tubo de alumínio; Numb Gold 99% e Numb Black 99% vêm em tubo de plástico. Escolha pela embalagem que preferir — o efeito é idêntico."}},
     {"@type":"Question","name":"E se não chegar ou chegar danificado?","acceptedAnswer":{"@type":"Answer","text":"Não chegou? Reenviamos sem custo ou devolvemos seu dinheiro. 100% das entregas com rastreio dos Correios, e o atendimento humano no WhatsApp resolve qualquer problema rapidamente."}},
@@ -2786,6 +2786,7 @@ html.bancada #cp-sticky-pop{display:none!important}
 #xt-ov .xt-ov-n{color:#fff;font-size:15px;font-weight:800;margin-top:8px}
 #xt-ov .xt-ov-x:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
 </style>
+<style>/*VIDEO-MEDO-0712*/.vm-hero-row{display:flex;justify-content:center;margin:0 0 16px;}@media(min-width:900px){.vm-hero-row{justify-content:flex-start;}}.vm-cta-hero{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 6px;border-radius:999px;background:#fff;border:1.5px solid rgba(22,163,74,.45);color:#15803d;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(22,163,74,.15);}.vm-play{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#16a34a;color:#fff;font-size:14px;flex-shrink:0;}.vm-cta-hero:focus-visible,.vm-cta-cp:focus-visible,#vm-ov button:focus-visible{outline:3px solid #2563eb;outline-offset:2px;}.vm-cta-cp{flex:2;min-width:170px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;}.vm-cta-cp .vm-play{width:26px;height:26px;font-size:11px;background:rgba(255,255,255,.22);}#vm-ov{position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,.9);display:flex;align-items:center;justify-content:center;padding:12px;}#vm-ov .vm-box{position:relative;width:min(400px,100%,calc((100vh - 110px) * .5625));width:min(400px,100%,calc((100dvh - 110px) * .5625));display:flex;flex-direction:column;gap:10px;}#vm-ov video{width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;display:block;object-fit:contain;}#vm-ov .vm-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.95);color:#0f172a;font-size:20px;font-weight:800;line-height:1;cursor:pointer;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4);}#vm-ov .vm-ir{min-height:48px;width:100%;border:none;border-radius:12px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}#vm-ov.vm-fim .vm-ir{animation:vmPulso 1.4s ease-in-out infinite;}@keyframes vmPulso{0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.6);}50%{box-shadow:0 0 0 10px rgba(22,163,74,0);}}@media(prefers-reduced-motion:reduce){#vm-ov.vm-fim .vm-ir{animation:none;}}.pv-video-medo{width:100%;max-width:340px;aspect-ratio:9/16;display:block;margin:8px auto 0;border-radius:14px;background:#000;}</style>
 </head>
 <body>
 
@@ -2892,6 +2893,7 @@ html.bancada #cp-sticky-pop{display:none!important}
           <a class="lp-cta-primary" onclick="document.getElementById('lp-comprar').scrollIntoView({behavior:'smooth'})">Ver preço e comprar<span>↓</span></a>
         </div>
         <a class="lp-hero-modelos" onclick="document.getElementById('lp-modelos').scrollIntoView({behavior:'smooth'})">ou ver os 4 modelos →</a>
+        <div class="vm-hero-row"><button type="button" class="vm-cta-hero" onclick="abrirVideoMedo('inicio')"><span class="vm-play" aria-hidden="true">▶</span>Medo de comprar? Veja em 30 s</button></div><!--VIDEO-MEDO-0712-->
       </div>
       <div class="lp-carousel">
         <div class="lp-carousel-track" id="lpCarouselTrack">
@@ -3220,7 +3222,7 @@ html.bancada #cp-sticky-pop{display:none!important}
     <div class="lp-stats-inner">
       <div><div class="lp-stat-num">+3.500</div><div class="lp-stat-label">Pedidos enviados desde 2023</div></div>
       <div><div class="lp-stat-num">6-8h</div><div class="lp-stat-label">De efeito anestésico</div></div>
-      <div><div class="lp-stat-num" style="font-size:44px;line-height:1;letter-spacing:1.5px;">CREME<br><span style="color:#F9A8D4;">ROSA</span></div><div class="lp-stat-label">Garantia de pomada original</div></div>
+      <div><div class="lp-stat-num" style="font-size:44px;line-height:1;letter-spacing:1.5px;">CAIXA<br><span style="color:#FDE68A;">LACRADA</span></div><div class="lp-stat-label">Com card de autenticidade</div><!--SEM-ROSA-0712--></div>
     </div>
   </section>
 
@@ -3386,7 +3388,7 @@ html.bancada #cp-sticky-pop{display:none!important}
             <li><span class="lp-vs-mark">✓</span>Postado em até 2 dias úteis, com rastreio</li>
             <li><span class="lp-vs-mark">✓</span>Suporte humano por WhatsApp</li>
             <li><span class="lp-vs-mark">✓</span>Prazo de entrega na tela antes de pagar</li>
-            <li><span class="lp-vs-mark">✓</span><b>Creme rosa</b> — original garantido 🌸</li>
+            <li><span class="lp-vs-mark">✓</span><b>Caixa lacrada</b> com card de autenticidade<!--SEM-ROSA-0712--></li>
             <li><span class="lp-vs-mark">✓</span>Não chegou? Mandamos outra</li>
           </ul>
         </div>
@@ -3770,7 +3772,7 @@ html.bancada #cp-sticky-pop{display:none!important}
     <div class="lp-faq-list">
       <details class="lp-faq-item" open>
         <summary>Como sei que a pomada TKTX é original?<span class="lp-faq-mark">+</span></summary>
-        <div class="lp-faq-body">A TKTX <b>original tem o creme em cor ROSA</b> 🌸 dentro da bisnaga — esse é o jeito mais fácil de identificar autenticidade. Pomadas falsas geralmente vêm com creme branco, amarelado ou esverdeado. Toda caixa TKTX SC vem lacrada e acompanha card oficial com selo de autenticidade.</div>
+        <div class="lp-faq-body">Toda caixa TKTX SC vem <b>lacrada</b> e acompanha card oficial com selo de autenticidade. Na linha 75%, a cor do creme pode variar (marrom, branco, rosa ou rosa escuro).</div><!--SEM-ROSA-0712-->
       </details>
       <details class="lp-faq-item">
         <summary>Quanto tempo demora pra chegar?<span class="lp-faq-mark">+</span></summary>
@@ -4098,9 +4100,9 @@ html.bancada:not(.bnc-cart):not(.bnc-fin) #cp-sticky-bar{display:none !important
 
     <!-- CONFIANÇA: um único bloco contra o medo de golpe (vídeo = ação principal, provas = secundária) -->
     <div style="background:#f0fdf4;border:1.5px solid #16a34a44;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-      <div style="font-size:12.5px;color:#15803d;font-weight:700;line-height:1.4;text-align:center;margin-bottom:9px;">🛡️ Com receio de golpe? A gente quebra esse medo:</div>
+      <div style="font-size:12.5px;color:#15803d;font-weight:700;line-height:1.4;text-align:center;margin-bottom:9px;">😟 Medo de comprar pela internet? Normal.</div><!--VIDEO-MEDO-0712-->
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button onclick="abrirVideoPersonalizado('comprar')" style="flex:2;min-width:170px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;padding:11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'DM Sans';">🎥 Peça um vídeo com seu nome</button>
+<!--SEM-VIDEO-NOME-0712--><button type="button" class="vm-cta-cp" onclick="abrirVideoMedo('comprar')"><span class="vm-play" aria-hidden="true">▶</span>Veja em 30 s</button><!--VIDEO-MEDO-0712-->
         <button onclick="window.open('/provas','_blank')" style="flex:1;min-width:110px;background:#fff;color:#15803d;border:1px solid #16a34a55;border-radius:10px;padding:11px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans';">🛡️ Ver provas</button>
       </div>
     </div>
@@ -4891,7 +4893,7 @@ html.bancada #bancada-lp .bnc-volta:focus-visible,html.bancada #bancada-lp .bnc-
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem;">
       <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 8px;text-align:center;"><div style="font-size:20px;line-height:1;">🎯</div><div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:5px;">4 embalagens</div><div style="font-size:10px;color:#64748b;margin-top:2px;">o mesmo creme nas 4</div></div>
       <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 8px;text-align:center;"><div style="font-size:20px;line-height:1;">⏱️</div><div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:5px;">6–8 horas</div><div style="font-size:10px;color:#64748b;margin-top:2px;">de duração</div></div>
-      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 8px;text-align:center;"><div style="font-size:20px;line-height:1;">🌸</div><div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:5px;">Creme rosa</div><div style="font-size:10px;color:#64748b;margin-top:2px;">fácil aplicação e absorção</div></div>
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 8px;text-align:center;"><div style="font-size:20px;line-height:1;">🔒</div><div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:5px;">Caixa lacrada</div><div style="font-size:10px;color:#64748b;margin-top:2px;">com card de autenticidade</div><!--SEM-ROSA-0712--></div>
     </div>
 
     <!-- 💎 ESCASSEZ: esse é o preço de ASSINANTE, e você só pega 1x -->
@@ -5208,7 +5210,7 @@ html.bancada #bancada-lp .bnc-volta:focus-visible,html.bancada #bancada-lp .bnc-
             <span style="font-size:13px;color:#d8ccff;font-weight:700;">por pomada · qualquer quantidade</span>
           </div>
           <div id="bf-modelo-txt" style="font-size:13px;color:#fff;font-weight:800;margin-top:6px;line-height:1.4;">Modelo da promoção: <span style="color:#f5c242;">Gold 99% · tubo plástico</span></div>
-          <div style="font-size:11.5px;color:#b8b0d0;margin-top:2px;">Numb Gold 99% — o mesmo creme rosa, 6–8 h de duração.</div>
+          <div style="font-size:11.5px;color:#b8b0d0;margin-top:2px;">Numb Gold 99% — 6–8 h de duração.<!--SEM-ROSA-0712--></div>
         </div>
       </div>
     </div>
@@ -5623,6 +5625,7 @@ html.bancada #bancada-lp .bnc-volta:focus-visible,html.bancada #bancada-lp .bnc-
       <h2>🛡️ Provas de que somos<br>uma loja de verdade</h2>
       <p>A gente entende total sua preocupação — comprar online dá insegurança mesmo. Então aqui está a prova, sem enrolação. 👉 <b>Arraste as fotos e vídeos pro lado</b> pra ver tudo, e <b>toque numa foto pra ampliar</b>.</p>
     </div>
+    <div class="pv-prova"><div class="pv-prova-head"><div class="pv-num">▶</div><div class="pv-prova-tt">Medo de comprar? Veja em 30 segundos</div></div><video class="pv-video-medo" src="/video-medo-de-comprar.mp4" poster="/video-medo-de-comprar.jpg" controls playsinline preload="metadata" aria-label="Vídeo: medo de comprar? Veja em 30 segundos"></video></div><!--VIDEO-MEDO-0712-->
 
     <!-- FAIXA DE NÚMEROS -->
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.5rem;">
@@ -5655,23 +5658,17 @@ html.bancada #bancada-lp .bnc-volta:focus-visible,html.bancada #bancada-lp .bnc-
     <!-- PROVA 4 — Fotos do produto -->
     <div class="pv-prova">
       <div class="pv-prova-head"><div class="pv-num">4</div><div class="pv-prova-tt">O produto e a embalagem oficial</div></div>
-      <div class="pv-prova-tx">Fotos reais da pomada e da nossa <b>embalagem oficial TKTX SC</b> (com adesivo, card de autenticidade e o creme rosa original 🌸):</div>
+      <div class="pv-prova-tx">Fotos reais da pomada e da nossa <b>embalagem oficial TKTX SC</b> (com adesivo e card de autenticidade):<!--SEM-ROSA-0712--></div>
       <div class="pv-grid fotos" id="pv-fotos-grid"></div>
     </div>
 
-    <!-- PROVA 5 — Quer ver antes de fechar? Pede um vídeo (verdade: é a pedido) -->
-    <div class="pv-prova" style="border:2px solid #16a34a;background:linear-gradient(135deg,#f0fdf4,#ffffff);">
-      <div class="pv-prova-head"><div class="pv-num">★</div><div class="pv-prova-tt">Quer ver antes de fechar? É só pedir 🎥</div></div>
-      <div class="pv-prova-tx">Ficou com um pé atrás? <b>A gente grava um vídeo falando o SEU nome</b>, mostrando o produto, e manda no seu WhatsApp. Aí você vê que tem gente de verdade do outro lado e decide com calma. Sem compromisso. 🤝</div>
-      <button onclick="abrirVideoPersonalizado('provas')" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:800;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:10px;box-shadow:0 8px 20px rgba(22,163,74,0.25);">🎥 Quero um vídeo com o MEU nome</button>
-      <a href="https://tiktok.com/@tktxsc" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:12px;color:#2563eb;text-decoration:underline;margin-top:10px;">Quer ver mais? Vídeos no nosso TikTok (@tktxsc) desde 2023 ↗</a>
-    </div>
+    <div class="pv-prova" style="padding:12px 14px;"><a href="https://tiktok.com/@tktxsc" target="_blank" rel="noopener" style="display:block;text-align:center;font-size:12px;color:#2563eb;text-decoration:underline;margin-top:10px;">Quer ver mais? Vídeos no nosso TikTok (@tktxsc) desde 2023 ↗</a></div><!--SEM-VIDEO-NOME-0712-->
 
     <!-- FAQ ANTI-GOLPE -->
     <div class="pv-prova">
       <div class="pv-prova-head"><div class="pv-num">?</div><div class="pv-prova-tt">As perguntas que todo mundo faz</div></div>
       <details style="border-bottom:1px solid #f1f5f9;padding:10px 0;"><summary style="font-size:13.5px;font-weight:600;color:#0f172a;cursor:pointer;">E se eu pagar e não chegar?</summary><div style="font-size:13px;color:#475569;line-height:1.6;margin-top:8px;">Você não sai no prejuízo: se quiser, pode pedir um vídeo do produto antes de fechar. E se mesmo assim não chegar, <b>devolvemos seu dinheiro ou reenviamos</b>. Tudo com rastreio dos Correios.</div></details>
-      <details style="border-bottom:1px solid #f1f5f9;padding:10px 0;"><summary style="font-size:13.5px;font-weight:600;color:#0f172a;cursor:pointer;">Como sei que a TKTX é original?</summary><div style="font-size:13px;color:#475569;line-height:1.6;margin-top:8px;">A original tem o <b>creme cor de ROSA</b> 🌸 dentro da bisnaga e vem com card de autenticidade. Se ficar na dúvida, é só pedir um vídeo do produto antes de fechar.</div></details>
+      <details style="border-bottom:1px solid #f1f5f9;padding:10px 0;"><summary style="font-size:13.5px;font-weight:600;color:#0f172a;cursor:pointer;">Como sei que a TKTX é original?</summary><div style="font-size:13px;color:#475569;line-height:1.6;margin-top:8px;">A original vem em caixa lacrada, com card de autenticidade.<!--SEM-ROSA-0712--> Se ficar na dúvida, é só pedir um vídeo do produto antes de fechar.</div></details>
       <details style="border-bottom:1px solid #f1f5f9;padding:10px 0;"><summary style="font-size:13.5px;font-weight:600;color:#0f172a;cursor:pointer;">Quanto tempo pra chegar?</summary><div style="font-size:13px;color:#475569;line-height:1.6;margin-top:8px;">Postamos em até 2 dias úteis. Contando a postagem: Sul/Sudeste 3-6 dias úteis, Norte/Nordeste 6-11. O site mostra o prazo de cada frete (contado a partir da postagem) na hora de escolher, e você acompanha pelo rastreio o tempo todo.</div></details>
       <details style="padding:10px 0;"><summary style="font-size:13.5px;font-weight:600;color:#0f172a;cursor:pointer;">Por que Pix antecipado?</summary><div style="font-size:13px;color:#475569;line-height:1.6;margin-top:8px;">É como garantimos o preço e a reserva do seu pedido. E se quiser ficar mais seguro, é só <b>pedir um vídeo</b> do produto que a gente grava e manda antes de você fechar.</div></details>
     </div>
@@ -11664,7 +11661,7 @@ function umModeloLinha(m,prefix,disabled){
   return '<div id="'+prefix+'-um-modelo" style="'+off+'display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:left;">'+
     '<img src="'+m.foto+'" alt="'+m.nome+'" width="56" height="56" loading="lazy" onclick="verCaixaModelo(\''+m.id+'\')" style="cursor:zoom-in;pointer-events:auto;opacity:1;width:56px;height:56px;flex:0 0 56px;object-fit:contain;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f1f5f9);" onerror="this.style.display=\'none\';">'+
     '<div style="min-width:0;line-height:1.35;"><div style="font-size:14px;font-weight:800;color:'+m.cor+';">'+m.nome+'</div>'+
-    '<div style="font-size:12px;color:#64748b;margin-top:2px;">'+(m.semAlegacao?'TKTX original · tubo de '+m.tubo/*VERDE-0412: sem efeito e sem % (Anvisa)*/:((lidoDe(m)?'<b style="color:#0f172a;">'+lidoDe(m)+'</b> · ':'')+'🌸 creme rosa · ⏱️ 6 a 8 h · tubo de '+m.tubo+(m.tubo==='plástico'?' que não amassa':'')))+'</div>'+
+    '<div style="font-size:12px;color:#64748b;margin-top:2px;">'+(m.semAlegacao?'TKTX original · tubo de '+m.tubo/*VERDE-0412: sem efeito e sem % (Anvisa)*/:((lidoDe(m)?'<b style="color:#0f172a;">'+lidoDe(m)+'</b> · ':'')+'⏱️ 6 a 8 h · tubo de '/*SEM-ROSA-0712*/+m.tubo+(m.tubo==='plástico'?' que não amassa':'')))+'</div>'+
     (modeloSemEstoque(m.id)?semEstoqueNotaHtml('um-sem-est'):'')/*📦 SEM-ESTOQUE-0212*/+'<button type="button" onclick="verCaixaModelo(\''+m.id+'\')" style="pointer-events:auto;opacity:1;margin-top:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid '+m.bd+';background:'+m.bg+';color:'+m.cor+';font-size:13px;font-weight:800;cursor:pointer;">🔍 Ver a caixa que você recebe</button>'+   // VER-CAIXA-2611
     '</div></div>';
 }
@@ -11683,7 +11680,7 @@ function verCaixaModelo(id){
       '<div style="font-size:16px;font-weight:900;color:'+m.cor+';margin:6px 44px 10px;">Esta é a caixa que você recebe</div>'+
       '<img src="'+m.foto+'" alt="Caixa da '+m.nome+'" style="width:100%;height:auto;max-height:60vh;object-fit:contain;border-radius:12px;background:#fff;">'+
       '<div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:10px;">'+m.nome+'</div>'+
-      '<div style="font-size:13px;color:#475569;margin-top:4px;line-height:1.4;">'+(m.semAlegacao?'tubo de '+m.tubo/*VERDE-0412: sem % e sem "creme rosa" (não confirmado)*/:((lidoDe(m)?'<b>'+lidoDe(m)+'</b> · ':'')+'creme rosa · tubo de '+m.tubo))+'</div>'+
+      '<div style="font-size:13px;color:#475569;margin-top:4px;line-height:1.4;">'+(m.semAlegacao?'tubo de '+m.tubo/*VERDE-0412: sem % e sem "creme rosa" (não confirmado)*/:((lidoDe(m)?'<b>'+lidoDe(m)+'</b> · ':'')+'tubo de '+m.tubo))+'</div>'+((m.id==='gold'||m.id==='verde')?'<div style="font-size:12px;color:#64748b;margin-top:6px;line-height:1.4;">Linha 75%: a cor do creme pode variar (marrom, branco, rosa ou rosa escuro).</div>':'')/*SEM-ROSA-0712*/+
       (window.T0112?(function(){ try{ var s=seloVendidas(m.id); return s?'<div style="margin-top:6px;">'+s+'</div>':''; }catch(e){ return ''; } })():'')/*DESENHO-0112*/+
       '<button type="button" onclick="document.getElementById(\'ver-caixa-ov\').remove()" style="margin-top:14px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Entendi</button>'+
       '</div>';
@@ -11723,13 +11720,13 @@ function umModeloAplicar(){
     _umEsconde(q('a.lp-hero-modelos'));                                      // "ou ver os 4 modelos →"
     var img=q('#lpCarouselTrack .lp-slide img'), vid=q('.bnrv-wrap video.bnrv-video');
     var ph=q('#lpCarouselTrack .lp-slide .placeholder');
-    if(ph){ _umHtml(q('.lp-slide-eyebrow',ph),'TKTX ORIGINAL'); _umHtml(q('.lp-slide-title',ph),m.curto.toUpperCase()); _umHtml(q('.lp-slide-sub',ph),m.semAlegacao?('TKTX original · '+tubo)/*VERDE-0412*/:((lidoDe(m)?lidoDe(m)+' · ':'')+'Creme rosa · '+tubo)); _umHtml(q('.lp-slide-visual',ph),m.emoji); }
-    if(img) _umAttr(img,'alt',m.semAlegacao?('Pomada '+m.nome+' original')/*VERDE-0412*/:'Pomada TKTX original — creme rosa, 6 a 8 horas de efeito');
+    if(ph){ _umHtml(q('.lp-slide-eyebrow',ph),'TKTX ORIGINAL'); _umHtml(q('.lp-slide-title',ph),m.curto.toUpperCase()); _umHtml(q('.lp-slide-sub',ph),m.semAlegacao?('TKTX original · '+tubo)/*VERDE-0412*/:((lidoDe(m)?lidoDe(m)+' · ':'')+'TKTX original · '+tubo))/*SEM-ROSA-0712*/; _umHtml(q('.lp-slide-visual',ph),m.emoji); }
+    if(img) _umAttr(img,'alt',m.semAlegacao?('Pomada '+m.nome+' original')/*VERDE-0412*/:'Pomada TKTX original — 6 a 8 horas de efeito'/*SEM-ROSA-0712*/);
     var novo='/hero-'+m.id+'.png', pre=new Image();
     pre.onload=function(){
       try{
         if(window._umAplicado!==m.id) return;
-        if(img){ _umAttr(img,'src',novo); _umAttr(img,'alt',m.semAlegacao?(m.nome+', '+tubo)/*VERDE-0412*/:(m.nome+' — '+(lidoDe(m)?lidoDe(m)+', ':'')+'creme rosa, 6 a 8 horas de efeito')); }
+        if(img){ _umAttr(img,'src',novo); _umAttr(img,'alt',m.semAlegacao?(m.nome+', '+tubo)/*VERDE-0412*/:(m.nome+' — '+(lidoDe(m)?lidoDe(m)+', ':'')+'6 a 8 horas de efeito'/*SEM-ROSA-0712*/)); }
         if(vid){ _umAttr(vid,'data-poster',novo); if(vid.getAttribute('poster')) _umAttr(vid,'poster',novo); }
       }catch(e){}
       window._umCapaPronta=true; _umCapaSolta();
@@ -13115,7 +13112,7 @@ function renderDivisaoModelo(prefix,total,disabled){
     if(lidoDe(m)) h+='<div style="margin:5px 0 0;"><span style="display:inline-block;font-size:12px;font-weight:800;color:#0f172a;background:#fef3c7;border-radius:20px;padding:2px 8px;">'+lidoDe(m)+'</span></div>';   // LIDO-GOLD-2311
     if(empurrado){
       h+='<div style="display:flex;flex-direction:column;align-items:center;gap:3px;margin:5px 0 4px;">'+
-         '<span style="font-size:12px;font-weight:800;color:#be185d;background:#fdf2f8;border-radius:20px;padding:2px 8px;">🌸 creme rosa</span>'+
+         ''/*SEM-ROSA-0712*/+
          '<span style="font-size:12px;font-weight:800;color:#1d4ed8;background:#eff6ff;border-radius:20px;padding:2px 8px;">⏱️ dura 6 a 8 horas</span>'+
          '</div>';
     }
@@ -13178,7 +13175,7 @@ function renderDivisaoModelo(prefix,total,disabled){
     if(alvo) h+='<button type="button" class="div-todas" onclick="setDivisaoModelo(\''+prefix+'\',\''+alvo.id+'\','+((d[alvo.id]||0)+faltam)+','+total+',true)" style="width:100%;min-height:44px;margin-top:10px;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:11px;font-size:12.5px;font-weight:800;cursor:pointer;">completar as '+faltam+' que faltam com '+alvo.curto+'</button>';
   }
 
-  h+=(window.T0112?'<div style="font-size:12px;color:#64748b;text-align:center;margin-top:8px;line-height:1.35;">💰 Preço por unidade para '+total+' un no total do pedido</div>'/*MODELOS-0112: sem "mesmo preço"*/:'<div style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px;line-height:1.35;">⏱️ Mesma qualidade e duração '+(disp.length<pmNModelos()/*MODELOS-0112*/?'em todas':'nas 4')+' · mesmo preço</div>');
+  h+=(window.T0112?'<div style="font-size:12px;color:#64748b;text-align:center;margin-top:8px;line-height:1.35;">💰 Preço por unidade para '+total+' un no total do pedido</div>'/*MODELOS-0112: sem "mesmo preço"*/+(disp.some(function(x){ return x.id==='gold'||x.id==='verde'; })?'<div class="nota-cor-75" style="font-size:12px;color:#64748b;text-align:center;margin-top:4px;line-height:1.35;">Linha 75%: a cor do creme pode variar (marrom, branco, rosa ou rosa escuro).</div>':'')/*SEM-ROSA-0712*/:'<div style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px;line-height:1.35;">⏱️ Mesma qualidade e duração '+(disp.length<pmNModelos()/*MODELOS-0112*/?'em todas':'nas 4')+' · mesmo preço</div>');
   h+='</div>';
   return h;
 }
@@ -28091,6 +28088,39 @@ function provasFalarWhats(){
   const n=(typeof WPP!=='undefined'&&WPP)?WPP:'554792444477';
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');
 }
+// 🎬 VIDEO-MEDO-0712: "Medo de comprar?" → o vídeo de 31 s abre POR CIMA da página (não sai dela). Fecha no ✕, no Esc ou tocando fora.
+function abrirVideoMedo(origem){
+  try{ logAba('video-medo','modal-'+(origem||'site')); }catch(e){}
+  var antes=document.activeElement;
+  var old=document.getElementById('vm-ov'); if(old) old.remove();
+  var ov=document.createElement('div'); ov.id='vm-ov';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Vídeo: medo de comprar? Veja em 30 segundos');
+  ov.innerHTML='<div class="vm-box"><button type="button" class="vm-x" aria-label="Fechar vídeo">✕</button>'+
+    '<video src="/video-medo-de-comprar.mp4" poster="/video-medo-de-comprar.jpg" controls playsinline preload="auto"></video>'+
+    '<button type="button" class="vm-ir">Escolher minha pomada →</button></div>';
+  document.body.appendChild(ov);
+  var ovf=document.body.style.overflow; document.body.style.overflow='hidden';
+  var v=ov.querySelector('video');
+  function tecla(e){ if(e.key==='Escape'){ fechar(false); return; }
+    if(e.key==='Tab'){ var f=[].slice.call(ov.querySelectorAll('button,video')); var i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } } }
+  function fechar(ir){ try{ v.pause(); }catch(e){} ov.remove(); document.body.style.overflow=ovf; document.removeEventListener('keydown',tecla,true);
+    if(ir){ vmIrComprar(origem); } else { try{ if(antes&&antes.focus) antes.focus({preventScroll:true}); }catch(e){} } }
+  document.addEventListener('keydown',tecla,true);
+  ov.addEventListener('click',function(e){ if(e.target===ov) fechar(false); });
+  ov.querySelector('.vm-x').addEventListener('click',function(){ fechar(false); });
+  ov.querySelector('.vm-ir').addEventListener('click',function(){ try{ window._logAbaUltimo=null; logAba('video-medo-escolher','modal-'+(origem||'site')); }catch(e){} fechar(true); });
+  v.addEventListener('ended',function(){ ov.classList.add('vm-fim'); try{ ov.querySelector('.vm-ir').focus({preventScroll:true}); }catch(e){} });
+  try{ ov.querySelector('.vm-x').focus({preventScroll:true}); }catch(e){}
+  try{ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+}
+function vmIrComprar(origem){
+  var g=[].find.call(document.querySelectorAll('.modelos-grid'),function(x){ return x.offsetParent; });
+  if(g){ try{ g.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} return; }
+  var c=document.getElementById('lp-comprar');
+  if(c&&c.offsetParent){ try{ c.scrollIntoView({behavior:'smooth'}); }catch(e){} return; }
+  try{ window.location.href='/comprar'; }catch(e){}
+}
 // "Não me convenceu" → mostra o formulário do vídeo personalizado
 // 🎥 MODAL GLOBAL "vídeo com seu nome" — funciona em qualquer aba (Provas, Comprar, etc.)
 // Cliente preenche Nome + WhatsApp + Quantidade e cai no WhatsApp com a mensagem pronta.
@@ -30473,7 +30503,7 @@ function quizCalcular(){
 
     produtoDesc='TKTX original com '+((modoUmModelo()&&lidoDe(sugerido))?lidoDe(sugerido)+' e ':'')+'6 a 8 horas de efeito'+
       (sens>=2?' — dá conta de área sensível':(dur>=3?' — segura sessão longa':''))+
-      (modoUmModelo()?'. Creme rosa, tubo de '+sugerido.tubo+'.':'. Todas as embalagens têm o MESMO creme; escolhi a '+sugerido.curto+' porque é a que temos mais pronta pra enviar. Na hora do pedido você troca se quiser.');   // 🎯 UM-MODELO-1910
+      (modoUmModelo()?'. Tubo de '+sugerido.tubo+'.'/*SEM-ROSA-0712*/:'. Todas as embalagens têm o MESMO creme; escolhi a '+sugerido.curto+' porque é a que temos mais pronta pra enviar. Na hora do pedido você troca se quiser.');   // 🎯 UM-MODELO-1910
     if(sugerido.semAlegacao) produtoDesc='TKTX '+sugerido.curto+' original'+(modoUmModelo()?', tubo de '+sugerido.tubo+'.':'. Escolhi a '+sugerido.curto+' porque é a que temos mais pronta pra enviar. Na hora do pedido você troca se quiser.');   // VERDE-0412: sem efeito e sem % (Anvisa)
     else if(!modeloOcultoLoja('verde')) produtoDesc=produtoDesc.replace('Todas as embalagens têm o MESMO creme; escolhi','Escolhi');   // VERDE-0412: com a Verde à venda, "o mesmo creme" deixa de valer
 
@@ -30482,7 +30512,7 @@ function quizCalcular(){
     qtd=base+1;// SEMPRE +1 de reserva
   } else {
     // Tatuador
-    produtoDesc=modoUmModelo()?('TKTX original com '+(lidoDe(sugerido)?lidoDe(sugerido)+' e ':'')+'6 a 8 horas de efeito. Creme rosa, tubo de '+sugerido.tubo+'.'):'TKTX original com 6 a 8 horas de efeito. As 4 embalagens são o mesmo creme — sugeri a '+sugerido.curto+' por ter mais pronta entrega, mas você pode misturar os modelos no pedido.';   // 🎯 UM-MODELO-1910
+    produtoDesc=modoUmModelo()?('TKTX original com '+(lidoDe(sugerido)?lidoDe(sugerido)+' e ':'')+'6 a 8 horas de efeito. Tubo de '+sugerido.tubo+'.'/*SEM-ROSA-0712*/):'TKTX original com 6 a 8 horas de efeito. As 4 embalagens são o mesmo creme — sugeri a '+sugerido.curto+' por ter mais pronta entrega, mas você pode misturar os modelos no pedido.';   // 🎯 UM-MODELO-1910
     if(sugerido.semAlegacao) produtoDesc='TKTX '+sugerido.curto+' original'+(modoUmModelo()?', tubo de '+sugerido.tubo+'.':'. Sugeri a '+sugerido.curto+' por ter mais pronta entrega, mas você pode misturar os modelos no pedido.');   // VERDE-0412: sem efeito e sem % (Anvisa)
     else if(!modeloOcultoLoja('verde')) produtoDesc=produtoDesc.replace('As 4 embalagens são o mesmo creme — sugeri','Sugeri');   // VERDE-0412: com a Verde à venda, "o mesmo creme" deixa de valer
     
