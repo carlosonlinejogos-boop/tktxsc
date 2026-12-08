@@ -15759,20 +15759,16 @@ function dispararCarrinhoPlanos(){
 // A faixa vem do TOTAL de pomadas do pedido; cada unidade paga o preço do grupo do modelo dela (calcularPrecosDiv).
 // Mesmos valores em public.preco_faixas (base) e public.preco_faixas_99. A volta (index_volta) põe window.T0112_99=false.
 const FAIXAS_PRECO_BASE=[
-  {min:1, max:4,  precoUn:50.00, mensalUn:46.00, semestralUn:40.00, anualUn:35.00, assUn:35.00, label:'1-4 un', exemplo:4},
-  {min:5, max:9,  precoUn:45.00, mensalUn:41.00, semestralUn:37.00, anualUn:32.50, assUn:32.50, label:'5-9 un', exemplo:5},
-  {min:10,max:24, precoUn:35.00, mensalUn:33.00, semestralUn:31.00, anualUn:30.00, assUn:30.00, label:'10-24 un', exemplo:10},
-  {min:25,max:49, precoUn:32.50, mensalUn:31.00, semestralUn:29.00, anualUn:28.00, assUn:28.00, label:'25-49 un', exemplo:25},
-  // 🪜 ESCADA-26-2111 (ordem da empresa, 21/11/2026): piso de R$ 26 (Anual, 400 un ou mais) e SEMPRE um degrau entre os planos,
-  // para compensar virar assinante. Sem plano o piso é R$ 28; Mensal R$ 27,50; Semestral R$ 27; Anual R$ 26.
-  // Até 49 un nada mudou. Vale também para quem já é assinante. Mesmos valores em public.preco_faixas.
-  // (18/11/2026: o piso era R$ 23 no Anual com 600 un; custo da pomada subiu para R$ 18–20.)
-  // ATE199-SEMPRE-2511 (empresa 25/11: "subir os preços a partir de 200-300"): até 199 un o preço de sempre; a escada de piso 26 só do 200 em diante.
-  // TABELA-300-3011 (empresa 28–30/11): sempre desce a cada faixa e para em "300 ou mais"; Anual chega a R$ 25 (custo R$ 17).
-  {min:50,max:99, precoUn:30.00, mensalUn:30.00, semestralUn:30.00, anualUn:26.50, assUn:26.50, label:'50-99 un', exemplo:50},
-  {min:100,max:199, precoUn:29.50, mensalUn:29.50, semestralUn:29.50, anualUn:26.00, assUn:26.00, label:'100-199 un', exemplo:100},
-  {min:200,max:299, precoUn:29.00, mensalUn:29.00, semestralUn:29.00, anualUn:25.50, assUn:25.50, label:'200-299 un', exemplo:200},
-  {min:300,max:99999, precoUn:28.50, mensalUn:28.50, semestralUn:28.50, anualUn:25.00, assUn:25.00, label:'300+ un', exemplo:300}
+  // GOLD-IGUAL-VERDE-0812 (empresa 08/12: "Bota o preço da gold75% igual da verde 75%"): mesmos valores da FAIXAS_PRECO_VERDE; mesmos valores em public.preco_faixas.
+  // (antes: 1-4 50/35 · 5-9 45/32,50 · 10-24 35/30 · 25-49 32,50/28 · 50-99 30/26,50 · 100-199 29,50/26 · 200-299 29/25,50 · 300+ 28,50/25)
+  {min:1,max:4, precoUn:35.00, mensalUn:35.00, semestralUn:35.00, anualUn:29.75, assUn:29.75, label:'1-4 un', exemplo:4},
+  {min:5,max:9, precoUn:32.50, mensalUn:32.50, semestralUn:32.50, anualUn:27.63, assUn:27.63, label:'5-9 un', exemplo:5},
+  {min:10,max:24, precoUn:30.00, mensalUn:30.00, semestralUn:30.00, anualUn:25.50, assUn:25.50, label:'10-24 un', exemplo:10},
+  {min:25,max:49, precoUn:28.00, mensalUn:28.00, semestralUn:28.00, anualUn:23.80, assUn:23.80, label:'25-49 un', exemplo:25},
+  {min:50,max:99, precoUn:26.50, mensalUn:26.50, semestralUn:26.50, anualUn:22.53, assUn:22.53, label:'50-99 un', exemplo:50},
+  {min:100,max:199, precoUn:26.00, mensalUn:26.00, semestralUn:26.00, anualUn:22.10, assUn:22.10, label:'100-199 un', exemplo:100},
+  {min:200,max:299, precoUn:25.50, mensalUn:25.50, semestralUn:25.50, anualUn:21.68, assUn:21.68, label:'200-299 un', exemplo:200},
+  {min:300,max:99999, precoUn:25.00, mensalUn:25.00, semestralUn:25.00, anualUn:21.25, assUn:21.25, label:'300+ un', exemplo:300}
 ].map(function(f){ return window.T0112?Object.assign({},f,{mensalUn:f.precoUn,semestralUn:f.precoUn}):f; });
 const FAIXAS_PRECO_99=(window.T0112&&window.T0112_99!==false)?[
   {min:1,max:4, precoUn:60.00, mensalUn:60.00, semestralUn:60.00, anualUn:45.00, assUn:45.00, label:'1-4 un', exemplo:4},
