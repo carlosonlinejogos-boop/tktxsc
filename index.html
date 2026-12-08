@@ -17548,6 +17548,7 @@ function atualizaCpResumo(){
       if(cp.freteGratis){
         const fc=(cpFreteSel!==null&&cpFreteSel!==undefined)?document.getElementById('cp-frete-'+cpFreteSel):null;
         desc=fc?(parseFloat(fc.dataset.preco)||0):0;
+        window.CP_FRETE_CHEIO=desc; if(cp.freteMax) desc=Math.min(desc,cp.freteMax);   // ROLETA-0812
       // ⚠️ 03/08: estas chamadas esqueciam o 2º argumento (planoVigente). O total principal na L10380
       // usa o plano, então cupom, indicação e a barra flutuante calculavam sobre um preço DIFERENTE
       // do cobrado — resumo e botão divergiam até R$ 11 na mesma tela.
@@ -17556,11 +17557,14 @@ function atualizaCpResumo(){
         const baseProd=(usarPrecoAss?pp.totalAss:pp.totalNormal)+window.balmValorTotal(Number(window.cpBalmQtd||0))+window.gelValorTotal(Number(window.cpGelQtd||0))+window.sprayValorTotal(Number(window.cpSprayQtd||0));
         desc=baseProd*(Number(cp.valor)/100);
       } else if(cp.tipo==='valor_fixo'){ const _pp=calcularPrecos(cpQtd,planoVigente,divisaoModelo.cp/*MODELOS-0112*/); const _prod=(usarPrecoAss?_pp.totalAss:_pp.totalNormal)+window.balmValorTotal(Number(window.cpBalmQtd||0))+window.gelValorTotal(Number(window.cpGelQtd||0))+window.sprayValorTotal(Number(window.cpSprayQtd||0)); desc=Math.min(Number(cp.valor)||0,_prod); }
+      window.CP_CUPOM_FALTA=0;
+      if(cp.minimo){ const _pm=calcularPrecos(cpQtd,planoVigente,divisaoModelo.cp); const _bm=(usarPrecoAss?_pm.totalAss:_pm.totalNormal)+window.balmValorTotal(Number(window.cpBalmQtd||0))+window.gelValorTotal(Number(window.cpGelQtd||0))+window.sprayValorTotal(Number(window.cpSprayQtd||0));
+        if(_bm+0.009<cp.minimo){ window.CP_CUPOM_FALTA=cp.minimo-_bm; desc=0; } }   // ROLETA-0812: abaixo do mínimo o cupom fica guardado, sem desconto
       desc=Math.max(0,Math.min(desc,total));
       total-=desc; window.CP_CUPOM_DESC=desc;
       if(cupLine)cupLine.style.display='flex';
       if(cupCod)cupCod.textContent=cp.codigo;
-      if(cupVal)cupVal.textContent=cp.freteGratis?'Frete grátis':'– R$ '+desc.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+      if(cupVal)cupVal.textContent=window.CP_CUPOM_FALTA>0?('falta R$ '+window.CP_CUPOM_FALTA.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' para usar'):(cp.freteGratis&&!(cp.freteMax&&desc+0.009<(window.CP_FRETE_CHEIO||0)))?'Frete grátis':'– R$ '+desc/*ROLETA-0812*/.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     } else {
       if(cupLine)cupLine.style.display='none';
     }
@@ -18809,6 +18813,8 @@ async function finalizarPedido(){
       if(cp.freteGratis){ cupomFreteGratis=true; }
       else if(cp.tipo==='percentual'){ cupomDesc=(valorKit+valorBalm+valorGel+valorSpray)*(Number(cp.valor)/100); }
       else if(cp.tipo==='valor_fixo'){ cupomDesc=Math.min(Number(cp.valor)||0, valorKit+valorBalm+valorGel+valorSpray); }
+      if(cp.minimo&&(valorKit+valorBalm+valorGel+valorSpray)+0.009<cp.minimo){ cupomCodigo=null; cupomFreteGratis=false; cupomDesc=0; try{cpToast('⚠️ O cupom '+cp.codigo+' vale em compras acima de R$ '+cp.minimo+'. Ele não entrou neste pedido.','erro');}catch(e){} }   // ROLETA-0812
+      else if(cupomFreteGratis&&cp.freteMax&&(Number(valorFrete)||0)>cp.freteMax){ cupomFreteGratis=false; cupomDesc=cp.freteMax; }   // ROLETA-0812: frete grátis até o teto; acima paga só a diferença
     }
   }catch(e){console.warn('cupom checkout:',e);}
   // === INDICAÇÃO 5%/10% (sobre produtos, à prova de falha) ===
@@ -36470,6 +36476,13 @@ async function validarCupom(codigo,cpf){
   try{
     const cod=(codigo||'').trim().toUpperCase();
     if(!cod) return {valido:false,erro:'Digite um cupom.'};
+    if(/^RODA-/.test(cod)){   // ROLETA-0812: cupom da roleta — confere no servidor (vencido, usado, CPF)
+      const _r=await sb.rpc('roleta_cupom',{p_codigo:cod,p_cpf:(cpf||'').replace(/\D/g,'')||null}), _d=_r&&_r.data;
+      if(!_d||_r.error) return {valido:false,erro:'Não foi possível validar agora.',falha:true};
+      if(!_d.ok) return {valido:false,erro:_d.erro||'Cupom inválido ou inativo.',inativo:!!_d.inativo,usado:!!_d.usado};
+      const _p=_d.premio||{}, _fg=_p.tipo==='frete';
+      return {valido:true,codigo:cod,tipo:_fg?'frete_gratis':'valor_fixo',valor:Number(_p.valor)||0,freteGratis:_fg,minimo:Number(_p.minimo)||0,freteMax:_fg?(Number(_p.valor)||22):0,roleta:true};
+    }
     const {data,error}=await sb.from('cupons').select('*').eq('codigo',cod).eq('ativo',true).limit(1);
     if(error) return {valido:false,erro:'Não foi possível validar agora.',falha:true};   // CUPOM-CAMPO-0412: marcas (falha/inativo/usado) sem mudar as frases
     if(!data||!data.length) return {valido:false,erro:'Cupom inválido ou inativo.',inativo:true};
@@ -36503,8 +36516,8 @@ async function aplicarCupomCp(){
   showFb('⏳ Validando...','#64748b');
   const r=await validarCupom(cod,cpf);
   if(r.valido){
-    window.CP_CUPOM={codigo:r.codigo,tipo:r.tipo,valor:r.valor,freteGratis:r.freteGratis};
-    showFb('✅ Cupom <b>'+r.codigo+'</b> aplicado'+(r.freteGratis?' — frete grátis no envio econômico! 🚚':'!')+' <a onclick="removerCupomCp()" style="color:#dc2626;cursor:pointer;text-decoration:underline;margin-left:6px;white-space:nowrap;">✕ Remover</a>','#16a34a');
+    window.CP_CUPOM=Object.assign({codigo:r.codigo,tipo:r.tipo,valor:r.valor,freteGratis:r.freteGratis},r.roleta?{minimo:r.minimo||0,freteMax:r.freteMax||0}:{})/*ROLETA-0812*/;
+    showFb('✅ Cupom <b>'+r.codigo+'</b> aplicado'+(r.freteGratis?' — frete grátis no envio econômico! 🚚':'!')+(r.minimo?'<br><span style="color:#475569;">Vale em compras acima de R$ '+r.minimo+' (sem contar o frete)'+(r.freteMax?', frete até R$ '+r.freteMax:'')+'.</span>':'')/*ROLETA-0812*/+' <a onclick="removerCupomCp()" style="color:#dc2626;cursor:pointer;text-decoration:underline;margin-left:6px;white-space:nowrap;">✕ Remover</a>','#16a34a');
     if(r.freteGratis){ try{ const _b=cpFreteQuizIdx(); if(_b!==null) selFrete(_b); }catch(e){} }
   }else{
     window.CP_CUPOM=null;
@@ -38602,10 +38615,11 @@ async function fpAplicarCupom(){
   if(!cod.trim()){if(window.FP)window.FP.cupom=null;if(fb)fb.style.display='none';try{fpAtualizar();}catch(e){}return;}
   showFb('⏳ Validando...','#64748b');
   const r=await validarCupom(cod,cpf);
+  if(r.valido&&r.roleta){ window.FP.cupom=null; showFb('⚠️ Cupom da roleta: use na página Comprar do site.','#dc2626'); try{fpAtualizar();}catch(e){} return; }   // ROLETA-0812
   if(r.valido){
     window.FP.cupom={codigo:r.codigo,tipo:r.tipo,valor:r.valor,freteGratis:r.freteGratis};
     if(r.freteGratis){ try{ let jet=null,melhor=null,menor=Infinity; document.querySelectorAll('[id^="fp-frete-"]').forEach(el=>{ if(el.id==='fp-frete-area') return; const pr=parseFloat(el.dataset.preco); if(isNaN(pr)) return; if(!jet && (el.textContent||'').toLowerCase().includes('jet')) jet=el; if(pr<menor){menor=pr;melhor=el;} }); const alvo=jet||melhor; if(alvo) alvo.click(); }catch(e){} }
-    showFb('✅ Cupom <b>'+r.codigo+'</b> aplicado'+(r.freteGratis?' — frete grátis no envio econômico! 🚚':'!')+' <a onclick="fpRemoverCupom()" style="color:#dc2626;cursor:pointer;text-decoration:underline;margin-left:6px;white-space:nowrap;">✕ Remover</a>','#16a34a');
+    showFb('✅ Cupom <b>'+r.codigo+'</b> aplicado'+(r.freteGratis?' — frete grátis no envio econômico! 🚚':'!')+(r.minimo?'<br><span style="color:#475569;">Vale em compras acima de R$ '+r.minimo+' (sem contar o frete)'+(r.freteMax?', frete até R$ '+r.freteMax:'')+'.</span>':'')/*ROLETA-0812*/+' <a onclick="fpRemoverCupom()" style="color:#dc2626;cursor:pointer;text-decoration:underline;margin-left:6px;white-space:nowrap;">✕ Remover</a>','#16a34a');
   }else{
     window.FP.cupom=null;
     showFb('⚠️ '+(r.erro||'Cupom inválido.'),'#dc2626');
@@ -48796,6 +48810,171 @@ window.rvFinalizar=async function(){
 })();
 
 </script>
+
+<!-- ROLETA-0812: roleta de desconto (empresa 08/12 "Vamos testar pode botar"). O SERVIDOR sorteia (rpc roleta_girar); a roda só gira até a
+     fatia que ele mandou. Cupom RODA- vale 24 h, 1 por aparelho e por CPF, com compra mínima (sem frete). Liga/desliga: site_config roleta_ativa. -->
+<style>
+#rl-camada{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.78)}
+#rl-camada[hidden],#rl-pilula[hidden],.rl-btn[hidden],.rl-sub[hidden]{display:none!important}
+.rl-card{position:relative;background:#fff;border-radius:20px;max-width:400px;width:100%;max-height:calc(100vh - 28px);overflow:auto;padding:18px 18px 16px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45);font-family:inherit}
+.rl-card h2{font-size:21px;line-height:1.2;font-weight:900;color:#0f172a;margin:4px 40px 4px}
+.rl-sub{font-size:14px;color:#475569;margin:0 0 10px;line-height:1.35}
+.rl-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:22px;background:#f1f5f9;color:#0f172a;font-size:20px;font-weight:900;cursor:pointer}
+.rl-roda{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:6px auto 8px}
+.rl-disco{width:100%;height:100%;display:block;transition:transform 4.5s cubic-bezier(.12,.8,.18,1)}
+.rl-seta{position:absolute;top:-6px;left:50%;width:34px;height:42px;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.rl-miolo{position:absolute;top:50%;left:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#0f172a;border:4px solid #f59e0b;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:12px;letter-spacing:.5px}
+.rl-btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin-top:8px}
+.rl-girar{background:#f59e0b;color:#0f172a;box-shadow:0 6px 0 #b45309}
+.rl-girar[aria-disabled=true]{opacity:.7;cursor:wait}
+.rl-usar{background:#16a34a;color:#fff}
+.rl-res{min-height:4px}
+.rl-ganhou{font-size:18px;color:#0f172a;margin:4px 0 8px;line-height:1.3}
+.rl-cod{display:inline-flex;flex-direction:column;gap:2px;border:2px dashed #1d4ed8;border-radius:12px;padding:6px 16px;margin:0 0 8px;background:#eff6ff}
+.rl-cod span{font-size:12px;color:#475569}.rl-cod strong{font-size:22px;letter-spacing:2px;color:#1d4ed8}
+.rl-vale{font-size:13.5px;color:#334155;margin:0 0 4px;line-height:1.4}
+.rl-erro{font-size:14px;color:#b91c1c;margin:6px 0 0}
+.rl-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#rl-pilula{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:9990;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
+@media(min-width:900px){#rl-pilula{bottom:24px}}
+.rl-confete{position:fixed;inset:0;pointer-events:none;z-index:100001;overflow:hidden}
+.rl-confete i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:rlCai 2.6s linear forwards}
+@keyframes rlCai{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.rl-disco{transition:none}.rl-confete{display:none}}
+</style>
+<script>
+(function(){
+  'use strict';
+  var ORDEM=['frete','r20','frete','r40','frete','r20','r80','frete','r20','r150'];   // 10 fatias, sentido do relógio a partir do topo
+  var PREMIOS={frete:{t:'FRETE',t2:'GRÁTIS',m:50},r20:{t:'R$ 20',t2:'OFF',m:100},r40:{t:'R$ 40',t2:'OFF',m:250},r80:{t:'R$ 80',t2:'OFF',m:500},r150:{t:'R$ 150',t2:'OFF',m:1000}};
+  var CORES=[['#1d4ed8','#fff','#dbeafe'],['#f59e0b','#0f172a','#0f172a'],['#0f172a','#fbbf24','#e2e8f0'],['#ffffff','#1d4ed8','#334155']];
+  var POUCO=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var el={}, angulo=0, girando=false, fim=false, focoAntes=null, ATIVA=false;
+  function ler(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function por(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function reais(v){ v=Number(v)||0; return 'R$ '+(v%1?v.toFixed(2).replace('.',','):v.toLocaleString('pt-BR')); }
+  function aparelho(){ var d=null; try{ d=localStorage.getItem('tk_aparelho'); }catch(e){}
+    if(!d){ try{ d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():''; }catch(e){ d=''; } if(!d) d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+      try{ localStorage.setItem('tk_aparelho',d); }catch(e){} }
+    return d; }
+  function cupom(){ var c=ler('tk_roleta_cupom'); return (c&&c.codigo&&Date.parse(c.expira_em)>Date.now())?c:null; }
+  function nomePremio(c){ return c.tipo==='frete'?'Frete grátis':reais(c.valor)+' de desconto'; }
+  function quando(iso){ var d=new Date(iso), h=new Date(), a=new Date(); a.setDate(h.getDate()+1);
+    var hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    return (d.toDateString()===h.toDateString()?'hoje':(d.toDateString()===a.toDateString()?'amanhã':d.toLocaleDateString('pt-BR')))+' às '+hm; }
+  function paginaVenda(){ var ok=false; ['page-landing','page-comprar'].forEach(function(i){ var p=document.getElementById(i); if(p&&p.style.display!=='none'&&p.offsetParent!==null) ok=true; });
+    return ok&&!/\/(admin|painel|revendedor|vendedor)/i.test(location.pathname); }
+  function naCompra(){ var p=document.getElementById('page-comprar'); return !!(p&&p.offsetParent!==null); }
+
+  function ponto(a,r){ var t=a*Math.PI/180; return (r*Math.sin(t)).toFixed(2)+' '+(-r*Math.cos(t)).toFixed(2); }
+  function svg(){ var R=150, n=ORDEM.length, passo=360/n, h='<circle r="159" fill="#0f172a"/>';
+    ORDEM.forEach(function(id,i){ var p=PREMIOS[id], c=CORES[i%4], a=i*passo;
+      h+='<path d="M0 0L'+ponto(a-passo/2,R)+'A'+R+' '+R+' 0 0 1 '+ponto(a+passo/2,R)+'Z" fill="'+c[0]+'"/>'+
+        '<g transform="rotate('+a+')"><text y="-118" text-anchor="middle" font-size="17" font-weight="900" fill="'+c[1]+'">'+p.t+'</text>'+
+        '<text y="-100" text-anchor="middle" font-size="13" font-weight="900" fill="'+c[1]+'">'+p.t2+'</text>'+
+        '<text y="-82" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+c[2]+'">acima de</text>'+
+        '<text y="-70" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+c[2]+'">R$ '+p.m.toLocaleString('pt-BR')+'</text></g>'; });
+    for(var k=0;k<20;k++){ var q=ponto(k*18,154.5).split(' '); h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="'+(k%2?'#fff':'#f59e0b')+'"/>'; }
+    return '<svg class="rl-disco" id="rl-disco" viewBox="-160 -160 320 320" aria-hidden="true">'+h+'</svg>'; }
+
+  function montar(){
+    if(el.camada) return;
+    var c=el.camada=document.createElement('div'); c.id='rl-camada'; c.hidden=true;
+    c.innerHTML='<div class="rl-card" role="dialog" aria-modal="true" aria-labelledby="rl-tit" aria-describedby="rl-sub">'+
+      '<button type="button" class="rl-x" data-rl="fechar" aria-label="Fechar a roleta">✕</button>'+
+      '<h2 id="rl-tit">Gire a roleta e ganhe um prêmio</h2>'+
+      '<p class="rl-sub" id="rl-sub">Uma vez por pessoa. O prêmio vale por <b>24 horas</b>.</p>'+
+      '<div class="rl-roda">'+svg()+'<svg class="rl-seta" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 47 L5 17 A16 16 0 1 1 35 17 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="15" r="5" fill="#0f172a"/></svg>'+
+      '<div class="rl-miolo" aria-hidden="true">TKTX</div>'+
+      '<p class="rl-so-leitor">Prêmios: frete grátis em compras acima de R$ 50; R$ 20 de desconto acima de R$ 100; R$ 40 acima de R$ 250; R$ 80 acima de R$ 500; R$ 150 acima de R$ 1.000.</p></div>'+
+      '<div class="rl-res" id="rl-res" aria-live="polite"></div>'+
+      '<button type="button" class="rl-btn rl-girar" data-rl="girar">Girar a roleta</button>'+
+      '<button type="button" class="rl-btn rl-usar" data-rl="usar" hidden>Usar agora</button></div>';
+    document.body.appendChild(c);
+    el.card=c.firstChild; el.disco=c.querySelector('#rl-disco'); el.res=c.querySelector('#rl-res'); el.tit=c.querySelector('#rl-tit'); el.sub=c.querySelector('#rl-sub');
+    el.girar=c.querySelector('[data-rl=girar]'); el.usar=c.querySelector('[data-rl=usar]');
+    c.addEventListener('click',function(e){ if(e.target===c){ fechar(); return; } var b=e.target.closest('[data-rl]'); if(!b) return;
+      var a=b.getAttribute('data-rl'); if(a==='fechar') fechar(); else if(a==='girar') girar(); else usar(); });
+    document.addEventListener('keydown',function(e){ if(c.hidden) return;
+      if(e.key==='Escape'){ e.preventDefault(); fechar(); return; }
+      if(e.key!=='Tab') return;
+      var f=[].filter.call(el.card.querySelectorAll('button'),function(x){ return !x.hidden; }), a=f[0], z=f[f.length-1], at=document.activeElement;
+      if(!el.card.contains(at)){ e.preventDefault(); a.focus(); } else if(e.shiftKey&&at===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&at===z){ e.preventDefault(); a.focus(); } },true);
+  }
+  function abrir(){ montar(); if(!el.camada.hidden) return; focoAntes=document.activeElement; el.camada.hidden=false; pilula();
+    var c=cupom(); if(c&&!fim) mostrar(c,true);
+    try{ logAba('roleta','abrir'); }catch(e){}
+    setTimeout(function(){ var b=el.girar.hidden?el.usar:el.girar; b.focus({preventScroll:true}); },60); }
+  function fechar(){ if(!el.camada||el.camada.hidden) return; if(!fim&&!girando) por('tk_roleta_fechou',1); el.camada.hidden=true; pilula();
+    if(focoAntes&&focoAntes.focus&&document.contains(focoAntes)) try{ focoAntes.focus({preventScroll:true}); }catch(e){} }
+  function aplicar(){ var c=cupom(); if(!c) return; por('tktx_cupom',{cod:c.codigo,ts:Date.now()});
+    var i=document.getElementById('cp-cupom-input');
+    if(i&&naCompra()&&typeof aplicarCupomCp==='function'&&!(window.CP_CUPOM&&window.CP_CUPOM.codigo===c.codigo)){ i.value=c.codigo; try{ aplicarCupomCp(); }catch(e){} } }
+  function usar(){ fechar(); aplicar(); try{ logAba('roleta','usar'); }catch(e){}
+    if(!naCompra()){ var g=document.querySelector('#lp-comprar'); if(g&&g.offsetParent!==null) g.scrollIntoView({behavior:POUCO?'auto':'smooth'}); else location.href='/comprar'; } }
+
+  function girar(){
+    if(girando||fim) return; girando=true;
+    el.girar.setAttribute('aria-disabled','true'); el.girar.textContent='Girando…'; el.res.innerHTML='';
+    try{ logAba('roleta','girar'); }catch(e){}
+    sb.rpc('roleta_girar',{p_dispositivo:aparelho()}).then(function(r){
+      var d=r&&r.data; if(!d||r.error) throw new Error('rede');
+      if(d.desligada||d.limite||!d.premio){ return aviso('A roleta está pausada','Agora não tem roleta. Volte outro dia!'); }
+      var p=d.premio, lug=[]; ORDEM.forEach(function(id,i){ if(id===p.id) lug.push(i); });
+      var k=lug.length?lug[Math.floor(Math.random()*lug.length)]:0;
+      rodar(k,function(){ chegou(p,!!d.ja_girou); });
+    }).catch(function(){ girando=false; el.girar.removeAttribute('aria-disabled'); el.girar.textContent='Girar a roleta';
+      el.res.innerHTML='<p class="rl-erro">Não deu certo agora. Tente de novo.</p>'; });
+  }
+  function rodar(k,pronto){ var n=ORDEM.length, passo=360/n, dur=POUCO?0:4500;
+    var alvo=-k*passo+(Math.random()*passo*.5-passo*.25), atual=((angulo%360)+360)%360;
+    angulo+=((alvo-atual)%360+360)%360+(dur?360*6:0);
+    el.disco.style.transform='rotate('+angulo.toFixed(2)+'deg)';
+    setTimeout(pronto,dur?dur+150:0); }
+  function chegou(p,ja){ girando=false;
+    var c={id:p.id,tipo:p.tipo,valor:Number(p.valor),minimo:Number(p.minimo),codigo:String(p.codigo||''),expira_em:p.expira_em};
+    por('tk_roleta_giro',1);
+    if(!(Date.parse(c.expira_em)>Date.now())) return aviso('Você já girou a roleta','O seu prêmio já venceu. Mas a loja continua com frete rápido e caixa lacrada!');
+    por('tk_roleta_cupom',c); aplicar(); mostrar(c,ja); if(!ja) confete(); pilula(); }
+  function mostrar(c,ja){ fim=true;
+    el.tit.textContent=ja?'Seu prêmio da roleta':'Parabéns! 🎉'; el.sub.hidden=true;
+    el.res.innerHTML='<p class="rl-ganhou">'+(ja?'Seu prêmio:':'Você ganhou')+' <b>'+esc(nomePremio(c))+'</b>'+(c.tipo==='frete'?' <span style="font-size:14px;color:#475569;">(envio mais barato, até R$ 22)</span>':'')+'</p>'+
+      '<p class="rl-cod"><span>Seu cupom</span><strong>'+esc(c.codigo)+'</strong></p>'+
+      '<p class="rl-vale">Vale até <b>'+esc(quando(c.expira_em))+'</b> em compras acima de <b>'+reais(c.minimo)+'</b> (sem contar o frete).</p>'+
+      '<p class="rl-vale">O cupom entra sozinho no seu pedido.</p>';
+    el.girar.hidden=true; el.usar.hidden=false; el.usar.textContent='Usar agora';
+    if(!el.camada.hidden) el.usar.focus({preventScroll:true}); }
+  function aviso(t,x){ girando=false; fim=true; por('tk_roleta_giro',1); el.tit.textContent=t; el.sub.hidden=true;
+    el.res.innerHTML='<p class="rl-vale">'+esc(x)+'</p>'; el.girar.hidden=true; el.usar.hidden=false; el.usar.textContent='Ver as pomadas';
+    if(!el.camada.hidden) el.usar.focus({preventScroll:true}); pilula(); }
+  function confete(){ if(POUCO) return; var c=document.createElement('div'), cs=['#f59e0b','#1d4ed8','#16a34a','#0f172a','#fbbf24']; c.className='rl-confete';
+    for(var i=0;i<40;i++){ var x=document.createElement('i'); x.style.left=Math.random()*100+'%'; x.style.background=cs[i%5]; x.style.animationDelay=Math.random()*.6+'s'; x.style.animationDuration=(1.8+Math.random()*1.4)+'s'; c.appendChild(x); }
+    document.body.appendChild(c); setTimeout(function(){ c.remove(); },4300); }
+
+  var relogio=0;
+  function pilula(){ var p=el.pilula; if(!p) return; var c=cupom();
+    var mostra=paginaVenda()&&(!el.camada||el.camada.hidden)&&(c||(ATIVA&&!ler('tk_roleta_giro')&&ler('tk_roleta_fechou')));
+    p.hidden=!mostra;
+    if(c){ var ms=Date.parse(c.expira_em)-Date.now(), h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
+      p.innerHTML='<span aria-hidden="true">🎟️</span> '+esc(c.tipo==='frete'?'Frete grátis':reais(c.valor)+' OFF')+' · '+h+'h'+(m<10?'0':'')+m;
+      p.setAttribute('aria-label','Seu prêmio da roleta: '+nomePremio(c)+'. Vale por mais '+h+' horas e '+m+' minutos. Abrir.'); }
+    else { p.innerHTML='<span aria-hidden="true">🎁</span> Roleta'; p.setAttribute('aria-label','Roleta de prêmios: abrir'); } }
+  function iniciar(){
+    if(window.__rlIniciou) return; window.__rlIniciou=1;
+    var p=el.pilula=document.createElement('button'); p.type='button'; p.id='rl-pilula'; p.hidden=true; p.addEventListener('click',abrir); document.body.appendChild(p);
+    setInterval(function(){ pilula(); aplicar(); },3000); pilula();
+    var forcar=/[?&]roleta=1/.test(location.search);
+    try{ sb.rpc('roleta_status').then(function(r){ ATIVA=!!(r&&r.data===true); pilula();
+      if(!ATIVA&&!forcar) return;
+      setTimeout(function(){ if(forcar||(!ler('tk_roleta_giro')&&!ler('tk_roleta_fechou')&&!cupom()&&paginaVenda()&&!document.querySelector('[role=dialog]:not([hidden]),[aria-modal=true]:not([hidden])'))) abrir(); }, forcar?300:7000);
+    }).catch(function(){}); }catch(e){}
+  }
+  window.abrirRoleta=abrir;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
+})();
+</script>
+<!-- /ROLETA-0812 -->
 
 </body>
 </html>
