@@ -15785,14 +15785,15 @@ const FAIXAS_PRECO_99=(window.T0112&&window.T0112_99!==false)?[
 // desconto em cada kit"; tabela aprovada: "Tudo certo pode fazer"). Grupo "verde" = Verde 75%. Mensal/Semestral = sem plano (só existe o
 // Anual). A faixa vem do TOTAL de pomadas do pedido (como nas outras). Mesmos valores em public.preco_faixas_verde.
 const FAIXAS_PRECO_VERDE=[
-  {min:1,max:4, precoUn:35.00, mensalUn:35.00, semestralUn:35.00, anualUn:29.75, assUn:29.75, label:'1-4 un', exemplo:4},
-  {min:5,max:9, precoUn:32.50, mensalUn:32.50, semestralUn:32.50, anualUn:27.63, assUn:27.63, label:'5-9 un', exemplo:5},
-  {min:10,max:24, precoUn:30.00, mensalUn:30.00, semestralUn:30.00, anualUn:25.50, assUn:25.50, label:'10-24 un', exemplo:10},
-  {min:25,max:49, precoUn:28.00, mensalUn:28.00, semestralUn:28.00, anualUn:23.80, assUn:23.80, label:'25-49 un', exemplo:25},
-  {min:50,max:99, precoUn:26.50, mensalUn:26.50, semestralUn:26.50, anualUn:22.53, assUn:22.53, label:'50-99 un', exemplo:50},
-  {min:100,max:199, precoUn:26.00, mensalUn:26.00, semestralUn:26.00, anualUn:22.10, assUn:22.10, label:'100-199 un', exemplo:100},
-  {min:200,max:299, precoUn:25.50, mensalUn:25.50, semestralUn:25.50, anualUn:21.68, assUn:21.68, label:'200-299 un', exemplo:200},
-  {min:300,max:99999, precoUn:25.00, mensalUn:25.00, semestralUn:25.00, anualUn:21.25, assUn:21.25, label:'300+ un', exemplo:300}
+  // VERDE-MENOS5-0912 (empresa 09/12): R$ 5 a menos em todas as faixas (antes 35 · 32,50 · 30 · 28 · 26,50 · 26 · 25,50 · 25). Mesmos valores em public.preco_faixas_verde.
+  {min:1,max:4, precoUn:30.00, mensalUn:30.00, semestralUn:30.00, anualUn:25.50, assUn:25.50, label:'1-4 un', exemplo:4},
+  {min:5,max:9, precoUn:27.50, mensalUn:27.50, semestralUn:27.50, anualUn:23.38, assUn:23.38, label:'5-9 un', exemplo:5},
+  {min:10,max:24, precoUn:25.00, mensalUn:25.00, semestralUn:25.00, anualUn:21.25, assUn:21.25, label:'10-24 un', exemplo:10},
+  {min:25,max:49, precoUn:23.00, mensalUn:23.00, semestralUn:23.00, anualUn:19.55, assUn:19.55, label:'25-49 un', exemplo:25},
+  {min:50,max:99, precoUn:21.50, mensalUn:21.50, semestralUn:21.50, anualUn:18.28, assUn:18.28, label:'50-99 un', exemplo:50},
+  {min:100,max:199, precoUn:21.00, mensalUn:21.00, semestralUn:21.00, anualUn:17.85, assUn:17.85, label:'100-199 un', exemplo:100},
+  {min:200,max:299, precoUn:20.50, mensalUn:20.50, semestralUn:20.50, anualUn:17.43, assUn:17.43, label:'200-299 un', exemplo:200},
+  {min:300,max:99999, precoUn:20.00, mensalUn:20.00, semestralUn:20.00, anualUn:17.00, assUn:17.00, label:'300+ un', exemplo:300}
 ];
 const FAIXAS_PRECO=FAIXAS_PRECO_BASE;   // MODELOS-0112: o nome antigo = tabela do Gold Alumínio (os usos antigos continuam certos para o gold)
 // Acha a faixa de uma quantidade
