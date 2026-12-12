@@ -16620,7 +16620,7 @@ function vz12Virou(){ try{ if(window.T0112) return false; if(Date.now()<Date.par
 // do GRUPO do modelo dela nessa faixa. Antes de 01/12 as 2 tabelas são a mesma (FAIXAS_PRECO_99 === FAIXAS_PRECO_BASE), então
 // qualquer divisão dá exatamente o calcularPrecos(qtd,plano) de hoje.
 const GRUPO_MODELO={gold:'base',gold99:'99',numbgold:'99',numb:'99',black:'99',verde:'verde'/*VERDE-0412*/,gold55:'g55'/*GOLD55-1012*/};
-var LINHAS_ORDEM=['base','verde','g55','99'];   /*GOLD55-1012: a Gold 55% entre a Verde e a Linha 99%*/   // VERDE-0412: a ordem das linhas e das abas (Gold 75% · Verde 75% · Linha 99%)
+var LINHAS_ORDEM=['g55','verde','base','99'];   /*ORDEM-1212 (empresa 12/12): Gold 55% · Verde 75% · Gold 75% · Linha 99%, sempre nesta ordem*/   // VERDE-0412: a ordem das linhas e das abas (Gold 75% · Verde 75% · Linha 99%)
 function grupoDe(id){ const g=GRUPO_MODELO[id]; return (g==='99'||g==='verde'||g==='g55'/*GOLD55-1012*/)?g:'base'; }   // VERDE-0412: + o grupo verde
 function faixasDoGrupo(g){ return (g==='99')?FAIXAS_PRECO_99:(g==='verde')?FAIXAS_PRECO_VERDE:(g==='g55')?FAIXAS_PRECO_G55/*GOLD55-1012*/:FAIXAS_PRECO_BASE; }   // VERDE-0412
 function faixaDoGrupo(g,q){ const F=faixasDoGrupo(g); q=Math.max(1,parseInt(q)||1); return F.find(function(f){ return q>=f.min&&q<=f.max; })||F[F.length-1]; }   // VERDE-0412
