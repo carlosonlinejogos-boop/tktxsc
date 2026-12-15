@@ -50633,7 +50633,8 @@ window.rvFinalizar=async function(){
     return d; }
   function cupom(){ var c=ler('tk_roleta_cupom'); return (c&&c.codigo&&Date.parse(c.expira_em)>Date.now())?c:null; }
   function ehBrinde(c){ return !!(c&&c.tipo==='brinde'); }
-  function nomePremio(c){ return ehBrinde(c)?('+'+(Number(c.valor)||0)+' TKTX de brinde'):(c.tipo==='frete'?'Frete grátis':reais(c.valor)+' de desconto'); }
+  function gratis(n){ n=Number(n)||0; return n===1?'1 pomada grátis':'até '+n+' pomadas grátis'; }
+  function nomePremio(c){ return ehBrinde(c)?gratis(c.valor):(c.tipo==='frete'?'Frete grátis':reais(c.valor)+' de desconto'); }
   function quando(iso){ var d=new Date(iso), h=new Date(), a=new Date(); a.setDate(h.getDate()+1);
     var hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     return (d.toDateString()===h.toDateString()?'hoje':(d.toDateString()===a.toDateString()?'amanhã':d.toLocaleDateString('pt-BR')))+' às '+hm; }
@@ -50642,7 +50643,9 @@ window.rvFinalizar=async function(){
   function naCompra(){ var p=document.getElementById('page-comprar'); return !!(p&&p.offsetParent!==null); }
   // CONSERTO C 13/12: a mesma pessoa não recebe as duas roletas. Com conta salva neste aparelho (ou dentro da conta) a do visitante não abre sozinha.
   function temConta(){ try{ if(typeof CU!=='undefined'&&CU&&CU.session_token) return true; var s=JSON.parse(localStorage.getItem('tktxsc_sess')||'null'); return !!(s&&(s.token||s.session||s.admin)); }catch(e){ return false; } }
-  function regra(){ var p=CFG.passo; return 'A cada '+(p===1?'pomada':p+' pomadas')+' a mais no pedido, vai 1 de brinde.'; }
+  function regra(n){ var p=CFG.passo, pp=(p===1?'1 pomada':p+' pomadas'); n=Number(n)||1;
+    return n===1?('Como pegar: coloque '+pp+' a mais no seu pedido e 1 vem grátis. É 1 grátis, uma vez só.')
+                :('Como pegar: coloque '+pp+' a mais no seu pedido e 1 vem grátis. Mais '+p+', vem outra. O máximo é '+n+' grátis.'); }
 
   function ponto(a,r){ var t=a*Math.PI/180; return (r*Math.sin(t)).toFixed(2)+' '+(-r*Math.cos(t)).toFixed(2); }
   function svg(){ var R=150, n=ORDEM.length, passo=360/n, h='<circle r="159" fill="#0f172a"/>';
@@ -50658,11 +50661,11 @@ window.rvFinalizar=async function(){
     var c=el.camada=document.createElement('div'); c.id='rl-camada'; c.hidden=true;
     c.innerHTML='<div class="rl-card" role="dialog" aria-modal="true" aria-labelledby="rl-tit" aria-describedby="rl-sub">'+
       '<button type="button" class="rl-x" data-rl="fechar" aria-label="Fechar a roleta">✕</button>'+
-      '<h2 id="rl-tit">Gire a roleta e ganhe TKTX de brinde</h2>'+
+      '<h2 id="rl-tit">Gire a roleta e ganhe pomada grátis</h2>'+
       '<p class="rl-sub" id="rl-sub">O prêmio vale por <b>24 horas</b>.</p>'+
       '<div class="rl-roda">'+svg()+'<svg class="rl-seta" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 47 L5 17 A16 16 0 1 1 35 17 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="15" r="5" fill="#0f172a"/></svg>'+
       '<div class="rl-miolo" aria-hidden="true">TKTX</div>'+
-      '<p class="rl-so-leitor">Prêmios: +1 TKTX, +2 TKTX, +3 TKTX, +5 TKTX ou +10 TKTX de brinde.</p></div>'+
+      '<p class="rl-so-leitor">Prêmios: 1, 2, 3, 5 ou 10 pomadas TKTX grátis.</p></div>'+
       '<div class="rl-res" id="rl-res" aria-live="polite"></div>'+
       '<button type="button" class="rl-btn rl-girar" data-rl="girar">Girar a roleta</button>'+
       '<button type="button" class="rl-btn rl-usar" data-rl="usar" hidden>Usar agora</button></div>';
@@ -50716,8 +50719,8 @@ window.rvFinalizar=async function(){
   function mostrar(c,ja){ fim=true;
     el.tit.textContent=ja?'Seu prêmio da roleta':'Parabéns! 🎉'; el.sub.hidden=true;
     if(ehBrinde(c)){ var n=Number(c.valor)||0;
-      el.res.innerHTML='<p class="rl-ganhou">'+(ja?'Seu prêmio: <b>+'+n+' TKTX</b> de brinde':'Você ganhou <b>+'+n+' TKTX</b> de brinde!')+'</p>'+
-        '<p class="rl-vale rl-regra">'+esc(regra()+' Vale 24 h.')+'</p>'+
+      el.res.innerHTML='<p class="rl-ganhou">'+(ja?'Seu prêmio: <b>'+gratis(n)+'</b>':'Você ganhou <b>'+gratis(n)+'</b>!')+'</p>'+
+        '<p class="rl-vale rl-regra">'+esc(regra(n)+' Vale 24 h.')+'</p>'+
         '<p class="rl-cod"><span>Seu código</span><strong>'+esc(c.codigo)+'</strong></p>'+
         '<p class="rl-vale">Vale até <b>'+esc(quando(c.expira_em))+'</b>. Entra sozinho no seu pedido.</p>';
     } else {
@@ -50761,7 +50764,7 @@ window.rvFinalizar=async function(){
     var mostra=paginaVenda()&&(!el.camada||el.camada.hidden)&&(c||(ATIVA&&ler('tk_roleta_fechou')));
     p.hidden=!mostra; pilPos();
     if(c){ var ms=Date.parse(c.expira_em)-Date.now(), h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
-      p.innerHTML='<span aria-hidden="true">🎟️</span> '+esc(ehBrinde(c)?('+'+(Number(c.valor)||0)+' TKTX'):(c.tipo==='frete'?'Frete grátis':reais(c.valor)+' OFF'))+' · '+h+'h'+(m<10?'0':'')+m;
+      p.innerHTML='<span aria-hidden="true">🎟️</span> '+esc(ehBrinde(c)?((Number(c.valor)||0)+' grátis'):(c.tipo==='frete'?'Frete grátis':reais(c.valor)+' OFF'))+' · '+h+'h'+(m<10?'0':'')+m;
       p.setAttribute('aria-label','Seu prêmio da roleta: '+nomePremio(c)+'. Vale por mais '+h+' horas e '+m+' minutos. Abrir.'); }
     else { p.innerHTML='<span aria-hidden="true">🎁</span> Roleta'; p.setAttribute('aria-label','Roleta de prêmios: abrir'); } }
 
@@ -50836,22 +50839,23 @@ window.rvFinalizar=async function(){
     return {cod:c.codigo, n:n, base:base, q:q, k:k, prox:px}; }
   function brindesK(){ var i=info(); return i?i.k:0; }
   function camposPedido(){ var k=brindesK(); return k>0?{brinde_gold55:k,brinde_motivo:'roleta'}:{}; }
-  function textoBotao(p){ return 'Pôr +'+p.x+' '+(p.x===1?'pomada':'pomadas')+' e ganhar +'+p.d+' TKTX'; }
+  function textoBotao(p,i){ var q=(i&&i.q)||0, k=(i&&i.k)||0; return 'Levar '+(q+p.x)+' e receber '+(q+p.x+k+p.d); }
+  function comoPegar(i){ var p=i.prox, g=i.k+p.d, pg=i.q+p.x; return 'Você está levando '+i.q+'. Leve '+pg+' e receba '+(pg+g)+': '+(g===1?'1 é grátis.':g+' são grátis.')+(i.n>1?' O máximo do seu prêmio é '+i.n+' grátis.':' É 1 grátis, uma vez só.'); }
   var cxErro='', cxOcupado=false;
   function caixaHtml(i){
     if(i.vencido) return '<div class="rl-caixa rl-cx-vencido" role="group" aria-label="Seu prêmio da roleta">'+
       '<div class="rl-cx-tit">Seu prêmio da roleta venceu</div>'+
       '<div class="rl-cx-txt">Ele valia 24 h. O pedido segue sem o brinde.</div></div>';
     if(i.guardado) return '<div class="rl-caixa" role="group" aria-label="Seu prêmio da roleta">'+
-      '<div class="rl-cx-tit">Seu prêmio: +'+i.n+' TKTX de brinde</div>'+
+      '<div class="rl-cx-tit">Seu prêmio: '+gratis(i.n)+'</div>'+
       '<div class="rl-cx-txt rl-cx-guardado">Este pedido já tem brinde. Seu prêmio fica guardado.</div></div>';
     var cheio=i.k>=i.n&&i.n>0, vazio=i.q<1;
-    var cont=cheio?(i.n===1?'Seu brinde vai junto com o pedido.':'Seus '+i.n+' brindes vão junto com o pedido.'):('Brindes: '+i.k+' de '+i.n);
+    var cont=cheio?(i.n===1?'Sua pomada grátis vai junto com o pedido.':'Suas '+i.n+' pomadas grátis vão junto com o pedido.'):(i.k>0?('Grátis neste pedido: '+i.k+' de '+i.n):(vazio?'':'Com '+i.q+(i.q===1?' pomada':' pomadas')+' você ainda não ganha.'));
     var bt=cheio?'':vazio?'<button type="button" class="rl-cx-btn" data-rl-cx="escolher">Escolha a pomada primeiro</button>':
-      i.prox?'<button type="button" class="rl-cx-btn" data-rl-cx="mais"'+(cxOcupado?' aria-disabled="true"':'')+'>'+textoBotao(i.prox)+'</button>':'';
+      i.prox?'<button type="button" class="rl-cx-btn" data-rl-cx="mais"'+(cxOcupado?' aria-disabled="true"':'')+'>'+textoBotao(i.prox,i)+'</button>':'';
     return '<div class="rl-caixa" role="group" aria-label="Seu prêmio da roleta">'+
-      '<div class="rl-cx-tit">Seu prêmio: +'+i.n+' TKTX de brinde</div>'+
-      '<div class="rl-cx-txt">'+esc(regra())+'</div>'+bt+
+      '<div class="rl-cx-tit">🎁 Seu prêmio: '+gratis(i.n)+'</div>'+
+      '<div class="rl-cx-txt">'+esc((!cheio&&!vazio&&i.prox)?comoPegar(i):regra(i.n))+'</div>'+bt+
       '<div class="rl-cx-cont'+(cheio?' cheio':'')+'" aria-live="polite">'+cont+'</div>'+
       (cxErro?'<div class="rl-cx-erro" role="alert">'+esc(cxErro)+'</div>':'')+'</div>'; }
   function caixa(){
@@ -50866,7 +50870,7 @@ window.rvFinalizar=async function(){
       if(k>0&&!lin){ var ref=document.getElementById('cp-vip-line')||document.getElementById('cp-brinde-line');
         if(ref&&ref.parentNode){ lin=document.createElement('div'); lin.className='cp-resumo-line'; lin.id='cp-roleta-line'; lin.style.cssText='color:#15803d;font-size:12px;';
           lin.innerHTML='<div id="cp-roleta-line-txt"></div><div>R$ 0,00</div>'; ref.parentNode.insertBefore(lin,ref.nextSibling); } }
-      if(lin){ lin.style.display=k>0?'flex':'none'; var t=document.getElementById('cp-roleta-line-txt'); if(t) t.textContent='+'+k+' TKTX 55% (brinde)'; }
+      if(lin){ lin.style.display=k>0?'flex':'none'; var t=document.getElementById('cp-roleta-line-txt'); if(t) t.textContent='+'+k+(k===1?' pomada grátis':' pomadas grátis')+' (TKTX 55%)'; }
     }catch(e){}
     try{ caixa(); }catch(e){}
   }
