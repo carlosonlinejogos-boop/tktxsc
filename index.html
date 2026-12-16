@@ -3617,12 +3617,13 @@ function ppPreviaHtml(ctx,id,n,L,pl){
 }
 function ppHtmlTela3(ctx,st,L,pl){
   if(!L.completo) return '';
-  var c=calcularPrecosDiv(L.d,L.N,pl), h=ppOlho(ctx)+'<h2 class="pp-pergunta">Seu pedido</h2>', tem75=false, ordem=ppModelosOrdem().map(function(m){ return m.id; });
+  var c=calcularPrecosDiv(L.d,L.N,pl), h=ppOlho(ctx)+'<h2 class="pp-pergunta">Seu pedido</h2>', tem75=false, tem55=false/* ROLETA-1312 · COR-55 */, ordem=ppModelosOrdem().map(function(m){ return m.id; });
   var linhas=c.linhas.slice().sort(function(a,b){ return ordem.indexOf(a.id)-ordem.indexOf(b.id); }), teto=ppTetoTotal();
   h+='<div class="pp-linhas">';
   linhas.forEach(function(l){
     var m=ppModelo(l.id); if(!m) return;
     if(l.id==='gold'||l.id==='verde') tem75=true;
+    if(l.id==='gold55') tem55=true;   // ROLETA-1312 · COR-55
     var un=pl?l.un:l.unNormal, sub=pl?l.total:l.totalNormal, lim=modeloLimite(l.id), noTeto=(l.qtd>=lim)||(L.N>=teto);
     h+='<div class="pp-lp" id="pp-'+ctx+'-lp-'+l.id+'" data-modelo="'+l.id+'">'+ppQuadro(m)+
       '<div><div class="pp-nome">'+ppEsc(m.curto)+'</div><div class="pp-un"><b>'+pmBrl(un)+'</b> cada</div></div>'+
@@ -3637,7 +3638,8 @@ function ppHtmlTela3(ctx,st,L,pl){
   });
   h+='</div>';
   h+=ppDegrau(ctx,L,pl);
-  if(tem75) h+='<div class="pp-aviso pp-aviso75" role="note">'+PP_SVG.aviso+'<div>'+PP_AVISO75+'</div></div>';
+  try{ if(!tem55&&ctx==='cp'&&typeof window.rlBrindesK==='function'&&window.rlBrindesK()>0) tem55=true; }catch(e){}   // ROLETA-1312 · COR-55: o brinde da roleta é Gold 55%
+  if(tem75||tem55){ var a55=tem55, a75=tem75; h+='<div class="pp-aviso pp-aviso75" role="note">'+PP_SVG.aviso+'<div>'+PP_AVISO75.replace('Linha 75%',(a55&&a75?'Gold 55% e Linha 75%':a55?'Gold 55%':'Linha 75%'))+'</div></div>'; }
   if(!pl){ var an=calcularPrecosDiv(L.d,L.N,'anual'); h+='<div class="pp-plano"><span>Assinante do Plano Anual paga <b>'+pmBrl(an.totalAss)+'</b> neste pedido.</span><button type="button" class="pp-lnk" data-pp="plano">Ver o plano</button></div>'; }
   if(modelosDisponiveis().length>1) h+='<button type="button" class="pp-btn-contorno pp-adicionar" data-pp="adicionar">'+PP_SVG.mais+'Adicionar outra pomada</button>';
   return h;
@@ -5523,7 +5525,7 @@ window.PP_OK=true;
     <div id="reg-indique-banner" style="display:none;background:linear-gradient(135deg,#dcfce7,#f0fdf4);border:1.5px solid #16a34a;border-radius:14px;padding:14px 16px;margin-bottom:12px;text-align:center;">
       <div style="font-size:26px;line-height:1;">🎁</div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:21px;color:#15803d;letter-spacing:0.5px;line-height:1.1;margin-top:4px;">CADASTRE-SE E GERE SEU LINK DE INDICAÇÃO</div>
-      <div style="font-size:12px;color:#475569;line-height:1.5;margin-top:4px;">Leva <b>30 segundos</b> e é grátis. Você ganha um <b>link exclusivo</b>: cada amigo que comprar por ele te dá <b style="color:#16a34a;">1 pomada TKTX grátis</b> — e ele ganha desconto. Sem limite de indicações!</div>
+      <div style="font-size:12px;color:#475569;line-height:1.5;margin-top:4px;">Leva <b>30 segundos</b> e é grátis. Você ganha um <b>link exclusivo</b>: cada amigo que comprar por ele te dá <b style="color:#16a34a;">1 pomada TKTX grátis</b> — e ele ganha desconto. Com 3, 5 e 10 amigos tem bônus: <b style="color:#16a34a;">10 amigos = 25 pomadas grátis</b>.<!-- IND-1612 --></div>
     </div>
     <div class="auth-card">
       <h2>Criar conta grátis</h2><p>Acompanhe seus pedidos e indique amigos pra ganhar pomadas 🎁</p>
@@ -12866,7 +12868,7 @@ async function carregarVendidas(){
 // de várias telas. O sugerido vem primeiro DE PROPÓSITO.
 const MODELOS=[
   {id:'numb',      col:'numb_qtd',     brindeCol:'brinde_numb',     nome:'TKTX Numb Black 99%', curto:'Numb Black 99%'/*BLACK99-0512*/, tubo:'plástico', emoji:'😀', cor:'#0f172a', bg:'#f8fafc', bd:'#334155', foto:'/pomada-numbblack.png'},
-  {id:'numbgold',  col:'numbgold_qtd', brindeCol:'brinde_numbgold', nome:'TKTX Numb Gold 99%',  curto:'Numb Gold',  tubo:'plástico', emoji:'😀', cor:'#b45309', bg:'#fffbeb', bd:'#fbbf24', foto:'/pomada-numbgold.png', lido:'29% de lidocaína'},
+  {id:'numbgold',  col:'numbgold_qtd', brindeCol:'brinde_numbgold', nome:'TKTX Numb Gold 99%',  curto:'Numb Gold 99%'/*IND-1612: empresa 16/12*/,  tubo:'plástico', emoji:'😀', cor:'#b45309', bg:'#fffbeb', bd:'#fbbf24', foto:'/pomada-numbgold.png', lido:'29% de lidocaína'},
   {id:'black',     col:'black_qtd',    brindeCol:'brinde_black',    nome:'TKTX Black 99%',      curto:'Black',      tubo:'alumínio', emoji:'🖤', cor:'#0f172a', bg:'#f8fafc', bd:'#334155', foto:'/pomada-black.png'},
   {id:'gold',      col:'gold_qtd',     brindeCol:'brinde_gold',     nome:(window.T0112?'TKTX Gold 75%':'TKTX Gold Alumínio')/*NOMES-75-2611: a partir de 01/12 = Gold 75%*/,   curto:(window.T0112?'Gold 75%':'Gold Alumínio'), tubo:'alumínio', emoji:'🥇', cor:'#b45309', bg:'#fffbeb', bd:'#fbbf24', foto:'/pomada-gold.png?v=2611', lido:'25% de lidocaína'}   // GOLD-ALU-2611 (empresa 26/11): nome só "Gold Alumínio" + 25% de lidocaína; foto = caixa nova,
   ,{id:'gold99',    col:'gold99_qtd',   brindeCol:'brinde_gold99',   grupo:'99', nome:'TKTX Gold 99%',   curto:'Gold 99%',   tubo:'alumínio', emoji:'🥇', cor:'#92400e', bg:'#fffbeb', bd:'#f59e0b', foto:'/pomada-gold99.png?v=0112'}   // MODELOS-0112 (empresa 26/11): caixa Gold 99% (alumínio), sem percentual afirmado. Só aparece a partir de 01/12. Foto que falha = card sem foto (nunca a do Gold Alumínio)
@@ -13320,7 +13322,7 @@ function verCaixaModelo(id){
       '<div style="font-size:16px;font-weight:900;color:'+m.cor+';margin:6px 44px 10px;">Esta é a caixa que você recebe</div>'+
       '<img src="'+m.foto+'" alt="Caixa da '+m.nome+'" style="width:100%;height:auto;max-height:60vh;object-fit:contain;border-radius:12px;background:#fff;">'+
       '<div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:10px;">'+m.nome+'</div>'+
-      '<div style="font-size:13px;color:#475569;margin-top:4px;line-height:1.4;">'+(m.semAlegacao?'tubo de '+m.tubo/*VERDE-0412: sem % e sem "creme rosa" (não confirmado)*/:((lidoDe(m)?'<b>'+lidoDe(m)+'</b> · ':'')+'tubo de '+m.tubo))+'</div>'+((m.id==='gold'||m.id==='verde')?'<div class="nota-cor-75-cx" role="note" style="font-size:13px;color:#78350f;background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;text-align:left;line-height:1.4;padding:8px 10px;margin-top:10px;">⚠️ <b>Linha 75%:</b> a pomada tem <b>creme misturado</b> e pode vir <b>marrom, branco, rosa ou rosa escuro</b>. <b>Não fazemos troca por causa da cor.</b></div><!--SEM-DURACAO-75-0812-->':'')/*SEM-ROSA-0712*/+
+      '<div style="font-size:13px;color:#475569;margin-top:4px;line-height:1.4;">'+(m.semAlegacao?'tubo de '+m.tubo/*VERDE-0412: sem % e sem "creme rosa" (não confirmado)*/:((lidoDe(m)?'<b>'+lidoDe(m)+'</b> · ':'')+'tubo de '+m.tubo))+'</div>'+((m.id==='gold'||m.id==='verde'||m.id==='gold55'/* ROLETA-1312 · COR-55 */)?'<div class="nota-cor-75-cx" role="note" style="font-size:13px;color:#78350f;background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;text-align:left;line-height:1.4;padding:8px 10px;margin-top:10px;">⚠️ <b>'+(m.id==='gold55'/* ROLETA-1312 · COR-55 */?'Gold 55%':'Linha 75%')+':</b> a pomada tem <b>creme misturado</b> e pode vir <b>marrom, branco, rosa ou rosa escuro</b>. <b>Não fazemos troca por causa da cor.</b></div><!--SEM-DURACAO-75-0812-->':'')/*SEM-ROSA-0712*/+
       (window.T0112?(function(){ try{ var s=seloVendidas(m.id); return s?'<div style="margin-top:6px;">'+s+'</div>':''; }catch(e){ return ''; } })():'')/*DESENHO-0112*/+
       '<button type="button" onclick="document.getElementById(\'ver-caixa-ov\').remove()" style="margin-top:14px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Entendi</button>'+
       '</div>';
@@ -14815,7 +14817,7 @@ function renderDivisaoModelo(prefix,total,disabled){
     if(alvo) h+='<button type="button" class="div-todas" onclick="setDivisaoModelo(\''+prefix+'\',\''+alvo.id+'\','+((d[alvo.id]||0)+faltam)+','+total+',true)" style="width:100%;min-height:44px;margin-top:10px;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:11px;font-size:12.5px;font-weight:800;cursor:pointer;">completar as '+faltam+' que faltam com '+alvo.curto+'</button>';
   }
 
-  h+=(window.T0112?'<div style="font-size:12px;color:#64748b;text-align:center;margin-top:8px;line-height:1.35;">💰 Preço por unidade para '+total+' un no total do pedido</div>'/*MODELOS-0112: sem "mesmo preço"*/+(disp.some(function(x){ return x.id==='gold'||x.id==='verde'; })?'<div class="nota-cor-75" role="note" style="font-size:13px;color:#78350f;background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;text-align:left;line-height:1.4;padding:8px 10px;margin:14px auto 0;max-width:440px;">⚠️ <b>Linha 75%:</b> a pomada tem <b>creme misturado</b> e pode vir <b>marrom, branco, rosa ou rosa escuro</b>. <b>Não fazemos troca por causa da cor.</b></div><!--SEM-DURACAO-75-0812-->':'')/*SEM-ROSA-0712*/:'<div style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px;line-height:1.35;">⏱️ Mesma qualidade e duração '+(disp.length<pmNModelos()/*MODELOS-0112*/?'em todas':'nas 4')+' · mesmo preço</div>');
+  h+=(window.T0112?'<div style="font-size:12px;color:#64748b;text-align:center;margin-top:8px;line-height:1.35;">💰 Preço por unidade para '+total+' un no total do pedido</div>'/*MODELOS-0112: sem "mesmo preço"*/+(disp.some(function(x){ return x.id==='gold'||x.id==='verde'||x.id==='gold55'; })/* ROLETA-1312 · COR-55 */?'<div class="nota-cor-75" role="note" style="font-size:13px;color:#78350f;background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;text-align:left;line-height:1.4;padding:8px 10px;margin:14px auto 0;max-width:440px;">⚠️ <b>'+(function(){ var a55=disp.some(function(x){ return x.id==='gold55'; }), a75=disp.some(function(x){ return x.id==='gold'||x.id==='verde'; }); return (a55&&a75?'Gold 55% e Linha 75%':a55?'Gold 55%':'Linha 75%'); })()/* ROLETA-1312 · COR-55 */+':</b> a pomada tem <b>creme misturado</b> e pode vir <b>marrom, branco, rosa ou rosa escuro</b>. <b>Não fazemos troca por causa da cor.</b></div><!--SEM-DURACAO-75-0812-->':'')/*SEM-ROSA-0712*/:'<div style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px;line-height:1.35;">⏱️ Mesma qualidade e duração '+(disp.length<pmNModelos()/*MODELOS-0112*/?'em todas':'nas 4')+' · mesmo preço</div>');
   h+='</div>';
   return h;
 }
@@ -21370,10 +21372,12 @@ function aguardoLinkPagoConfirmado(){
     '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:30px;letter-spacing:1px;color:#16a34a;margin-top:8px;line-height:1.1;">PAGAMENTO<br>CONFIRMADO!</div>'+
     '<div style="font-size:13.5px;color:#475569;line-height:1.6;margin-top:12px;">Recebemos seu pagamento. Agora é com a gente: vamos separar seu pedido e <b>postar em até 2 dias úteis</b>.</div>'+
     '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin-top:16px;font-size:12.5px;color:#15803d;line-height:1.55;">📦 Assim que postar, o <b>código de rastreio</b> chega no seu e-mail e aparece em <b>Meus Pedidos</b> aqui no site.</div>'+
+    '<div id="aguardo-ind"></div>'+   /* IND-1612 */
     '<button onclick="aguardoLinkFechar()" style="width:100%;background:#0f172a;color:#fff;border:none;border-radius:12px;padding:15px;font-size:14.5px;font-weight:800;cursor:pointer;margin-top:16px;">VER MEUS PEDIDOS</button>'+
     '<button onclick="aguardoLinkWhats()" style="min-height:44px;padding:0 12px;background:transparent;border:none;color:#64748b;font-size:12px;text-decoration:underline;cursor:pointer;margin-top:8px;">falar no WhatsApp</button>';
   try{ if(typeof fbqAdvanced!=='undefined') fbqAdvanced('trackCustom','CartaoPagoConfirmado',{}); }catch(e){}
   try{ if(typeof window.gadsCompraPaga==='function') window.gadsCompraPaga(st && st.pedidoId); }catch(e){}   // 05/11 Google Ads: compra paga
+  try{ indPosPago(st); }catch(e){}   // IND-1612: link de indicação de quem acabou de pagar
 }
 function aguardoLinkPagar(){ const st=window._aguardoLink; if(st&&st.url){ try{window.open(st.url,'_blank');}catch(e){ window.location.href=st.url; } } }
 function aguardoLinkWhats(){ const st=window._aguardoLink; const msg=(st&&st.msg)||'Olá! Quero finalizar meu pedido no cartão.'; try{window.open('https://wa.me/554792444477?text='+encodeURIComponent(msg),'_blank');}catch(e){} }
@@ -36206,7 +36210,13 @@ async function confirmarPedidoLoja(id){
 
     // 🎁 INDICAÇÃO: credita +1 pomada de brinde ao indicador (só na 1ª compra do indicado, sem auto-indicação)
     try{
+      // IND-1612: o crédito (1 pomada + bônus da escadinha + e-mail a quem indicou) é do banco; pedido pago pelo Mercado Pago o banco credita sozinho
       if(p.indicado_por_codigo && !p.indicacao_creditada){
+        try{ const _ic=await sb.rpc('indicacao_creditar',{p_pedido_id:Number(id)});
+          if(_ic&&_ic.data&&_ic.data.ok){ try{alert('🎁 Indicação confirmada!\n\n+1 pomada de brinde creditada a '+(_ic.data.indicador||p.indicado_por_codigo)+(Number(_ic.data.bonus)>0?' (+'+_ic.data.bonus+' de bônus da escadinha)':'')+'.');}catch(e){} }
+        }catch(e){console.warn('credito indicacao (banco):',e);}
+      }
+      if(false){   // IND-1612: bloco antigo (creditava no navegador, sem escadinha) desligado
         const codInd=p.indicado_por_codigo;
         const telInd=String(p.telefone||'').replace(/\D/g,'');
         const cpfInd=String(p.cpf||'').replace(/\D/g,'');
@@ -36840,7 +36850,8 @@ async function cancelarPedidoLoja(id){
 
   // 🎁 INDICAÇÃO: estorna o brinde creditado ao indicador (se houve) + devolve brindes resgatados
   try{
-    if(p.indicacao_creditada && p.indicado_por_codigo){
+    try{ await sb.rpc('indicacao_estornar',{p_pedido_id:Number(id)}); }catch(e){}   // IND-1612: o banco tira o brinde só se ele foi mesmo creditado
+    if(false){   // IND-1612: bloco antigo desligado
       const {data:indA}=await sb.from('assinantes').select('id,brinde_saldo').eq('codigo_indicacao',p.indicado_por_codigo).limit(1);
       if(indA&&indA.length){
         await sb.from('assinantes').update({brinde_saldo:Math.max(0,(Number(indA[0].brinde_saldo)||0)-1)}).eq('id',indA[0].id);
@@ -38324,6 +38335,76 @@ async function compartilharIndicacao(){
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
 }
 
+/* IND-1612: escadinha da indicação. O progresso vem do banco (rpc indicacao_progresso); sem resposta, mostra só a tabela. */
+window.IND_PROG=null;
+var IND_ESCADA_PADRAO=[{em:3,bonus:2},{em:5,bonus:3},{em:10,bonus:10}];
+function indDegraus(pr){ return (pr&&pr.degraus&&pr.degraus.length)?pr.degraus:IND_ESCADA_PADRAO; }
+function indTopo(pr){ var tot=0, ult=0; indDegraus(pr).forEach(function(d){ tot+=Number(d.bonus)||0; ult=Math.max(ult,Number(d.em)||0); }); return {amigos:ult,pomadas:ult+tot}; }
+function indFraseTopo(){ var tp=indTopo(window.IND_PROG); return tp.amigos+' amigos = '+tp.pomadas+' pomadas grátis'; }
+function indCss(){
+  if(document.getElementById('ind-esc-css')) return;
+  var s=document.createElement('style'); s.id='ind-esc-css';
+  s.textContent='.ind-esc{margin-top:14px;text-align:left;font-family:"DM Sans",sans-serif}.ind-esc-n{font-size:15px;color:#0f172a;line-height:1.4}.ind-esc-barra{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}.ind-esc-barra i{display:block;height:100%;background:#16a34a;border-radius:999px}.ind-esc-falta{font-size:14px;color:#334155;line-height:1.4;margin-top:6px}.ind-esc-lista{border:1px solid #e2e8f0;border-radius:12px;margin-top:12px;overflow:hidden;background:#fff}.ind-esc-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;font-size:14px;line-height:1.3;color:#0f172a;border-top:1px solid #e2e8f0}.ind-esc-l:first-child{border-top:0}.ind-esc-l b{color:#15803d;white-space:nowrap}.ind-esc-l.ok{background:#f0fdf4}.ind-esc-total{margin-top:10px;background:#0f172a;color:#fff;border-radius:12px;padding:11px 12px;font-size:15px;line-height:1.3;text-align:center}.ind-esc-total b{color:#fbbf24}'+
+    '.ind-pos{background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:14px;margin-top:14px;text-align:left;font-family:"DM Sans",sans-serif}.ind-pos-t{font-size:17px;font-weight:800;color:#14532d;line-height:1.25}.ind-pos-s{font-size:14px;color:#14532d;line-height:1.45;margin-top:6px}.ind-pos-b{display:block;width:100%;min-height:48px;margin-top:12px;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}.ind-pos-c{display:block;width:100%;min-height:44px;margin-top:8px;background:#fff;color:#14532d;border:1px solid #86efac;border-radius:12px;padding:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}';
+  document.head.appendChild(s);
+}
+function indEscadaHtml(pr){
+  var deg=indDegraus(pr), n=(pr&&pr.amigos!=null)?(Number(pr.amigos)||0):null, h='<div class="ind-esc">';
+  if(n!==null){
+    h+='<div class="ind-esc-n">'+(n===0?'Nenhum amigo comprou ainda.':(n===1?'<b>1 amigo</b> já comprou pelo seu link.':'<b>'+n+' amigos</b> já compraram pelo seu link.'))+'</div>';
+    var px=pr.proximo;
+    if(px&&Number(px.em)>n){
+      var base=0; deg.forEach(function(d){ if(n>=Number(d.em)&&Number(d.em)<Number(px.em)) base=Math.max(base,Number(d.em)); });
+      if(pr.repete_cada&&Number(px.em)-Number(pr.repete_cada)>base&&n>=Number(px.em)-Number(pr.repete_cada)) base=Number(px.em)-Number(pr.repete_cada);
+      var pct=Math.max(4,Math.min(100,Math.round((n-base)/(Number(px.em)-base)*100)));
+      h+='<div class="ind-esc-barra" role="progressbar" aria-label="Progresso até o próximo bônus" aria-valuemin="'+base+'" aria-valuemax="'+px.em+'" aria-valuenow="'+n+'"><i style="width:'+pct+'%"></i></div>';
+      h+='<div class="ind-esc-falta">'+(Number(px.faltam)===1?'Falta <b>1 amigo</b>':'Faltam <b>'+px.faltam+' amigos</b>')+' para você ganhar <b>+'+px.bonus+' de bônus</b>.</div>';
+    }
+  }
+  h+='<div class="ind-esc-lista"><div class="ind-esc-l"><span>Cada amigo que compra</span><b>1 pomada grátis</b></div>';
+  deg.forEach(function(d){ var g=(n!==null&&n>=Number(d.em)); h+='<div class="ind-esc-l'+(g?' ok':'')+'"><span>'+(g?'✅ ':'')+d.em+' amigos</span><b>+'+d.bonus+' de bônus</b></div>'; });
+  var tp=indTopo(pr);
+  h+='</div><div class="ind-esc-total">'+tp.amigos+' amigos = <b>'+tp.pomadas+' pomadas grátis</b></div></div>';
+  return h;
+}
+function indPintaProgresso(){ try{ indCss(); var h=indEscadaHtml(window.IND_PROG); [].forEach.call(document.querySelectorAll('[data-ind-prog]'),function(e){ e.innerHTML=h; }); }catch(e){} }
+async function indCarregaProgresso(){
+  try{
+    indPintaProgresso();
+    if(typeof CU==='undefined'||!CU||(typeof IA!=='undefined'&&IA)||!CU.session_token) return;
+    var r=await sb.rpc('indicacao_progresso',{p_token:CU.session_token});
+    if(r&&!r.error&&r.data){ window.IND_PROG=r.data; indPintaProgresso(); }
+  }catch(e){}
+}
+/* IND-1612: pedido pago → o link de indicação de quem comprou (logado: o da conta; sem login: o banco confere pedido + telefone) */
+function indPosLink(){ return 'https://www.tktxsc.com.br/comprar?ind='+(window._indPosCod||''); }
+function indPosCompartilhar(){
+  var msg='🎯 Te indiquei a TKTX SC! Compra pelo meu link que o desconto já entra sozinho na sua primeira compra:\n\n👉 '+indPosLink();
+  try{ if(navigator.share){ navigator.share({text:msg}).catch(function(){}); return; } }catch(e){}
+  try{ window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); }catch(e){}
+}
+function indPosCopiar(btn){
+  var lk=indPosLink(), ok=function(){ if(btn){ var tx=btn.textContent; btn.textContent='✓ Link copiado'; setTimeout(function(){ btn.textContent=tx; },1600); } };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(lk).then(ok).catch(function(){ _copiaFallback(lk,ok); }); return; } }catch(e){}
+  _copiaFallback(lk,ok);
+}
+async function indPosPago(st){
+  try{
+    var alvo=document.getElementById('aguardo-ind'); if(!alvo) return;
+    var cod=(typeof CU!=='undefined'&&CU&&!(typeof IA!=='undefined'&&IA)&&CU.codigo_indicacao)||'';
+    if(!cod&&st&&st.pedidoId){
+      var tel=String(st.tel||'').replace(/\D/g,''), pid=Number(String(st.pedidoId).replace(/\D/g,''));
+      if(tel.length>=10&&pid>0){ var r=await sb.rpc('indicacao_do_pedido',{p_pedido_id:pid,p_tel:tel}); if(r&&!r.error&&r.data&&r.data.codigo) cod=String(r.data.codigo); }
+    }
+    if(!cod) return;
+    window._indPosCod=cod; indCss();
+    alvo.innerHTML='<div class="ind-pos"><div class="ind-pos-t">🎁 Ganhe pomada grátis</div>'+
+      '<div class="ind-pos-s">Mande seu link para um amigo. Quando ele fizer a primeira compra, <b>você ganha 1 pomada grátis</b> e ele ganha desconto. <b>'+indFraseTopo()+'.</b></div>'+
+      '<button type="button" class="ind-pos-b" onclick="indPosCompartilhar()">Mandar meu link no WhatsApp</button>'+
+      '<button type="button" class="ind-pos-c" onclick="indPosCopiar(this)">Copiar meu link</button></div>';
+  }catch(e){}
+}
+
 // 🔗 Link de afiliado pessoal — o checkout aplica o código sozinho via ?ind=
 function linkIndicacao(){
   const cod=(typeof CU!=='undefined'&&CU&&CU.codigo_indicacao)||'';
@@ -38354,15 +38435,16 @@ async function mostrarPainelIndicacao(){
   const old=document.getElementById('indic-painel'); if(old) old.remove();
   const ov=document.createElement('div');
   ov.id='indic-painel';
-  ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,0.66);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
+  ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,0.66);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;';   /* IND-1612: com a escadinha o cartão passa da tela; começa do topo e rola */
   ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
   ov.innerHTML=
-    '<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:24px 20px;box-shadow:0 24px 70px rgba(0,0,0,0.35);">'+
+    '<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:24px 20px;margin:auto;box-shadow:0 24px 70px rgba(0,0,0,0.35);">'+
       '<div style="text-align:center;margin-bottom:14px;">'+
         '<div style="font-size:40px;line-height:1;">🎁</div>'+
         '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;color:#0f172a;letter-spacing:1px;margin-top:6px;">SEU LINK DE INDICAÇÃO TÁ PRONTO!</div>'+
         '<div style="font-size:12.5px;color:#475569;line-height:1.5;margin-top:4px;">Cada amigo que comprar pelo seu link te dá <b style="color:#16a34a;">1 pomada GRÁTIS</b> — e ele ganha <b style="color:#16a34a;">'+pct+'% off</b>. Sem limite!</div>'+
       '</div>'+
+      '<div data-ind-prog style="margin:-4px 0 14px;"></div>'+   /* IND-1612 */
       '<div style="background:#0f172a;border-radius:12px;padding:12px 14px;text-align:center;margin-bottom:10px;">'+
         '<div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;">Seu código</div>'+
         '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:34px;letter-spacing:3px;color:#fbbf24;line-height:1.1;">'+cod+'</div>'+
@@ -38380,6 +38462,7 @@ async function mostrarPainelIndicacao(){
       '<div style="font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:10px;text-align:center;">A pomada cai como brinde na sua conta quando a compra do amigo for confirmada. Você resgata pagando só o frete — ou junto com um pedido seu.</div>'+
     '</div>';
   document.body.appendChild(ov);
+  try{ indCarregaProgresso(); }catch(e){}   // IND-1612
 }
 
 // Copia o código de indicação pra área de transferência (com fallback)
@@ -38412,7 +38495,7 @@ function htmlBannerIndicacao(){
   const pct=euAtivo?10:5;
   let h='<div style="background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:16px;padding:18px;margin:18px auto;max-width:560px;color:#fff;box-shadow:0 8px 24px rgba(15,23,42,0.12);">';
   h+='<div style="font-size:17px;font-weight:800;line-height:1.25;margin-bottom:6px;">🎁 Indique amigos e ganhe pomadas grátis!</div>';
-  h+='<div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">Seu amigo ganha <b style="color:#4ade80;">'+pct+'% de desconto</b> na 1ª compra e <b style="color:#fbbf24;">você ganha 1 pomada de brinde</b> quando ele comprar. 🚀</div>';
+  h+='<div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">Seu amigo ganha <b style="color:#4ade80;">'+pct+'% de desconto</b> na 1ª compra e <b style="color:#fbbf24;">você ganha 1 pomada de brinde</b> quando ele comprar. <b style="color:#fbbf24;">'+indFraseTopo()/*IND-1612*/+'.</b></div>';
   h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,0.06);border-radius:10px;padding:10px 12px;">';
   h+='<div><div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;">Seu código</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;letter-spacing:2px;color:#fbbf24;line-height:1.1;">'+CU.codigo_indicacao+'</div></div>';
   h+='<div style="display:flex;gap:6px;">';
@@ -41341,6 +41424,7 @@ async function loadHomeCliente(){
   });
   html+='</div>';
 
+  html+='<div data-ind-prog></div>';   // IND-1612: escadinha + progresso (pintada logo depois que a página entra na tela)
   // Ticket com o código
   html+='<div style="border:2px dashed #86efac;background:#f0fdf4;border-radius:14px;padding:11px 14px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">';
   html+='<div style="min-width:0;"><div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#64748b;font-weight:700;">Seu código</div>'+
@@ -41394,6 +41478,7 @@ async function loadHomeCliente(){
   
   // === SEÇÃO CONTEÚDO (recompra, kits, rifas, etc.) carrega assíncrono ===
   w.innerHTML=html+'<div id="home-conteudo"><div style="text-align:center;padding:1.5rem;color:#64748b;font-size:12px;">🔄 Carregando ofertas...</div></div>';
+  try{ indCarregaProgresso(); }catch(e){}   // IND-1612
   try{ pecas3dPintarHome(); }catch(e){}   // 🧩 PEÇAS-BANCADA-1211 (sopeça)
   try{ if(typeof vipCarregar==='function') vipCarregar().then(function(){ try{ var _vh=document.getElementById('vip-home'); if(_vh&&typeof vipHomeHtml==='function') _vh.innerHTML=vipHomeHtml(); }catch(e){} }); }catch(e){}
   
@@ -46335,7 +46420,7 @@ async function verHistoricoCliente(tel){
 
     // Quebra por modelo — sem isso um pedido de 50 vira só "50 un" e some a informação
     const MOD=[['gold_qtd','Gold','#b45309'],['gold99_qtd','Gold 99%','#92400e']/*MODELOS-0112*/,['verde_qtd','Verde 75%','#15803d']/*VERDE-0412*/,['gold55_qtd','Gold 55%','#a16207']/*GOLD55-1012*/,['black_qtd','Black','#0f172a'],
-               ['numbgold_qtd','Numb Gold','#a16207'],['numb_qtd','Numb Black 99%'/*BLACK99-0512*/,'#334155']];
+               ['numbgold_qtd','Numb Gold 99%'/*IND-1612*/,'#a16207'],['numb_qtd','Numb Black 99%'/*BLACK99-0512*/,'#334155']];
     const modelosDe=function(p){
       let s='';
       MOD.forEach(function(m){
@@ -48247,7 +48332,7 @@ function pvMod(id){
   var mg=modelosG();
   // 30/09: foto e cor do tubo também vêm do MODELOS[] (a contagem mostra qual tubo é qual)
   if(mg&&mg.length){ for(var i=0;i<mg.length;i++){ if(mg[i]&&mg[i].id===id) return {id:id,nome:String(mg[i].curto||mg[i].nome||id),tubo:String(((mg[i].id==='verde'||mg[i].id==='gold55'/*GOLD55-1012*/)?'':mg[i].tubo)||'')/*VERDE-0412: a gaveta já escreve "tubo de 10 g"*/,foto:String(mg[i].foto||''),bd:String(mg[i].bd||'')}; } }
-  var r={gold:[(window.T0112?'Gold 75%':'Gold')/*NOMES-75-2611*/,'alumínio'],gold99:['Gold 99%','alumínio']/*MODELOS-0112*/,verde:['Verde 75%','']/*VERDE-0412: igual ao MODELOS[] (o tubo a gaveta já escreve)*/,gold55:['Gold 55%','']/*GOLD55-1012*/,black:['Black','alumínio'],numbgold:['Numb Gold','plástico'],numb:['Numb Black 99%'/*BLACK99-0512*/,'plástico']}[id];
+  var r={gold:[(window.T0112?'Gold 75%':'Gold')/*NOMES-75-2611*/,'alumínio'],gold99:['Gold 99%','alumínio']/*MODELOS-0112*/,verde:['Verde 75%','']/*VERDE-0412: igual ao MODELOS[] (o tubo a gaveta já escreve)*/,gold55:['Gold 55%','']/*GOLD55-1012*/,black:['Black','alumínio'],numbgold:['Numb Gold 99%'/*IND-1612*/,'plástico'],numb:['Numb Black 99%'/*BLACK99-0512*/,'plástico']}[id];
   return r?{id:id,nome:r[0],tubo:r[1],foto:'',bd:''}:{id:String(id||''),nome:String(id||''),tubo:'',foto:'',bd:''};
 }
 function pvItensTxt(it){
