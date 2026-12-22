@@ -1727,6 +1727,18 @@ body.admin-mode:not(.nav-cli-aberto) #sidebar > .ns,body.admin-mode:not(.nav-cli
 .cp-pay-icon{font-size:24px;margin-bottom:6px;}
 .cp-pay-label{font-size:13px;font-weight:500;color:#0f172a;}
 .cp-pay-sub{font-size:10px;color:#94a3b8;margin-top:2px;}
+/* TRAVA-TELA-2212: o banco recusou o cartão deste cadastro: o cartão fica apagado e sem toque; o aviso é a caixa amarela logo abaixo das opções */
+.trava-cartao-off{opacity:.45 !important;filter:grayscale(1);cursor:not-allowed !important;pointer-events:none !important;}
+/* o cartão apagado nunca fica vermelho de "falta escolher" (3 classes: ganha da regra .cp-pay-card.cp-erro-card, que vem depois) */
+.trava-cartao-off.cp-erro-card,.cp-pay-card.trava-cartao-off.cp-erro-card,.pc.trava-cartao-off.cp-erro-card{border:0.5px solid #e5e7eb !important;background:#f1f5f9 !important;box-shadow:none !important;}
+.trava-cartao-off.cp-erro-card::after,.cp-pay-card.trava-cartao-off.cp-erro-card::after,.pc.trava-cartao-off.cp-erro-card::after{display:none !important;}
+.trava-cartao-aviso{background:#fffbeb !important;border:1px solid #f59e0b !important;color:#78350f !important;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:13px !important;line-height:1.45;text-align:left;font-weight:400;letter-spacing:0;text-transform:none;}
+.trava-cartao-aviso b{font-weight:700 !important;color:#78350f !important;}
+/* o foco vai para o aviso por código: o contorno só aparece para quem navega pelo teclado, por dentro da caixa (marrom sobre o amarelo: vale em página clara e escura) */
+.trava-cartao-aviso:focus{outline:none;}
+.trava-cartao-aviso:focus-visible{outline:2px solid #92400e;outline-offset:-4px;}
+/* com o aviso na tela, as frases de ajuda do cartão (logo abaixo dele) saem: não faz sentido explicar um cartão que não pode */
+.trava-cartao-aviso ~ #cp-pay-mp,.trava-cartao-aviso ~ #fp-pay-mp,.trava-cartao-aviso ~ .trava-cartao-some{display:none !important;}
 .cp-input-row{margin-bottom:12px;}
 .cp-label{font-size:11px;color:#64748b;margin-bottom:5px;display:block;letter-spacing:0.3px;}
 .cp-input{width:100%;background:#f1f5f9;border:0.5px solid #e5e7eb;border-radius:8px;padding:10px 14px;font-size:16px;color:#0f172a;font-family:'DM Sans',sans-serif;outline:none;}
@@ -11400,6 +11412,7 @@ function _repetirSelFrete(idx){
 }
 
 function _repetirSelPay(t){
+  if(t==='cartao'&&travaCartaoLigada('rp')) t='pix';   // TRAVA-TELA-2212
   const s=window._repetirState;
   s.payment=t;
   const pix=document.getElementById('rp-pay-pix');
@@ -11427,6 +11440,7 @@ function _repetirAtualizarResumo(){
   const rifaBumpRp=(typeof rifaBumpValorTotal==='function')?rifaBumpValorTotal('rp'):0;
   const pecasRp=pecas3dValorTotal('rp');   // 🧩 PEÇAS-BANCADA-1211: 0 com o recurso desligado
   const total=subtotal+freteValor+balmValor+gelValor+sprayValor+rifaBumpRp+pecasRp;
+  try{ travaCartaoPintar('rp'); }catch(e){}   // TRAVA-TELA-2212
   const f=(v)=>'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   const elS=document.getElementById('rp-resumo-sub');if(elS) elS.textContent=f(subtotal);
   if(elS&&window.T0112&&precos.linhas&&precos.linhas.length>1) elS.innerHTML=f(subtotal)+pmLinhasHtml(precos,!!_pvRp);   // MODELOS-0112: uma linha por modelo
@@ -11643,11 +11657,12 @@ async function _repetirConfirmar(){
     _repetirSalvarBanco(s,valorKit,valorFrete,valorTotal,nomeFrete,enderecoCompleto,balmQtdC,valorBalmC,gelQtdC,valorGelC,sprayQtdC,valorSprayC);
 
     // 🎯 RIFA: gera participante(s) na aba Rifa Admin (se marcou) e limpa seleção
-    (async function(){
+    s._tcRifaFoto=travaRifaFoto('rp',s.telefone);   // TRAVA-TELA-2212: as cotas de rifa (e o telefone) como estavam antes de reservar
+    s._tcRifaP=(async function(){
       try{
         var _ehAssRp=false;
         try{_ehAssRp=(typeof isAss==='function')?!!isAss():false;}catch(e){}
-        await rifaBumpSalvarParticipantes('rp',{nome:s.nome,telefone:s.telefone,cpf:s.cpf||null,ehAssinante:_ehAssRp});
+        if(!travaRifaJaSalva('rp',s._tcRifaFoto))/*TRAVA-TELA-2212: as mesmas cotas já foram reservadas na tentativa que o banco recusou*/ await rifaBumpSalvarParticipantes('rp',{nome:s.nome,telefone:s.telefone,cpf:s.cpf||null,ehAssinante:_ehAssRp});
       }catch(e){console.warn('rifa bump rp save:',e);}
       try{rifaBumpLimpar('rp');}catch(e){}
     })();
@@ -11679,7 +11694,7 @@ async function _repetirConfirmar(){
       // CARTÃO: Abre WhatsApp direto
       _repetirFechar();
       const wpp='554792444477';
-      window.open('https://wa.me/'+wpp+'?text='+encodeURIComponent(msg),'_blank');
+      s._tcWa=window.open('https://wa.me/'+wpp+'?text='+encodeURIComponent(msg),'_blank');   // TRAVA-TELA-2212: a mesma janela de sempre; só fica guardada
       _repetirShowToastSucesso('✅ Pedido enviado! Confirme pelo WhatsApp pra finalizar.');
     }
   }catch(e){
@@ -11801,6 +11816,7 @@ function _repetirCopiarChave(){
 // Salva o pedido no banco em background — não bloqueia a UI
 async function _repetirSalvarBanco(s,valorKit,valorFrete,valorTotal,nomeFrete,enderecoCompleto,balmQtd,valorBalm,gelQtd,valorGel,sprayQtd,valorSpray){
   let _rpGravou=false;   // 🏁 MP-TUDO: não gravou → a tela de Pix cai na chave CNPJ (sem nº não tem Pix do MP)
+  let _rpTrava=null;   // TRAVA-TELA-2212: o banco recusou o cartão deste cadastro (guarda o pedido que foi enviado)
   try{
     // 1. Cliente: busca por CPF ou telefone
     let clienteExistente=null;
@@ -11836,9 +11852,9 @@ async function _repetirSalvarBanco(s,valorKit,valorFrete,valorTotal,nomeFrete,en
     
     const pedidoCompleto={
       nome_cliente:str(s.nome)||'Sem nome',
-      cpf:str(s.cpf),
+      cpf:str(s.cpf)||travaContaDado(s,'cpf'),   // TRAVA-TELA-2212: o banco exige CPF e e-mail em pedido de cartão
       telefone:str(s.telefone),
-      email:str(s.email),
+      email:str(s.email)||travaContaDado(s,'email'),   // TRAVA-TELA-2212
       endereco:str(enderecoCompleto),
       kit_unidades:num(s.qtd),
       kit_preco:num(valorKit),
@@ -11877,6 +11893,7 @@ async function _repetirSalvarBanco(s,valorKit,valorFrete,valorTotal,nomeFrete,en
         try{ mp100Pedido((r.data&&r.data.id)||null, s.payment==='pix'?'pix':'cartao', String(dadosTentativa.telefone||'').replace(/\D/g,''), valorTotal); }catch(e){ try{enviarEmailPedido('feito',(r.data&&r.data.id)||null,String(dadosTentativa.telefone||'').replace(/\D/g,''));}catch(_){} }
         break;}
       const msg=(r.error.message||'').toLowerCase();
+      if(travaCartaoErro(r.error,dadosTentativa)){ _rpTrava=dadosTentativa; break; }   // TRAVA-TELA-2212: não é coluna faltando nem pane
       // Aceita 2 formatos de erro do Supabase (antigo + novo PGRST204)
       let m=msg.match(/column\s+["']?(\w+)["']?\s+(?:of relation|does not exist)/);
       if(!m) m=msg.match(/could not find\s+(?:the\s+)?["']?(\w+)["']?\s+column/);
@@ -11893,6 +11910,7 @@ async function _repetirSalvarBanco(s,valorKit,valorFrete,valorTotal,nomeFrete,en
     console.error('[RepetirSalvar] Erro geral:',e);
   }
   if(!_rpGravou&&s&&s.payment==='pix'){ try{ mp100PixReserva('repetir-sem-numero'); }catch(e){} }
+  if(_rpTrava){ try{ travaCartaoRepetir(s,_rpTrava); }catch(e){} }   // TRAVA-TELA-2212: o modal volta com o mesmo pedido, cartão apagado, Pix escolhido e o aviso
 }
 
 // Toast simples de sucesso (fixo no topo, some sozinho)
@@ -11900,6 +11918,7 @@ function _repetirShowToastSucesso(msg){
   const t=document.createElement('div');
   t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:14px 22px;border-radius:12px;font-size:13px;font-weight:600;z-index:100000;font-family:\'DM Sans\',sans-serif;box-shadow:0 6px 20px rgba(15,23,42,0.18);max-width:90vw;text-align:center;';
   t.textContent=msg;
+  t.className='rp-toast-ok';   // TRAVA-TELA-2212: para o aviso sair da tela se o banco recusar o cartão
   document.body.appendChild(t);
   setTimeout(()=>{t.style.transition='opacity 0.4s';t.style.opacity='0';setTimeout(()=>t.remove(),400);},5000);
 }
@@ -12790,7 +12809,7 @@ async function envChat(){
   const inp=document.getElementById('chat-inp'),btn=document.getElementById('btn-chat');const msg=inp.value.trim();if(!msg)return;const w=document.getElementById('chat-msgs');const ud=document.createElement('div');ud.className='msg u';ud.innerText=msg;w.appendChild(ud);inp.value='';btn.disabled=true;const ty=document.createElement('div');ty.className='ty';ty.innerText='Atendente digitando...';w.appendChild(ty);w.scrollTop=w.scrollHeight;CH.push({role:'user',content:msg});try{const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:600,system:'Você é o atendente oficial da TKTX SC, disponível 24h. Especialista em tatuagem e pomada TKTX. Responda em português de forma CURTA e amigável. Use emojis. Máx 3-4 linhas.',messages:CH})});const d=await r.json();const reply=d.content?.map(b=>b.text||'').join('')||'Erro.';CH.push({role:'assistant',content:reply});ty.remove();const ad=document.createElement('div');ad.className='msg a';ad.innerHTML='<div class="mn">Atendente TKTX SC</div>'+reply.replace(/\n/g,'<br>');w.appendChild(ad);}catch(e){ty.remove();}w.scrollTop=w.scrollHeight;btn.disabled=false;inp.focus();
 }
 
-function selPag(t){PS=t;document.getElementById('pag-pix').classList.toggle('sel',t==='pix');document.getElementById('pag-cartao').classList.toggle('sel',t==='cartao');}
+function selPag(t){if(t==='cartao'&&travaCartaoLigada('kit'))t='pix';/*TRAVA-TELA-2212*/PS=t;document.getElementById('pag-pix').classList.toggle('sel',t==='pix');document.getElementById('pag-cartao').classList.toggle('sel',t==='cartao');}
 // === LIMITES DO KIT POR PLANO ===
 // Calcula limites baseado no plano do assinante e histórico do mês
 function getLimitesKit(plano,pedidosMes){
@@ -12899,6 +12918,7 @@ async function renderKit(){
     document.getElementById('pag-cartao').classList.remove('dis');
   }
   // Order bump da rifa no fluxo logado (Meu Kit) — mesmo componente da aba comprar
+  try{ travaCartaoPintar('kit'); }catch(e){}   // TRAVA-TELA-2212
   try{renderRifaBump('kit','rifa-bump-kit',atualizaKitResumo);}catch(e){console.warn('bump kit:',e);}
 }
 
@@ -15324,6 +15344,7 @@ function avSetQtd(v){
 function avSelKit(i){avSetQtd(i);}
 
 function avSelPag(t){
+  if(t==='cartao'&&travaCartaoLigada('av')) t='pix';   // TRAVA-TELA-2212
   avPagSel=t;
   document.getElementById('av-pag-pix').classList.toggle('sel',t==='pix');
   document.getElementById('av-pag-cartao').classList.toggle('sel',t==='cartao');
@@ -15378,6 +15399,7 @@ function selAvFrete(i){
 }
 
 function atualizaAvResumo(){
+  try{ travaCartaoPintar('av'); }catch(e){}   // TRAVA-TELA-2212
   const resEl=document.getElementById('av-resumo');
   if(!avKitSel||avKitSel<1){resEl.style.display='none';return;}
   const p=calcularPrecos(avKitSel,null,divisaoModelo.av);   // MODELOS-0112
@@ -15438,6 +15460,7 @@ async function solAvulso(){
         nome_cliente:_s0(CU.nome)||'Cliente',
         telefone:_s0((CU.telefone||'').replace(/\D/g,'')),
         cpf:_s0((CU.cpf||'').replace(/\D/g,'')),
+        ...((CU&&CU.email)?{email:_s0(CU.email)}:{}),   // TRAVA-TELA-2212: o banco exige e-mail em pedido de cartão: vai o e-mail da conta, quando a conta tem
         endereco:_s0(enderecoTxt),
         kit_unidades:_n0(avKitSel),
         kit_preco:_n0(k.n),
@@ -15460,6 +15483,7 @@ async function solAvulso(){
       }
       // 📧 Pedido Feito pro cliente (por telefone; o servidor pula se não tiver email)
       // 🏁 MP-TUDO 04/11: gera o Pix/link do Mercado Pago no pedido (o e-mail e o "Cobrar" saem com ele) e depois o e-mail 'feito'
+      if(_r&&travaCartaoErro(_r.error,_t)){ travaCartaoBarrou('av',_t); return; }   // TRAVA-TELA-2212: o banco recusou o cartão: não abre o WhatsApp nem diz "Pedido enviado"
       if(_r&&!_r.error){try{ mp100Pedido((_r.data&&_r.data.id)||null, avPagSel==='pix'?'pix':'cartao', String(_t.telefone||'').replace(/\D/g,''), total, {semTela:true}); }catch(e){ try{enviarEmailPedido('feito',null,String(_t.telefone||'').replace(/\D/g,''));}catch(_){} }}
     }
   }catch(e){console.warn('solAvulso salvar:',e);}
@@ -15536,6 +15560,7 @@ function rifaBumpLimpar(ctx){
 }
 // Aumenta/diminui a quantidade de cotas (respeita o estoque da rifa)
 function rifaBumpSetQtd(ctx,rifaId,delta){
+  if(travaRifaPresa(ctx)) return;   // TRAVA-TELA-2212: cotas já reservadas na tentativa que o banco recusou
   window.RIFA_BUMP_SEL[ctx]=window.RIFA_BUMP_SEL[ctx]||{};
   const r=(window._rifasBumpCache||[]).find(x=>x.id===rifaId);
   const max=r?rifaBumpMaxCotas(r):0;
@@ -15625,6 +15650,7 @@ function _rbRenderInner(ctx,cont){
     '<div style="font-size:11px;color:#64748b;margin-bottom:2px;">Escolha quantas cotas quer — o valor entra no total do pedido. Quanto mais cotas, mais chances! 🍀</div>'+
     linhas+
   '</div>';
+  try{ travaRifaPrender(ctx,cont); }catch(e){}   // TRAVA-TELA-2212: com cotas já reservadas, os botões de mais e menos ficam desligados
 }
 async function renderRifaBump(ctx,containerId,onChange){
   try{
@@ -16718,6 +16744,188 @@ window.valorPorPagamento=valorPorPagamento;
 window.moedaBR=moedaBR;
 window.TAXA_CARTAO_PCT=TAXA_CARTAO_PCT;
 window.pagtoCartaoTxt=pagtoCartaoTxt;
+
+// ===== TRAVA-TELA-2212 (22/12): O BANCO RECUSOU O CARTÃO DESTE CADASTRO =====
+// POR QUÊ: desde 22/12 o banco recusa o INSERT de pedido no CARTÃO quando o cadastro tem sinal de fraude (erro P0001,
+// hint 'trava-cartao'). Pix nunca é recusado e não existe limite de valor. Sem este trecho o site tratava a recusa como
+// pane: pedido de emergência, caixa vermelha "ERRO AO SALVAR PEDIDO" ou alerta técnico.
+// AGORA: nada de emergência, nada de repetir o INSERT, nada de erro técnico. A tela de espera fecha, o botão volta, o
+// cartão fica apagado em TODAS as telas de pagamento desta visita (variável + sessionStorage), o Pix fica escolhido, o
+// total volta a ser o do Pix e a caixa amarela aparece junto das opções. O cliente confirma de novo e o pedido segue no
+// Pix pelo caminho normal (o site não reenvia sozinho).
+// Sem a recusa do banco nada daqui roda: window.CARTAO_TRAVA nasce false e toda função sai na 1ª linha.
+window.CARTAO_TRAVA=false;
+try{ if(sessionStorage.getItem('tktx_cartao_trava')==='1') window.CARTAO_TRAVA=true; }catch(e){}
+// telas em que o cartão fechou SÓ nelas: o pedido recusado saiu sem e-mail ou sem CPF/CNPJ (o banco exige os dois no
+// cartão) de uma tela que não tem onde digitar (Repetir, Assinar pelo Painel, avulso). A visita NÃO é marcada: no
+// /comprar e no Fazer Pedido o cliente digita os dados e o banco decide de novo.
+window._tcSoAqui={};
+function travaCartaoLigada(ctx){ return window.CARTAO_TRAVA===true||!!(ctx&&window._tcSoAqui[ctx]); }
+// o erro do INSERT é a trava? (hint 'trava-cartao'; por garantia, P0001 com a frase do banco). Só vale para pedido que
+// saiu no CARTÃO (pedido = o que foi enviado ao banco, ou a forma de pagamento): recusa de pedido Pix segue o caminho antigo.
+function travaCartaoErro(err,pedido){
+  try{
+    if(!err) return false;
+    var pg=(pedido&&typeof pedido==='object')?pedido.pagamento:pedido;
+    if(!/^cart/i.test(String(pg||''))) return false;
+    if(String(err.hint||'')==='trava-cartao') return true;
+    return String(err.code||'')==='P0001'&&String(err.message||'').indexOf('Pagamento por cartão indisponível')===0;
+  }catch(e){ return false; }
+}
+function travaCartaoMarcar(){ window.CARTAO_TRAVA=true; try{ sessionStorage.setItem('tktx_cartao_trava','1'); }catch(e){} }
+// o pedido recusado saiu sem e-mail ou sem CPF/CNPJ?
+function travaPedidoSemCadastro(p){
+  try{
+    if(!p||typeof p!=='object') return false;
+    var d=String(p.cpf||'').replace(/\D/g,'');
+    return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(p.email||'').trim())||(d.length!==11&&d.length!==14);
+  }catch(e){ return false; }
+}
+// fecha o cartão: na visita inteira (variável + sessionStorage) ou, com o pedido sem e-mail/CPF, só na tela ctx
+function travaCartaoFechar(ctx,pedido){ if(pedido&&travaPedidoSemCadastro(pedido)) window._tcSoAqui[ctx]=true; else travaCartaoMarcar(); }
+// Repetir no CARTÃO: o cadastro do pedido antigo pode não ter e-mail/CPF e a conta logada ter: vai o da conta.
+// Só no cartão e só para o cliente logado; no Pix o pedido sai como sempre.
+function travaContaDado(s,campo){
+  try{
+    if(!s||s.payment!=='cartao'||typeof CU==='undefined'||!CU||IA) return null;
+    if(campo==='email'){ var e=String(CU.email||'').trim(); return e||null; }
+    var d=String(CU.cpf||'').replace(/\D/g,''); return (d.length===11||d.length===14)?d:null;
+  }catch(e){ return null; }
+}
+// telas com as opções fixas na página: o cartão de cada uma, como ler a escolha e como escolher o Pix.
+// (/planos e Assinar pelo Painel são redesenhados inteiros a cada mudança: lá a trava entra no próprio desenho.)
+var TRAVA_CARTAO_TELAS={
+  cp:{car:'cp-pay-cartao',pay:function(){ return cpPaySel; },pix:function(){ cpPay('pix'); }},
+  promo:{car:'promo-pay-cartao',pay:function(){ return window.promoPay; },pix:function(){ promoSetPay('pix'); }},
+  bf:{car:'bf-pay-cartao',pay:function(){ return window.bfPay; },pix:function(){ bfSetPay('pix'); }},
+  kit:{car:'pag-cartao',pay:function(){ return PS; },pix:function(){ selPag('pix'); }},
+  av:{car:'av-pag-cartao',pay:function(){ return avPagSel; },pix:function(){ avSelPag('pix'); }},
+  fp:{car:'fp-pay-cartao',pay:function(){ return window.FP?window.FP.pay:null; },pix:function(){ fpSetPay('pix'); }},
+  rp:{car:'rp-pay-cartao',pay:function(){ var s=window._repetirState; return s?s.payment:null; },pix:function(){ _repetirSelPay('pix'); }}
+};
+// a caixa amarela (padrão do site para aviso ao cliente). Uma por tela, logo abaixo das opções de pagamento.
+// role="alert" só na 1ª vez de cada tela: /planos e Painel redesenham a tela inteira a cada toque e o leitor de tela
+// repetiria o aviso toda vez; nos redesenhos seguintes a caixa é a mesma, com role="note".
+window._tcDito={};
+function travaCartaoAvisoHtml(ctx){ var papel=window._tcDito[ctx]?'note':'alert'; window._tcDito[ctx]=true; return '<div id="trava-cartao-aviso-'+ctx+'" class="trava-cartao-aviso" role="'+papel+'" tabindex="-1"><b>Cartão indisponível para este pedido.</b> Finalize por Pix.</div>'; }
+window._tcPintando=false;
+// chamada a cada recálculo da tela. Com a trava ligada: apaga o cartão, põe o aviso (1 vez) e deixa o Pix escolhido.
+// Devolve true quando trocou a escolha (a tela já foi recalculada pela troca).
+function travaCartaoPintar(ctx){
+  if(!travaCartaoLigada(ctx)) return false;
+  var f=TRAVA_CARTAO_TELAS[ctx]; if(!f) return false;
+  var car=document.getElementById(f.car); if(!car) return false;
+  if(!car.classList.contains('trava-cartao-off')){
+    car.classList.add('trava-cartao-off');
+    car.classList.remove('sel'); car.classList.remove('cp-erro-card');
+    car.setAttribute('aria-disabled','true');
+    if(car.tagName==='BUTTON') car.disabled=true;
+    else if(!car.hasAttribute('role')) car.setAttribute('aria-hidden','true');   // div sem papel: o leitor de tela leria o cartão como opção normal; assim ouve só o Pix e o aviso
+    if(car.hasAttribute('tabindex')) car.setAttribute('tabindex','-1');
+  }
+  var linha=car.parentNode;
+  if(linha&&!document.getElementById('trava-cartao-aviso-'+ctx)) linha.insertAdjacentHTML('afterend',travaCartaoAvisoHtml(ctx));
+  if(window._tcPintando) return false;
+  var pay=null; try{ pay=f.pay(); }catch(e){}
+  if(pay==='pix') return false;
+  window._tcPintando=true;
+  try{ f.pix(); }catch(e){} finally{ window._tcPintando=false; }
+  return true;
+}
+function travaCartaoPintarTudo(){ Object.keys(TRAVA_CARTAO_TELAS).forEach(function(c){ try{ travaCartaoPintar(c); }catch(e){} }); }
+// leva o foco (leitor de tela e teclado) e a janela até o aviso da tela em que o cliente está
+function travaCartaoFoco(ctx){
+  setTimeout(function(){
+    try{
+      var av=document.getElementById('trava-cartao-aviso-'+ctx); if(!av) return;
+      try{ av.focus({preventScroll:true}); }catch(e){ try{ av.focus(); }catch(e2){} }
+      if(av.scrollIntoView) av.scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(e){}
+  },80);
+}
+// o INSERT da tela ctx voltou com a trava: marca a visita (ou só esta tela, se o pedido saiu sem e-mail/CPF), apaga o
+// cartão em todas as telas marcadas e mostra o aviso desta
+function travaCartaoBarrou(ctx,pedido){
+  travaCartaoFechar(ctx,pedido);
+  try{ travaCartaoPintarTudo(); }catch(e){}
+  travaCartaoFoco(ctx);
+}
+// ── rifa do carrinho ── no /comprar e no Repetir as cotas são reservadas ANTES de o pedido gravar e a escolha é limpa.
+// Recusado o cartão, a escolha volta para a tela (o total não muda), fica anotada com o telefone e PRESA: os botões de
+// mais e menos das cotas ficam desligados até o cliente confirmar, para o que está reservado no banco ser exatamente o
+// que o pedido cobra (o site não tem como desfazer uma reserva). Ao confirmar com o mesmo telefone, a reserva já feita
+// é reaproveitada (não reserva em dobro); com outro telefone, reserva de novo, como sempre.
+window._tcRifa={};
+function travaRifaFoto(ctx,tel){
+  try{
+    var sel=(window.RIFA_BUMP_SEL&&window.RIFA_BUMP_SEL[ctx])||{}, o={}, n=0;
+    Object.keys(sel).sort().forEach(function(k){ var q=parseInt(sel[k]||0)||0; if(q>0){ o[k]=q; n++; } });
+    return n?JSON.stringify({t:String(tel||'').replace(/\D/g,''),s:o}):'{}';
+  }catch(e){ return '{}'; }
+}
+function travaRifaJaSalva(ctx,foto){ var m=window._tcRifa[ctx]; window._tcRifa[ctx]=null; return !!(m&&foto&&foto!=='{}'&&m===foto); }
+function travaRifaDevolver(ctx,foto){
+  try{
+    if(!foto||foto==='{}') return;
+    window.RIFA_BUMP_SEL[ctx]=JSON.parse(foto).s; window._tcRifa[ctx]=foto;
+    var c=document.getElementById('rifa-bump-'+ctx); if(c) _rbRenderInner(ctx,c);
+  }catch(e){}
+}
+function travaRifaPresa(ctx){ return !!(window._tcRifa&&window._tcRifa[ctx]); }
+function travaRifaPrender(ctx,cont){
+  if(!cont||!travaRifaPresa(ctx)) return;
+  Array.prototype.forEach.call(cont.querySelectorAll('button'),function(b){ b.disabled=true; b.style.opacity='0.4'; b.style.cursor='not-allowed'; });
+}
+// ── /comprar ── o pedido é gravado com a tela "GERANDO SEU LINK DE PAGAMENTO" já aberta: fecha a espera (e a
+// vigia dela), solta o botão e a trava de toque duplo. Carrinho, endereço e dados digitados continuam na página.
+function travaCartaoComprar(libera,btn,fotoRifa){
+  try{ var st=window._aguardoLink; if(st) st.ativo=false; if(window._aguardoLinkTimer) clearTimeout(window._aguardoLinkTimer); }catch(e){}
+  try{ var ov=document.getElementById('aguardo-link-overlay'); if(ov) ov.remove(); }catch(e){}
+  try{ if(typeof libera==='function') libera(); }catch(e){}
+  try{ if(btn){ btn.disabled=false; btn.textContent='🚀 Finalizar pedido'; } }catch(e){}
+  try{ travaRifaDevolver('cp',fotoRifa); }catch(e){}
+  travaCartaoBarrou('cp');
+}
+// ── /planos ── a tela é redesenhada inteira: guarda o que foi digitado, redesenha (cartão apagado + aviso) no Pix
+function travaCartaoPlano(){
+  travaCartaoMarcar();
+  window.PLANO_PAGAMENTO='pix';
+  try{ _planoSnapshotState(); renderCheckoutPlano(false); }catch(e){}
+  travaCartaoBarrou('pl');
+}
+// ── Repetir pedido ── o pedido é gravado em segundo plano e, no cartão, o modal já fechou (o WhatsApp abre no toque,
+// antes de o banco responder: mexer nisso faria o iPhone bloquear a janela de quem NÃO é barrado). Recusado o cartão,
+// a janela do WhatsApp aberta por este toque é fechada (se o aplicativo ainda não assumiu), o "Pedido enviado!" sai e
+// o modal volta com o mesmo pedido (quantidades, endereço, frete e cotas), cartão apagado, Pix escolhido e o aviso.
+async function travaCartaoRepetir(s,pedido){
+  travaCartaoFechar('rp',pedido);
+  try{ if(s&&s._tcWa&&!s._tcWa.closed) s._tcWa.close(); }catch(e){}   // o pedido de cartão não foi gravado: a mensagem pronta do WhatsApp não vale
+  try{ if(s) s._tcWa=null; }catch(e){}
+  try{ Array.prototype.forEach.call(document.querySelectorAll('.rp-toast-ok'),function(t){ t.remove(); }); }catch(e){}   // o "Pedido enviado!" não vale: o pedido não foi gravado
+  try{ if(s&&s._tcRifaP) await s._tcRifaP; }catch(e){}
+  if(!s||window._repetirState!==s){ try{ travaCartaoPintarTudo(); }catch(e){} return; }   // o cliente já abriu outro pedido
+  s.payment='pix';
+  var fr=null; try{ fr=s.freteOptions[s.freteSel]||null; }catch(e){}
+  try{ travaRifaDevolver('rp',s._tcRifaFoto); }catch(e){}
+  try{
+    if(!document.getElementById('repetir-modal-overlay')){
+      _repetirRenderModal();
+      await _repetirCarregarFrete();
+      if(fr&&window._repetirState===s){
+        for(var i=0;i<s.freteOptions.length;i++){ var o=s.freteOptions[i]; if(String(o.nome)===String(fr.nome)&&String(o.empresa||'')===String(fr.empresa||'')){ _repetirSelFrete(i); break; } }
+      }
+    }
+  }catch(e){}
+  try{ _repetirSelPay('pix'); }catch(e){}   // pinta o Pix como escolhido (verde): o modal redesenhado nasce sem nenhuma forma marcada
+  try{ _repetirAtualizarResumo(); }catch(e){}
+  travaCartaoBarrou('rp',pedido);
+}
+window.travaCartaoLigada=travaCartaoLigada;
+window.travaCartaoErro=travaCartaoErro;
+window.travaCartaoAvisoHtml=travaCartaoAvisoHtml;
+window.travaCartaoPintar=travaCartaoPintar;
+window.travaCartaoBarrou=travaCartaoBarrou;
+window.travaRifaPresa=travaRifaPresa;
 
 // ===== 📦 DATA DE ENTREGA — O PRAZO REAL, NÃO SÓ O DA TRANSPORTADORA (02/08/2026) =====
 //
@@ -19195,7 +19403,7 @@ function cpSetQtd(v){
 
 // Mantida só pra compatibilidade com código antigo
 function cpSelKit(i){cpSetQtd(i);}
-function cpPay(t){cpPaySel=t;document.getElementById('cp-pay-pix').classList.toggle('sel',t==='pix');document.getElementById('cp-pay-cartao').classList.toggle('sel',t==='cartao');atualizaCpResumo();}
+function cpPay(t){if(t==='cartao'&&travaCartaoLigada('cp'))t='pix';/*TRAVA-TELA-2212*/cpPaySel=t;document.getElementById('cp-pay-pix').classList.toggle('sel',t==='pix');document.getElementById('cp-pay-cartao').classList.toggle('sel',t==='cartao');atualizaCpResumo();}
 
 // 💳 Mostra o preço de CADA forma de pagamento dentro dos próprios cards, antes de escolher.
 // O cliente vê "Pix R$ 300,00" e "Cartão R$ 315,79" lado a lado e decide sabendo — em vez
@@ -19602,6 +19810,7 @@ function atualizaCpResumo(){
   // no meio do caminho. Se a taxa rodasse antes, o resumo mostraria R$315,79 e o botão
   // embaixo R$300 na mesma tela — dois preços diferentes pro mesmo pedido.
   try{ var _fcR=(cpFreteSel!==null&&cpFreteSel!==undefined)?document.getElementById('cp-frete-'+cpFreteSel):null; window.CP_TOTAL_SEM_FRETE=Math.max(0,total-(_fcR?(parseFloat(_fcR.dataset.preco)||0):0)); }catch(e){}   // 💸 base da taxa do Pix no frete
+  try{ if(travaCartaoPintar('cp')) return; }catch(e){}   // TRAVA-TELA-2212: cartão recusado pelo banco nesta visita: apagado, Pix escolhido (a tela já foi recalculada)
   try{ cpMostrarTaxaCartao(total); }catch(e){ console.warn('taxa cartao:',e); }
   try{ if(window.ppOn&&ppOn('cp')) ppPintar('cp'); }catch(e){}   // PASSO-1212: repinta com o total já final
 }
@@ -21000,12 +21209,13 @@ async function finalizarPedido(){
   // === SALVAR NO BANCO EM SEGUNDO PLANO (não bloqueia UI) ===
   // Fire-and-forget: se falhar, paciência. O pedido já foi enviado pelo WhatsApp.
   (async function salvarBackground(){
+    let _tcCp=false; const _tcRifaCp=travaRifaFoto('cp',telLimpo);   // TRAVA-TELA-2212: o banco recusou o cartão? · as cotas de rifa (e o telefone) como estavam antes de reservar
     try{
       // 🎯 RIFA: gera o(s) participante(s) na aba Rifa Admin (se cliente marcou)
       try{
         var _ehAssCp=false;
         try{_ehAssCp=!!((typeof cpDescontoAtivo!=='undefined'&&cpDescontoAtivo)||(typeof cpClienteJaAss!=='undefined'&&cpClienteJaAss));}catch(e){}
-        await rifaBumpSalvarParticipantes('cp',{nome:nome,telefone:telLimpo,cpf:cpfLimpo,ehAssinante:_ehAssCp});
+        if(!travaRifaJaSalva('cp',_tcRifaCp))/*TRAVA-TELA-2212: as mesmas cotas já foram reservadas na tentativa que o banco recusou*/ await rifaBumpSalvarParticipantes('cp',{nome:nome,telefone:telLimpo,cpf:cpfLimpo,ehAssinante:_ehAssCp});
       }catch(e){console.warn('rifa bump cp save:',e);}
       try{rifaBumpLimpar('cp');}catch(e){}
       // 1. Cliente: existe? (RPC segura — não traz senha)
@@ -21181,6 +21391,7 @@ async function finalizarPedido(){
             break;
           }
           
+          if(travaCartaoErro(r.error,dadosTentativa)){ _tcCp=true; break; }   // TRAVA-TELA-2212: não é coluna faltando nem pane: o banco recusou o cartão deste cadastro
           // Detecta coluna problemática no erro do PostgREST
           const errMsg=(r.error.message||r.error.hint||'').toLowerCase();
           let colunaProblema=null;
@@ -21213,7 +21424,10 @@ async function finalizarPedido(){
         }
         
         // Se ainda falhou após todas tentativas → fallback MÍNIMO de emergência
-        if(r&&r.error){
+        if(_tcCp){
+          // TRAVA-TELA-2212: sem pedido de emergência e sem caixa vermelha: fecha a espera do link, solta o botão, apaga o cartão e avisa
+          travaCartaoComprar(_liberaFlood,btn,_tcRifaCp);
+        } else if(r&&r.error){
           console.error('❌ Todas tentativas falharam. Indo pro fallback de emergência.');
           // ÚLTIMO recurso: insere o mínimo absoluto pra não perder o pedido
           // (admin vai precisar olhar a mensagem do WhatsApp pra completar)
@@ -21258,7 +21472,7 @@ async function finalizarPedido(){
         mostrarErroDetalhado({message:e.message||String(e),code:'EXCEPTION'},null);
       }
       // 🎯 Vincula as cotas de rifa a este pedido (pra auto-confirmar quando o admin confirmar)
-      try{await rifaBumpVincularPedido(telLimpo);}catch(e){console.warn('vincular rifa cp:',e);}
+      try{ if(!_tcCp)/*TRAVA-TELA-2212: sem pedido gravado não há o que vincular*/ await rifaBumpVincularPedido(telLimpo);}catch(e){console.warn('vincular rifa cp:',e);}
     }catch(e){console.error('Erro salvar background:',e);}
   })();
 }
@@ -25779,6 +25993,7 @@ function promoSelModelo(m){
 }
 
 function promoSetPay(p){
+  if(p==='cartao'&&travaCartaoLigada('promo')) p='pix';   // TRAVA-TELA-2212
   window.promoPay=p;
   document.getElementById('promo-pay-pix').classList.toggle('sel',p==='pix');
   document.getElementById('promo-pay-cartao').classList.toggle('sel',p==='cartao');
@@ -25919,6 +26134,7 @@ function promoAtualizaResumo(){
   set('promo-res-qtd',q+' un · '+modeloLabel);
   set('promo-res-kit',promoFmt(subtotal)+' ('+promoFmt(un)+'/un)');
   // 💳 no cartão o total exibido já é o cobrado (com a taxa do Mercado Pago repassada)
+  try{ if(travaCartaoPintar('promo')) return; }catch(e){}   // TRAVA-TELA-2212
   const _txPromo=valorNoCartao(total);
   const _promoCartao=(window.promoPay==='cartao'&&total>0);
   set('promo-res-total',promoFmt(_promoCartao?_txPromo.total:total));
@@ -26667,6 +26883,11 @@ async function promoFinalizar(){
         }
         else { pedErro=r.error; break; }
       }
+      if(!pedidoId&&travaCartaoErro(pedErro,tent)){   // TRAVA-TELA-2212: o banco recusou o cartão: sem pergunta técnica nem WhatsApp; solta o botão, apaga o cartão e avisa
+        window._promoEnviando=false; btn.disabled=false; btn.textContent=orig;
+        travaCartaoBarrou('promo');
+        return;
+      }
       if(!pedidoId){
         // 🚑 13/08 (caso Fábio, 50un): não perde mais a venda — abre o WhatsApp
         // com o PEDIDO INTEIRO pronto (a msg já existe), em vez de só mandar chamar.
@@ -26988,6 +27209,7 @@ function bfSprayAjuste(delta){
 function bfSpraySet(n){ return bfSprayAjuste((parseInt(n)||0)-bfSprayQtd()); }
 
 function bfSetPay(p){
+  if(p==='cartao'&&travaCartaoLigada('bf')) p='pix';   // TRAVA-TELA-2212
   window.bfPay=p;
   document.getElementById('bf-pay-pix').classList.toggle('sel',p==='pix');
   document.getElementById('bf-pay-cartao').classList.toggle('sel',p==='cartao');
@@ -27110,6 +27332,7 @@ function bfAtualizaResumo(){
   const modeloLabel=modeloPorId(window.BF_MODELO).curto+' (plástico)';
   set('bf-res-qtd',q+' un · '+modeloLabel);
   set('bf-res-kit',bfFmt(pr.total)+' ('+bfFmt(pr.un)+'/un)');
+  try{ if(travaCartaoPintar('bf')) return; }catch(e){}   // TRAVA-TELA-2212
   const _tx=valorNoCartao(total);
   const _cartao=(window.bfPay==='cartao'&&total>0);
   set('bf-res-total',bfFmt(_cartao?_tx.total:total));
@@ -27586,6 +27809,7 @@ async function bfFinalizar(){
   if(!pedidoId){
     // ❌ pedido não entrou → DEVOLVE a vaga e abre o WhatsApp com o pedido pronto (igual /promo)
     try{ await sb.rpc('bf_secreta_liberar',{p_cpf:cpfLimpo}); }catch(e){ console.warn('bf liberar:',e); }
+    if(travaCartaoErro(pedErro,window.bfPay)){ volta(); travaCartaoBarrou('bf'); return; }   // TRAVA-TELA-2212: o banco recusou o cartão: a vaga já foi devolvida acima; sem pergunta técnica nem WhatsApp
     try{ ckLog('insert', false, 'banco recusou: '+((pedErro&&pedErro.message)||'sem mensagem'), {origem:window.BF_ORIGEM, telefone:telLimpo, nome:nome, valor:total, unidades:q}); }catch(e){}
     volta();
     if(confirm('⚠️ Tivemos um problema ao registrar seu pedido no sistema.\n\nMas calma: toca em OK que a gente abre seu WhatsApp com o pedido JÁ PRONTO — é só enviar que fechamos na hora. 👍')){
@@ -31537,6 +31761,7 @@ function renderCheckoutPlano(rolarTela){
   //    Pago, na tela dele, com o número exato — a gente não chuta mais.
   // 4. 💳 A taxa do cartão (5%) entra no valor cobrado. Regra da TKTX: a taxa é do
   //    cliente. O Pix não tem taxa nenhuma e por isso aparece como o mais barato.
+  const _tcOffPl=travaCartaoLigada('pl'); if(_tcOffPl) window.PLANO_PAGAMENTO='pix';   // TRAVA-TELA-2212: cartão recusado pelo banco nesta visita
   const pagSel=window.PLANO_PAGAMENTO||'pix';
   const _cartaoPlano=valorNoCartao(totalGeral);
   {
@@ -31551,13 +31776,14 @@ function renderCheckoutPlano(rolarTela){
     html+='<div style="font-size:9px;color:#15803d;margin-top:2px;font-weight:600;">Sem taxa · mais barato</div>';
     html+='</div>';
     // Opção Cartão — valor já com a taxa repassada
-    html+='<div onclick="window.PLANO_PAGAMENTO=\'cartao\';_planoSnapshotState();renderCheckoutPlano(false);" style="cursor:pointer;background:'+(pagSel==='cartao'?'#eff6ff':'transparent')+';border:1px solid '+(pagSel==='cartao'?'#2563eb':'#f1f5f9')+';border-radius:8px;padding:10px;text-align:center;transition:all 0.15s;">';
+    html+='<div '+(_tcOffPl?'id="pl-pay-cartao" class="trava-cartao-off" aria-disabled="true" aria-hidden="true"':'onclick="window.PLANO_PAGAMENTO=\'cartao\';_planoSnapshotState();renderCheckoutPlano(false);"')/*TRAVA-TELA-2212*/+' style="cursor:pointer;background:'+(pagSel==='cartao'?'#eff6ff':'transparent')+';border:1px solid '+(pagSel==='cartao'?'#2563eb':'#f1f5f9')+';border-radius:8px;padding:10px;text-align:center;transition:all 0.15s;">';
     html+='<div style="font-size:18px;line-height:1;margin-bottom:4px;">'+(pagSel==='cartao'?'✅':'⚪')+'</div>';
     html+='<div style="font-size:11px;color:'+(pagSel==='cartao'?'#2563eb':'#64748b')+';font-weight:600;">CARTÃO até 12x</div>';
     html+='<div style="font-size:13px;color:#0f172a;font-weight:600;margin-top:3px;">R$ '+_cartaoPlano.total.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div>';
     html+='<div style="font-size:9px;color:#64748b;margin-top:2px;">Parcela na tela do pagamento</div>';
     html+='</div>';
     html+='</div>';
+    if(_tcOffPl) html+=travaCartaoAvisoHtml('pl');   // TRAVA-TELA-2212
     html+='</div>';
   }
   
@@ -32005,6 +32231,7 @@ async function finalizarPlanoCheckout(){
     // guarda o id: o cartão precisa dele pra gerar o link do Mercado Pago na hora
     window._planoPedidoId=null;   // 04/11: nunca reaproveita o nº de um pedido anterior da mesma visita
     const _ins=await sb.from('pedidos_loja').insert(dadosPedido).select('id').single();
+    if(_ins&&travaCartaoErro(_ins.error,dadosPedido)){ window._planoEnviando=false; travaCartaoPlano(); return; }   // TRAVA-TELA-2212: o banco recusou o cartão: não abre a espera do link; a tela volta no Pix com o aviso
     if(_ins&&_ins.data&&_ins.data.id){
       window._planoPedidoId=_ins.data.id;
       try{ window.pedidoRegistrarIp(_ins.data.id); }catch(e){}   // [PIXEL 01/10] IP do comprador no pedido
@@ -40152,7 +40379,7 @@ async function loadFazerPedido(){
   html+='<div class="pc" id="fp-pay-cartao" onclick="fpSetPay(\'cartao\')"><div style="font-size:22px;">💳</div><div style="font-size:13px;font-weight:500;color:#0f172a;margin-top:6px;">Cartão</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">Em até 12x</div></div>';
   html+='</div>';
   // 11/09: o cartão é o link NuPay colado à mão — ele aparece na tela de espera (mostrarTelaAguardandoLink).
-  html+='<div style="font-size:12px;color:#64748b;margin-top:8px;text-align:center;line-height:1.5;">No cartão, o link de pagamento chega aqui na tela em poucos minutos. A taxa da operadora entra no valor.</div>';
+  html+='<div class="trava-cartao-some" style="font-size:12px;color:#64748b;margin-top:8px;text-align:center;line-height:1.5;">No cartão, o link de pagamento chega aqui na tela em poucos minutos. A taxa da operadora entra no valor.</div>';   // TRAVA-TELA-2212: a classe só age com o aviso do cartão recusado na tela (a frase some junto com o cartão)
   html+='<div id="fp-pay-mp" style="font-size:12px;color:#64748b;margin-top:4px;text-align:center;line-height:1.4;">Aceita qualquer cartão. Não precisa ter conta no Mercado Pago.</div>';   // ROLETA-1312 · CARTAO-MP
   html+='</div>';
 
@@ -40222,6 +40449,7 @@ async function loadFazerPedido(){
 function fpSetPay(t){
   if(!window.FP) return;
   if(t!=='pix'&&t!=='cartao') t=null;   // 21/09: pode começar SEM escolha — Pix e Cartão piscam até ele tocar num
+  if(t==='cartao'&&travaCartaoLigada('fp')) t='pix';   // TRAVA-TELA-2212
   window.FP.pay=t;
   const pix=document.getElementById('fp-pay-pix'), car=document.getElementById('fp-pay-cartao');
   if(pix){ pix.classList.toggle('sel',t==='pix'); if(t) pix.classList.remove('cp-erro-card'); }
@@ -40665,6 +40893,7 @@ function fpAtualizar(){
     const totalGeral=Math.max(0,p.total+_freteC+balmValor+gelValor+sprayValor+rifaValFp+planoValFp-_descCup)+pecasFp;
     // 💳 No cartão o total mostrado já é o COBRADO (com a taxa do Mercado Pago).
     // O cliente enxerga a diferença antes de finalizar, e vê que no Pix sai mais barato.
+    try{ if(travaCartaoPintar('fp')) return; }catch(e){}   // TRAVA-TELA-2212: a tela já foi recalculada com o Pix
     const _ehCartaoFp=(fp.pay==='cartao');
     const _txFp=valorNoCartao(totalGeral);
     if(_ehCartaoFp&&totalGeral>0){
@@ -41284,6 +41513,7 @@ async function fpFinalizar(){
         break;
       }
       
+      if(travaCartaoErro(r.error,dadosTentativa)) break;   // TRAVA-TELA-2212: não é coluna faltando: o banco recusou o cartão deste cadastro
       // Detecta coluna problema
       const errMsg=(r.error.message||r.error.hint||'').toLowerCase();
       let colunaProblema=null;
@@ -41307,6 +41537,11 @@ async function fpFinalizar(){
       colunasRemovidas.push(colunaProblema);
     }
     
+    if(r&&r.error&&travaCartaoErro(r.error,dadosTentativa)){   // TRAVA-TELA-2212: sem alerta técnico: solta o botão, apaga o cartão e avisa (o fpSetPay devolve o texto do botão)
+      _liberaFp(); if(btn){btn.disabled=false;btn.style.opacity='1';}
+      travaCartaoBarrou('fp'); try{ fpSetPay('pix'); }catch(e){}
+      return;
+    }
     if(r&&r.error){
       console.error('❌ [FP] Todas tentativas falharam:',r.error);
       alert('⚠️ ERRO AO SALVAR PEDIDO\n\n'+
@@ -50456,6 +50691,7 @@ function rvRender(){
      💳 A taxa (5%) entra no valor do cartão; o Pix continua sem taxa nenhuma. */
   var t=rvTotais();
   var _txRv=valorNoCartao(t.total);
+  var _tcOffRv=(typeof travaCartaoLigada==='function'&&travaCartaoLigada('rv')); if(_tcOffRv&&RV.pay==='cartao') RV.pay='pix';   // TRAVA-TELA-2212
   var _rvCartao=(RV.pay==='cartao');
   h+='<div style="margin-top:12px;border-top:1px solid #f1f5f9;padding-top:12px;">';
   if(RV.kit&&RV.qtd>0){
@@ -50476,7 +50712,8 @@ function rvRender(){
   // seletor Pix / Cartão — agora aparece nos dois casos
   h+='<div style="display:flex;gap:7px;margin-top:9px;">'+
      '<div onclick="rvSetPay(\'pix\')" style="flex:1;text-align:center;border:2px solid '+(!_rvCartao?'#16a34a':'#e2e8f0')+';background:'+(!_rvCartao?'#f0fdf4':'#fff')+';border-radius:10px;padding:10px;cursor:pointer;font-size:12.5px;font-weight:800;color:#0f172a;">Pix '+pvBrl(t.total)+'<div style="font-size:9.5px;color:#16a34a;font-weight:700;">sem taxa · aprova na hora</div></div>'+
-     '<div onclick="rvSetPay(\'cartao\')" style="flex:1;text-align:center;border:2px solid '+(_rvCartao?'#7c3aed':'#e2e8f0')+';background:'+(_rvCartao?'#f5f3ff':'#fff')+';border-radius:10px;padding:10px;cursor:pointer;font-size:12.5px;font-weight:800;color:#0f172a;">Cartão '+pvBrl(_txRv.total)+'<div style="font-size:9.5px;color:#7c3aed;font-weight:700;">em até 12x</div></div></div>';
+     '<div '+(_tcOffRv?'id="rv-pay-cartao" class="trava-cartao-off" aria-disabled="true" aria-hidden="true"':'onclick="rvSetPay(\'cartao\')"')/*TRAVA-TELA-2212*/+' style="flex:1;text-align:center;border:2px solid '+(_rvCartao?'#7c3aed':'#e2e8f0')+';background:'+(_rvCartao?'#f5f3ff':'#fff')+';border-radius:10px;padding:10px;cursor:pointer;font-size:12.5px;font-weight:800;color:#0f172a;">Cartão '+pvBrl(_txRv.total)+'<div style="font-size:9.5px;color:#7c3aed;font-weight:700;">em até 12x</div></div></div>';
+  if(_tcOffRv) h+=travaCartaoAvisoHtml('rv');   // TRAVA-TELA-2212
   if(_rvCartao) h+='<div style="font-size:12px;color:#64748b;margin-top:7px;line-height:1.5;">O link de pagamento chega aqui na tela em poucos minutos. Lá você escolhe em quantas vezes. A taxa da operadora já está no valor.</div>';
   h+='</div>';
 
@@ -50514,7 +50751,7 @@ window.rvSetQtd=function(n){
   rvRender();
   if(n>0) rvCotarFrete();
 };
-window.rvSetPay=function(p){ RV.pay=p; rvRender(); };
+window.rvSetPay=function(p){ if(p==='cartao'&&typeof travaCartaoLigada==='function'&&travaCartaoLigada('rv')) p='pix';/*TRAVA-TELA-2212*/ RV.pay=p; rvRender(); };
 window.RV_trocarEnd=function(){ RV.tocouEnd=true; rvRender(); };
 window.rvCepMudou=function(){
   try{
@@ -50711,6 +50948,7 @@ window.rvFinalizar=async function(){
       if(!col||!(col in dadosTentativa)) break;
       delete dadosTentativa[col]; removidas.push(col);
     }
+    if(!pedidoId&&r&&typeof travaCartaoErro==='function'&&travaCartaoErro(r.error,dadosTentativa)){ RV.pay='pix'; throw {tcTrava:true,ped:dadosTentativa}; }   // TRAVA-TELA-2212: o banco recusou o cartão: sem aviso vermelho (o catch avisa em amarelo e o finally repinta)
     if(!pedidoId){
       // ⛔ NUNCA mostra QR de pedido que não existe
       throw {msg:'⚠️ Não consegui registrar seu pedido agora.\n\nNada foi cobrado. Tenta de novo em instantes — se repetir, chama a gente no WhatsApp 47 9244-4477.'};
@@ -50742,8 +50980,11 @@ window.rvFinalizar=async function(){
     try{ if(typeof mp100Pedido==='function') mp100Pedido(pedidoId, pagamento==='Cartão'?'cartao':'pix', tel, t.total); else if(typeof enviarEmailPedido==='function') enviarEmailPedido('feito',pedidoId,tel); }catch(e){}   // 🏁 MP-TUDO 04/11
     pvRender();   // pinta a faixa de pendência por trás do overlay
   }catch(e){
+    if(e&&e.tcTrava){ try{ travaCartaoBarrou('rv',e.ped); }catch(e3){} }   // TRAVA-TELA-2212
+    else{
     console.warn('rvFinalizar:',e);
     pvToast((e&&e.msg)||'⚠️ Deu um erro inesperado. Nada foi cobrado — tenta de novo.', '#dc2626');
+    }
   }finally{
     RV.finalizando=false;
     var b2=document.getElementById('rv-btn');
