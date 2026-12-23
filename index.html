@@ -1288,6 +1288,30 @@ details.ch-mais[open] > summary{border-bottom:1px solid #cbd5e1;}
 .pll-t-cinza{background:#f1f5f9;color:#334155;}
 .pll-dica{font-size:12px;color:#5b21b6;margin-top:6px;line-height:1.4;}
 .pll-card .ent-bloco{margin:8px 0 0;}
+/* ENTREGA-CLARA-2312 */
+.ent-real{padding:12px;border:1.5px solid #dc2626;font-size:14px;color:#0f172a;}
+.ent-real-ausente{border-color:#d97706;}
+.ent-real-tit{font-size:16px;font-weight:800;line-height:1.3;color:#0f172a;}
+.ent-real-info{margin-top:4px;font-size:14px;color:#334155;line-height:1.45;}
+.ent-prazo{color:#b91c1c;}
+.ent-real .ent-end{font-size:14px;}
+.ent-tel{margin-top:12px;font-size:22px;font-weight:800;line-height:1.2;color:#0f172a;user-select:all;}
+.ent-tel-ruim{font-size:16px;color:#b91c1c;}
+.ent-tel small{font-size:12px;font-weight:700;}
+.ent-minis{display:flex;gap:8px;margin-top:8px;}
+.ent-mini{display:flex;flex:1 1 0;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border:1px solid #94a3b8;border-radius:9px;background:#fff;color:#0f172a;font-size:13px;font-weight:700;font-family:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;}
+.ent-wa-gr{min-height:52px;font-size:16px;text-decoration:none;}
+.ent-msg{margin-top:4px;}
+.ent-msg summary{display:flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:#1d4ed8;text-decoration:underline;cursor:pointer;list-style:none;}
+.ent-msg summary::-webkit-details-marker{display:none;}
+.ent-msg-txt{white-space:pre-wrap;padding:10px;margin-bottom:8px;border-radius:9px;background:#dcfce7;color:#0f172a;font-size:14px;line-height:1.45;overflow-wrap:anywhere;}
+.ent-msg .ent-mini{width:100%;}
+.ent-fim{display:flex;gap:8px;margin-top:6px;}
+.ent-fim .ent-res-btn{flex:1 1 0;margin-top:0;}
+.ent-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.ent-mot{min-height:48px;padding:6px 8px;border:1.5px solid #64748b;border-radius:9px;background:#fff;color:#0f172a;font-size:13px;font-weight:700;line-height:1.25;font-family:inherit;cursor:pointer;}
+.ent-mot[aria-pressed="true"]{border-color:#1d4ed8;background:#dbeafe;}
+.ent-mini:focus-visible,.ent-mot:focus-visible,.ent-msg summary:focus-visible{outline:3px solid #2563eb;outline-offset:2px;}
 .pll-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 .pll-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;line-height:1.25;cursor:pointer;font-family:inherit;text-decoration:none;text-align:center;box-sizing:border-box;}
 .pll-princ{flex:1 1 150px;}
@@ -33406,6 +33430,7 @@ function pedTarjaEntrega(p){
     return tag('#16a34a','✅ ENTREGUE'+(d?' '+d:''),'O Melhor Envio confirmou a entrega');
   }
   // 📮 09/10: nos Correios o 'não entregue' vem JÁ na 1ª tentativa e eles costumam tentar de novo — só vira "NÃO ENTREGUE" depois de 3 dias
+  const real=entReal(p); if(real) return tag(real.motivo==='transito'?'#2563eb':'#dc2626',window.ENT_MOT[real.motivo].pil,'Lido no rastreio');   // ENTREGA-CLARA-2312
   if(est==='undelivered') return (entTentativaCorreios(p)&&!entUrgente(p))
     ?tag('#d97706','📮 TENTATIVA SEM SUCESSO','Os Correios tentaram entregar e não conseguiram — normalmente tentam de novo (confira o motivo no rastreio)')
     :tag('#dc2626','📮 NÃO ENTREGUE','A transportadora não conseguiu entregar — corre risco de voltar pra você');
@@ -33455,6 +33480,25 @@ window.ENT_WA_LOCAL=(function(){
   return Object.assign(o,window.ENT_WA_LOCAL||{});
 })();
 function entGuardarLocal(){ try{ localStorage.setItem('tktx_ent_wa_local',JSON.stringify(window.ENT_WA_LOCAL||{})); }catch(e){} }
+// 🔎 ENTREGA-CLARA-2312 (empresa 23/12: "ruim de chamar o cliente, e algumas informações não está certa"): o Melhor Envio não diz o
+// motivo, então o card NÃO chuta mais. O motivo é o que alguém leu no rastreio (pedidos_loja.entrega_real) e vale só pra ESTA etiqueta:
+// {cod, motivo, local, em (data do evento), ate (nova previsão, só no 'transito'), lido_em, whats (número de fora do Brasil, com país)}
+window.ENT_MOT={
+  agencia:{b:'📮 Está na agência',tit:'📮 Está nos Correios: falta o cliente buscar',pil:'📮 Buscar na agência',cor:'perigo'},
+  ausente:{b:'🏠 Ninguém em casa',tit:'🏠 Foram entregar e não tinha ninguém',pil:'🏠 Ninguém em casa',cor:'alerta'},
+  endereco:{b:'📍 Endereço errado',tit:'📍 Não acharam o cliente no endereço',pil:'📍 Endereço com problema',cor:'perigo'},
+  recusado:{b:'🙅 Recusado',tit:'🙅 Recusado na hora da entrega',pil:'🙅 Recusado na entrega',cor:'perigo'},
+  voltou:{b:'↩️ Voltando para a loja',tit:'↩️ Voltando (ou já voltou) para a loja',pil:'↩️ Voltou para a loja',cor:'perigo'},
+  transito:{b:'🚚 A caminho',tit:'🚚 A caminho',pil:'🚚 A caminho',cor:'azul'}
+};
+function entReal(p){
+  const R=p&&p.entrega_real;
+  if(!R||typeof R!=='object'||R.cod!==entCodigo(p)||!Object.prototype.hasOwnProperty.call(window.ENT_MOT,String(R.motivo))) return null;
+  // "a caminho" não vale pra sempre: até 1 dia depois da nova previsão, ou 2 dias depois de lido
+  if(R.motivo==='transito'&&Date.now()>(R.ate?entDataMs(R.ate)+36*3600000:entMs(R.lido_em)+48*3600000)) return null;
+  return R;
+}
+function entRealMs(R){ return entMs(R&&(R.em||R.lido_em)); }
 function entMs(x){ const t=new Date((x==null||x==='')?NaN:x).getTime(); return isFinite(t)?t:0; }
 // desde quando: o envio (rastreio_atualizado_em = quando o código entrou); sem ele, a confirmação. 0 = sem data
 function entDesdeMs(p){ return entMs(p&&(p.rastreio_atualizado_em||p.confirmado_em)); }
@@ -33494,6 +33538,7 @@ function entParadoInicioMs(p){
 }
 // entra na faixa vermelha / no número do menu? tudo, menos a tentativa dos Correios com menos de 3 dias
 function entUrgente(p){
+  if(entReal(p)) return true;   // ENTREGA-CLARA-2312
   if(!entTentativaCorreios(p)) return true;
   const ini=entMs(p.aviso_entrega_em)||entDataMs(p.entrega_prevista)||entDesdeMs(p);
   return !!ini&&(Date.now()-ini)>=(Number(window.ENT_CORREIOS_ALARME_DIAS)||3)*86400000;
@@ -33501,6 +33546,8 @@ function entUrgente(p){
 // o pedido está com a entrega travada? (sem olhar o "✅ Já resolvi") '' · 'paused' · 'parado' · 'undelivered'
 function entCandidato(p){
   if(!p||p.status!=='confirmado'||p.entregue_em||p.entrega_motoboy) return '';
+  const R=entReal(p);   // ENTREGA-CLARA-2312: o que foi lido no rastreio vale mais que o Melhor Envio
+  if(R) return R.motivo==='transito'?'':'real';
   const st=String(p.entrega_status||'');
   if(st==='paused') return 'paused';
   if(st==='posted'&&entParado(p)) return 'parado';   // 📮 19/10: Correios 'posted' 2+ dias depois da previsão
@@ -33513,6 +33560,7 @@ function entCodigo(p){ return String((p&&p.codigo_rastreio)||'').replace(/\s+/g,
 function entResolvida(p){
   const r=p&&(window.ENT_RESOLV||{})[p.id];
   if(entAdiadaHoje(p)) return true;   // ⏳ 19/10: "ver amanhã" tira do balde e do aviso só hoje
+  const R=entReal(p); if(r&&R&&entRealMs(R)>entMs(r.em)) return false;   // ENTREGA-CLARA-2312: aconteceu coisa nova depois do "Já resolvi"
   return !!(r&&r.acao==='entrega_resolvida'&&r.cod===entCodigo(p));
 }
 // ⏳ 19/10 (conserto — verificação: "o caso mais comum é só atrasar, em trânsito"): o "segue em trânsito — ver amanhã" do 'parado'
@@ -33533,13 +33581,16 @@ function entChamadaMs(p){
   if(!p) return 0;
   const B=(window.ENT_WA_BANCO||{})[p.id];
   const t=Math.max(entMs((window.ENT_WA_LOCAL||{})[p.id]),entMs(B&&B.em));
+  const R=entReal(p); if(R) return (t&&t>=entRealMs(R))?t:0;   // ENTREGA-CLARA-2312
   if(entParado(p)) return (t&&t>=entParadoInicioMs(p))?t:0;   // 📮 19/10: no 'parado' o problema começa em previsão + 2 dias
   return (t&&t>=entInicioMs(p))?t:0;
 }
+// na agência primeiro: tem prazo pra buscar (ENTREGA-CLARA-2312)
+function entPeso(p){ const R=entReal(p); return R?(R.motivo==='agencia'?0:1):2; }
 // o balde: quem falta chamar primeiro; dentro de cada grupo, o mais antigo primeiro
 function entLista(){
   return (Array.isArray(pedLojaTodos)?pedLojaTodos:[]).filter(function(p){ return !!entProblema(p); })
-    .sort(function(a,b){ return ((entChamadaMs(a)?1:0)-(entChamadaMs(b)?1:0))||(entDesdeMs(a)-entDesdeMs(b))||((Number(a.id)||0)-(Number(b.id)||0)); });
+    .sort(function(a,b){ return ((entChamadaMs(a)?1:0)-(entChamadaMs(b)?1:0))||(entPeso(a)-entPeso(b))||(entDesdeMs(a)-entDesdeMs(b))||((Number(a.id)||0)-(Number(b.id)||0)); });
 }
 // o que o aviso vermelho e o menu contam: do balde, quem ninguém chamou ainda
 function entAlarme(){ return entLista().filter(function(p){ return !entChamadaMs(p)&&entUrgente(p); }); }   // 📮 09/10: + entUrgente
@@ -33608,6 +33659,19 @@ function entMsgAgencia(p,agencia){
 // 📮 19/10 (conserto): a 1ª frase da 📍 no 'parado' — a equipe só aperta depois de ver no rastreio "endereço incorreto / não
 // encontrado". Diz o que o rastreio mostra, sem inventar tentativa nem motivo.
 function entAbreParado(p){ return 'O rastreio do seu pedido #'+p.id+' mostra um problema com o endereço de entrega'; }
+// ENTREGA-CLARA-2312: a mensagem certa pra cada motivo lido no rastreio
+function entMsgReal(p){
+  const R=entReal(p); if(!R) return '';
+  const t=entTransp(p), linhas=entEndLinhas(p.endereco), cod=String(p.codigo_rastreio||'').replace(/\s+/g,'').replace(/^LGI-/i,'');
+  const end=linhas.length?'\n📍 '+linhas.join('\n'):'', ola=waSaudacao(p.nome_cliente)+'\n\n', fim=cod?'\n\nCódigo de rastreio:\n'+cod:'';
+  if(R.motivo==='agencia') return entMsgAgencia(p,R.local);
+  if(R.motivo==='endereco') return entMsg(p,entAbreParado(p));
+  if(R.motivo==='ausente') return ola+t.sujeito+' '+t.tentou+' entregar seu pedido #'+p.id+' e não tinha ninguém para receber.\n\n'+
+    'Consegue deixar alguém em casa para a próxima tentativa? E confere se o endereço está certo:'+end+fim;
+  if(R.motivo==='recusado') return ola+'Seu pedido #'+p.id+' apareceu como recusado na hora da entrega. Você chegou a recusar ou ninguém te procurou?\n\n'+
+    'Me confirma o endereço e um telefone que atenda, para eu resolver com a transportadora:'+end;
+  return ola+'Seu pedido #'+p.id+' não foi entregue e a transportadora devolveu para a gente.\n\nMe confirma o endereço completo e um ponto de referência, para combinarmos o reenvio:'+end;
+}
 // "📲 Chamado hoje 14:05" · "📲 Chamado em 07/10 16:30 · 2 mensagens"
 function entInfoTxt(p){
   const em=entChamadaMs(p);
@@ -33712,43 +33776,110 @@ async function entLerEstado(forcar){
   }catch(e){ return false; }
   finally{ L.lendo=false; }
 }
-// 📮 19/10: o card do 'parado' (Correios ainda 'postado' 2+ dias depois da previsão). Sem evento no Melhor Envio, então ele
-// NÃO afirma o motivo: 1) abrir o rastreio; 2) conforme o rastreio, 📮 avisar pra retirar (com a agência, se a equipe copiar)
-// ou 📍 pedir referência (a mensagem de sempre, entMsg). Os 2 botões vão pelo entChamar → waEnviar ('wa-entrega': contador
-// por pedido e freio). A agência digitada fica na memória da aba (ENT_AGENCIA) pra não sumir se a lista redesenhar.
-// 19/10 (conserto — verificação): textos curtos e 3 caminhos conforme o rastreio: 📮 na agência · 📍 endereço · ⏳ em trânsito (o
-// caso mais comum: só atrasou — o ⏳ tira do aviso vermelho até amanhã, sem marcar "resolvido" pra sempre; se depois ele for pra
-// agência, volta sozinho). A 📍 daqui abre com "o rastreio mostra um problema com o endereço" (o site não viu tentativa nenhuma).
-window.ENT_AGENCIA=window.ENT_AGENCIA||{};
-function entAgGuardar(id,v){ (window.ENT_AGENCIA=window.ENT_AGENCIA||{})[String(id)]=String(v==null?'':v).slice(0,200); }
-function entBlocoParado(p,id){
-  const prev=entDataTxt(p.entrega_prevista), n=entDiasPrev(p), linhas=entEndLinhas(p.endereco);
-  const ag=String((window.ENT_AGENCIA||{})[id]||''), temTel=!!waDig(p.telefone);
-  const endHtml='<div class="ent-end"><b>📍 Endereço do pedido (confira):</b><br>'+(linhas.length?linhas.map(escHtml).join('<br>'):'<i>sem endereço no pedido</i>')+'</div>';
-  const resolvi='<button type="button" class="ent-res-btn" onclick="entResolver(\''+id+'\')">✅ Resolvido (reenvio, devolução, combinado)</button>';
-  return '<div class="ent-bloco ent-bloco-parado" role="group" aria-label="Pedido #'+id+' passou da previsão de entrega">'+
-    '<div class="ent-bloco-tit">📮 Atrasado '+n+(n===1?' dia':' dias')+': veja o rastreio</div>'+
-    '<div class="ent-parado-linha">🚚 '+escHtml(p.frete_servico||'Correios')+' · previsão <b>'+prev+'</b></div>'+
-    (p.codigo_rastreio
-      ?'<a class="ent-rastr-btn" href="'+linkRastreioPedido(p)+'" target="_blank" rel="noopener">🔍 1. Abra o rastreio</a>'
-      :'<div class="ent-passo-txt">Pedido sem código de rastreio.</div>')+
-    '<div class="ent-passo">2. Diz "aguardando retirada"? <span class="ent-passo-sub">(a agência guarda 7 dias)</span></div>'+
-    (temTel
-      ?'<label class="ent-ag-lab" for="ent-ag-'+id+'">Agência (cole do rastreio, se quiser)</label>'+
-        '<input type="text" class="ent-ag-inp" id="ent-ag-'+id+'" maxlength="200" autocomplete="off" value="'+escHtml(ag)+'" oninput="entAgGuardar(\''+id+'\',this.value)">'+
-        '<button type="button" class="ent-wa-btn" onclick="entChamar(\''+id+'\',\'agencia\')">📮 Está na agência — avisar para retirar</button>'
-      :'<div class="ent-passo-txt">📵 Pedido sem telefone — avise o cliente por e-mail.</div>')+
-    '<div class="ent-passo">Diz "endereço incorreto" ou "não encontrado"?</div>'+
-    endHtml+
-    (temTel
-      ?'<button type="button" class="ent-wa-btn2" onclick="entChamar(\''+id+'\')">📍 Endereço com problema — pedir referência</button>'+
-        '<div class="ent-dica">A referência que ele mandar vai na ocorrência do Melhor Envio (💬 do pedido).</div>'
-      :'')+
-    '<div class="ent-passo">Diz "em trânsito", "saiu para entrega" ou "entregue"? Não precisa avisar:</div>'+
-    '<button type="button" class="ent-adiar-btn" onclick="entAdiar(\''+id+'\')">⏳ Segue em trânsito — ver amanhã</button>'+
+// 🔎 ENTREGA-CLARA-2312: o card da entrega, feito pro celular. Tem motivo lido → nome, telefone grande e 1 botão que abre o WhatsApp
+// com a mensagem certa. Não tem → abre o rastreio e toca no que está escrito lá (grava pros 2 admins).
+function entTelTxt(p){
+  const R=p&&p.entrega_real, w=waDig(R&&R.whats); if(w) return '+'+w;
+  const n=waTelNorm(p&&p.telefone);
+  return n.length===11?'('+n.slice(0,2)+') '+n.slice(2,7)+'-'+n.slice(7):n.length===10?'('+n.slice(0,2)+') '+n.slice(2,6)+'-'+n.slice(6):String((p&&p.telefone)||'');
+}
+function entTelOk(p){ const R=p&&p.entrega_real, n=waTelNorm(p&&p.telefone).length; return !!waDig(R&&R.whats)||n===10||n===11; }
+function entGrade(p,id){
+  const M=window.ENT_MOT, R=entReal(p);
+  return '<div class="ent-grade">'+Object.keys(M).filter(function(k){ return k!=='agencia'||entTransp(p).correios; }).map(function(k){
+    return '<button type="button" class="ent-mot" aria-pressed="'+(R&&R.motivo===k?'true':'false')+'" onclick="entMotivo(\''+id+'\',\''+k+'\')">'+M[k].b+'</button>'; }).join('')+'</div>';
+}
+function entContato(p,id,comRastreio){
+  const rastr=(comRastreio&&p.codigo_rastreio)?'<a class="ent-mini" href="'+escHtml(linkRastreioPedido(p))+'" target="_blank" rel="noopener">🔍 Rastreio</a>':'';
+  if(!waDig(p.telefone)) return '<div class="ent-tel ent-tel-ruim">📵 Pedido sem telefone: chame por e-mail</div>'+(rastr?'<div class="ent-minis">'+rastr+'</div>':'');
+  const R=p.entrega_real, w=waDig(R&&R.whats), liga=w?'+'+w:'+55'+waTelNorm(p.telefone);
+  return '<div class="ent-tel'+(entTelOk(p)?'':' ent-tel-ruim')+'">'+(entTelOk(p)?'':'📵 ')+escHtml(entTelTxt(p))+(entTelOk(p)?'':' <small>número incompleto</small>')+'</div>'+
+    '<div class="ent-minis"><a class="ent-mini" href="tel:'+liga+'">📞 Ligar</a>'+
+    '<button type="button" class="ent-mini" onclick="entCopiar(this,\''+id+'\',\'tel\')">📋 Copiar nº</button>'+rastr+'</div>';
+}
+function entLinkWa(p,msg){ const R=p.entrega_real, w=waDig(R&&R.whats); return w?'https://wa.me/'+w+'?text='+encodeURIComponent(msg):waLink(p.telefone,msg); }
+function entBlocoReal(p,id){
+  const R=entReal(p), M=window.ENT_MOT[R.motivo], t=entTransp(p), em=entRealMs(R), linhas=entEndLinhas(p.endereco), msg=entMsgReal(p);
+  const n=((window.ENT_WA_BANCO||{})[p.id]||{}).n||0, max=Number(window.WA_MAX_VEZES)||3, hoje=entChamadaMs(p)&&waDiaSP(entChamadaMs(p))===waDiaSP(new Date());
+  const cheio=n>=max&&!hoje, lim=em+7*86400000, falta=Math.round((entDataMs(waDiaSP(lim))-entDataMs(waDiaSP(new Date())))/86400000);
+  let info='<b>'+escHtml(p.frete_servico||t.nome||'Transportadora')+'</b>'+(em?' · desde '+waDataSP(em):'');
+  if(R.motivo==='agencia'&&em) info+='<br><b class="ent-prazo">'+(falta<0?'O prazo de 7 dias já passou: confira no rastreio':falta===0?'O prazo costuma acabar hoje':'Costuma ficar 7 dias: até '+waDataSP(lim))+'</b>';
+  return '<div class="ent-bloco ent-real ent-real-'+R.motivo+'" role="group" aria-label="Entrega do pedido #'+id+'">'+
+    '<div class="ent-real-tit">'+M.tit+'</div><div class="ent-real-info">'+info+'</div>'+
+    (R.motivo==='agencia'
+      ?(R.local?'<div class="ent-end"><b>Buscar em:</b><br>'+escHtml(R.local)+'</div>'
+        :'<label class="ent-ag-lab" for="ent-ag-'+id+'">Qual agência? Cole do rastreio (vai na mensagem)</label><input type="text" class="ent-ag-inp" id="ent-ag-'+id+'" maxlength="200" autocomplete="off" onchange="entLocal(\''+id+'\',this.value)">')
+      :'<div class="ent-end"><b>Endereço do pedido:</b><br>'+(linhas.length?linhas.map(escHtml).join('<br>'):'<i>sem endereço no pedido</i>')+'</div>')+
+    entContato(p,id,true)+
+    (entTelOk(p)?(cheio?'<div class="ent-dica"><b>Já foram '+n+' mensagens.</b> Melhor ligar para o cliente.</div>'
+      :'<a class="ent-wa-btn ent-wa-gr" id="ent-wa-'+id+'" href="'+escHtml(entLinkWa(p,msg))+'" target="_blank" rel="noopener" onclick="return entAbriu(event,\''+id+'\')">💬 Chamar no WhatsApp</a>'):'')+
     '<div class="ent-wa-info" id="ent-wa-info-'+id+'" aria-live="polite">'+escHtml(entInfoTxt(p))+'</div>'+
-    resolvi+
+    '<details class="ent-msg"><summary>Ver a mensagem</summary><div class="ent-msg-txt">'+escHtml(msg)+'</div>'+
+      '<button type="button" class="ent-mini" onclick="entCopiar(this,\''+id+'\',\'msg\')">📋 Copiar mensagem</button></details>'+
+    '<div class="ent-fim"><button type="button" class="ent-res-btn" onclick="entResolver(\''+id+'\')">✅ Já resolvi</button>'+
+      '<button type="button" class="ent-res-btn" aria-expanded="false" aria-controls="ent-gr-'+id+'" onclick="pllMenu(this,\'ent-gr-'+id+'\')">✏️ Mudou</button></div>'+
+    '<div id="ent-gr-'+id+'" hidden><div class="ent-passo">O que está escrito no rastreio agora?</div>'+entGrade(p,id)+'</div>'+
   '</div>';
+}
+function entBlocoEscolher(p,id){
+  const desde=entDesdeMs(p), prev=entDataTxt(p.entrega_prevista);
+  return '<div class="ent-bloco ent-real" role="group" aria-label="Entrega do pedido #'+id+'">'+
+    '<div class="ent-real-tit">🔎 Entrega parada: veja o motivo no rastreio</div>'+
+    '<div class="ent-real-info"><b>'+escHtml(p.frete_servico||'Transportadora')+'</b>'+(desde?' · enviado em '+waDataSP(desde):'')+(prev?' · previsão '+prev:'')+'</div>'+
+    (p.codigo_rastreio?'<a class="ent-rastr-btn" href="'+escHtml(linkRastreioPedido(p))+'" target="_blank" rel="noopener">1. Abrir o rastreio</a>':'<div class="ent-passo-txt">Pedido sem código de rastreio.</div>')+
+    '<div class="ent-passo">2. Toque no que está escrito lá:</div>'+entGrade(p,id)+
+    entContato(p,id,false)+
+    '<div class="ent-wa-info" id="ent-wa-info-'+id+'" aria-live="polite">'+escHtml(entInfoTxt(p))+'</div>'+
+    '<button type="button" class="ent-res-btn" onclick="entResolver(\''+id+'\')">✅ Já resolvi</button>'+
+  '</div>';
+}
+async function entGravarReal(p,R){
+  let g=null;
+  try{ g=await sb.from('pedidos_loja').update({entrega_real:R}).eq('id',p.id).select('id'); }catch(e){ g={error:{message:String((e&&e.message)||e)}}; }
+  if(!g||g.error||!(g.data&&g.data.length)){ alert('⚠️ Não gravei ('+((g&&g.error&&g.error.message)||'o banco não confirmou')+'). Nada mudou.'); return false; }
+  p.entrega_real=R;
+  try{ renderPedLoja(); }catch(e){}
+  try{ entAtualizarAlarme(); }catch(e){}
+  return true;
+}
+function entMotivo(id,motivo){
+  const p=entAchar(id); if(!p||!window.ENT_MOT[motivo]) return Promise.resolve(false);
+  const a=p.entrega_real, agora=new Date().toISOString(), R={cod:entCodigo(p),motivo:motivo,em:agora,lido_em:agora};
+  if(a&&a.whats) R.whats=a.whats;
+  return entGravarReal(p,R);
+}
+function entLocal(id,v){
+  const p=entAchar(id), R=entReal(p), l=String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,200);
+  if(!R||!l) return Promise.resolve(false);
+  return entGravarReal(p,Object.assign({},R,{local:l}));
+}
+function entCopiar(btn,id,oq){
+  const p=entAchar(id); if(!p) return;
+  const R=p.entrega_real, txt=oq==='msg'?entMsgReal(p):(waDig(R&&R.whats)?'+'+waDig(R.whats):waTelNorm(p.telefone)), antes=btn.textContent;
+  const diz=function(t){ btn.textContent=t; setTimeout(function(){ btn.textContent=antes; },1800); };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ diz('Copiado ✓'); },function(){ prompt('Copie:',txt); }); return; }
+  }catch(e){}
+  prompt('Copie:',txt);
+}
+// o clique do 💬: é link de verdade, então o celular abre na hora. O ritmo de 15 s entre conversas continua, e a mensagem entra no
+// contador 'wa-entrega' por trás (o outro admin vê "📲 Chamado…").
+function entAbriu(ev,id){
+  const p=entAchar(id), tel=waTelNorm(p&&p.telefone);
+  if(!p||entProblema(p)!=='real'){ ev.preventDefault(); alert('O pedido #'+id+' mudou. Aperte F5 e tente de novo.'); return false; }
+  const M=waFreioMem(), e=M.tels[tel]?0:waFreioEsperaLocal(M,false,tel);
+  if(e>0){ ev.preventDefault(); waFreioBarrou({ok:false,motivo:'espera',esperaS:e,frio:false}); return false; }
+  try{ waFreioAbriu(entLinkWa(p,'')); }catch(x){}
+  const R=entReal(p), agora=new Date();
+  (async function(){
+    const q=await waToque(p.telefone,'wa-entrega',p.id);
+    if(q.ok&&!q.ja_hoje){
+      const g=await waToque(p.telefone,'wa-entrega',p.id,{registrar:true,ref:'ent-'+waDiaSP(agora)+'-v'+q.vez+'-'+R.motivo+'-'+p.id+'-'+waRand5(),vez:q.vez});
+      if(g.ok&&g.registrado){ const B=(window.ENT_WA_BANCO||{})[p.id]; (window.ENT_WA_BANCO=window.ENT_WA_BANCO||{})[p.id]={em:g.ultimo_em||agora.toISOString(),n:((B&&B.n)||0)+1}; }
+    }
+    (window.ENT_WA_LOCAL=window.ENT_WA_LOCAL||{})[p.id]=agora.toISOString(); entGuardarLocal(); entPintarInfo(p.id); entAtualizarAlarme();
+  })().catch(function(x){ console.warn('entrega: contador',x); });
+  return true;
 }
 // ⏳ 19/10 (conserto): o 'parado' conferido hoje ("segue em trânsito"): fora do aviso vermelho e do balde até amanhã, com o ↩️ pra
 // voltar já (o mesmo "↩️ Reabrir" do "Já resolvi")
@@ -33764,6 +33895,9 @@ function entBlocoCard(p){
   const tipo=entProblema(p), id=String((p&&p.id)||'').replace(/\D/g,'');
   if(!tipo){
     if(entAdiadaHoje(p)) return entBlocoAdiado(p,id);   // ⏳ 19/10: conferido hoje, "segue em trânsito"
+    const V=entReal(p);   // ENTREGA-CLARA-2312
+    if(V&&V.motivo==='transito'&&!p.entregue_em&&!p.entrega_motoboy) return '<div class="ent-bloco ent-bloco-ok" role="group" aria-label="Entrega do pedido #'+id+'">🚚 A caminho'+(V.ate?', previsão '+entDataTxt(V.ate):'')+' (visto no rastreio em '+waDataSP(V.lido_em)+' '+waHoraSP(V.lido_em)+'). '+
+      '<button type="button" class="ent-voltar" aria-expanded="false" aria-controls="ent-gr-'+id+'" onclick="pllMenu(this,\'ent-gr-'+id+'\')">✏️ Mudou</button><div id="ent-gr-'+id+'" hidden>'+entGrade(p,id)+'</div></div>';
     if(!entCandidato(p)||!entResolvida(p)) return '';
     const r=(window.ENT_RESOLV||{})[p.id], em=entMs(r&&r.em);
     return '<div class="ent-bloco ent-bloco-ok" role="group" aria-label="Entrega do pedido #'+id+' marcada como resolvida">'+
@@ -33771,35 +33905,7 @@ function entBlocoCard(p){
       '<button type="button" class="ent-voltar" onclick="entReabrir(\''+id+'\')">↩️ Reabrir</button>'+
     '</div>';
   }
-  if(tipo==='parado') return entBlocoParado(p,id);   // 📮 19/10: Correios passou da previsão → card próprio (abra o rastreio)
-  const t=entTransp(p), dias=entDias(p), desde=entDesdeMs(p), linhas=entEndLinhas(p.endereco);
-  // 📮 09/10: tentativa dos Correios recente (menos de 3 dias) = card âmbar; depois disso volta o card antigo ("há N dias", agência)
-  const tent=tipo==='undelivered'&&t.correios&&!entUrgente(p), aviso=entMs(p.aviso_entrega_em), prev=entDataTxt(p.entrega_prevista);
-  const titulo=tipo==='paused'
-    ?'🚨 '+t.sujeito+' não '+t.conseguiu+' entregar — geralmente é endereço não encontrado'
-    :tent?'📮 Os Correios tentaram entregar e não conseguiram — normalmente tentam de novo (confira o motivo no rastreio)'
-    :'📮 Não entregue'+(t.nome?' ('+t.nome+')':'')+' — o pacote pode estar voltando pra loja';
-  const btnRef='<button type="button" class="'+(tent?'ent-wa-btn2':'ent-wa-btn')+'" onclick="entChamar(\''+id+'\')">📍 Pedir referência no WhatsApp</button>';
-  const btnRet=t.correios?'<button type="button" class="'+(tent?'ent-wa-btn':'ent-wa-btn2')+'" onclick="entChamar(\''+id+'\',\'retirada\')">📮 Ninguém em casa / buscar na agência</button>':'';
-  return '<div class="ent-bloco'+(tent?' ent-bloco-tent':'')+'" role="group" aria-label="Entrega com problema do pedido #'+id+'">'+
-    '<div class="ent-bloco-tit">'+escHtml(titulo)+'</div>'+
-    (tent
-      ?'<div style="margin-top:3px;">🚚 '+escHtml(p.frete_servico||'Correios')+' · <b style="color:#b45309;">'+
-        (desde?'enviado em '+waDataSP(desde):'sem data de envio')+(prev?' · previsão '+prev:'')+(aviso?' · tentativa sem sucesso vista em '+waDataSP(aviso):'')+'</b></div>'+
-        '<div style="margin-top:3px;">Normalmente os Correios tentam de novo no próximo dia útil. Se ninguém receber, o pacote fica um tempo na agência pra retirada antes de voltar pra loja. Abra o rastreio: se aparecer "aguardando retirada", avise o cliente com o botão 📮.</div>'
-      :'<div style="margin-top:3px;">🚚 '+escHtml(p.frete_servico||'Transportadora')+' · <b style="color:'+(dias>=7?'#b91c1c':'#b45309')+';">'+
-        (desde?'enviado em '+waDataSP(desde)+' — há '+dias+(dias===1?' dia':' dias')+' sem entregar':'sem data de envio')+'</b></div>'+
-        (t.correios?'<div style="margin-top:3px;">Os Correios tentam entregar mais de uma vez e deixam o pacote um tempo na agência antes de devolver. Abra o rastreio: se aparecer "aguardando retirada" ou "ninguém em casa", use o botão 📮.</div>':''))+
-    '<div class="ent-end"><b>📍 Endereço do pedido (confira):</b><br>'+(linhas.length?linhas.map(escHtml).join('<br>'):'<i>sem endereço no pedido</i>')+'</div>'+
-    rastreioAvisoLoggi(p)+   // ⚠️ 16/10: Loggi → antes de reenviar, o rastreio da Loggi (o Melhor Envio atrasa)
-    '<div class="ent-antes">🔎 Antes de mandar, confira no Melhor Envio o motivo da ocorrência.</div>'+
-    (waDig(p.telefone)
-      ?(tent?btnRet+btnRef:btnRef+btnRet)
-      :'<div style="margin-top:8px;font-weight:700;color:#b91c1c;">📵 Pedido sem telefone — peça a referência por e-mail.</div>')+
-    '<div class="ent-wa-info" id="ent-wa-info-'+id+'" aria-live="polite">'+escHtml(entInfoTxt(p))+'</div>'+
-    '<div class="ent-dica">Quando o cliente responder: abra a ocorrência no Melhor Envio (ícone 💬 do pedido) e cole a referência / o link do mapa.</div>'+
-    '<button type="button" class="ent-res-btn" onclick="entResolver(\''+id+'\')">✅ Já resolvi (reenvio, devolução ou combinado)</button>'+
-  '</div>';
+  return tipo==='real'?entBlocoReal(p,id):entBlocoEscolher(p,id);   // ENTREGA-CLARA-2312
 }
 // o clique: SEMPRE pelo waEnviar (contador + freio). Nunca abre o WhatsApp por fora. modo 'retirada' = o 📮 dos Correios
 // (📮 19/10: modo 'agencia' = o 📮 do 'parado', "está na agência — avisar para retirar")
@@ -33813,7 +33919,7 @@ async function entChamar(id,modo){
   // 📮 19/10: modo 'agencia' = o 📮 do 'parado' (Correios passou da previsão e o rastreio mostra "aguardando retirada").
   // Mesmo waEnviar e mesmo contador 'wa-entrega' dos outros botões; a agência vem do campo do card (opcional).
   const agencia=modo==='agencia';
-  if(agencia&&tipo!=='parado'){ alert('O aviso "está na agência" é só para pedido dos Correios que passou da previsão. Nada foi mandado.'); return {aberto:false,motivo:'nao_parado'}; }
+  if(agencia&&tipo!=='parado'&&tipo!=='real'){ alert('O aviso "está na agência" é só para pedido dos Correios que passou da previsão. Nada foi mandado.'); return {aberto:false,motivo:'nao_parado'}; }
   let agTxt='';
   if(agencia){
     try{ const el=document.getElementById('ent-ag-'+String(p.id).replace(/\D/g,'')); if(el&&el.value!=null) agTxt=String(el.value); }catch(e){}
@@ -33824,24 +33930,10 @@ async function entChamar(id,modo){
     textoMax:function(info){ return '⏹️ Já foram '+(Number(window.WA_MAX_VEZES)||3)+' mensagens sobre a entrega do #'+p.id+(info.ultimoEm?' (a última em '+waDataSP(info.ultimoEm)+')':'')+'. Ligue pro cliente ou resolva no Melhor Envio.'; },
     textoStatus:function(st){ return '⛔ O pedido #'+p.id+' não está mais confirmado ('+(st||'sem status')+'). Não mandei.'; },
     aoMudarStatus:function(){ try{ loadPedLoja(); }catch(e){} },
-    montar:function(info){ return {msg:agencia?entMsgAgencia(p,agTxt):(retirada?entMsgRetirada(p):(tipo==='parado'?entMsg(p,entAbreParado(p)):entMsg(p))), ref:'ent-'+waDiaSP(new Date())+'-v'+info.vez+'-'+(agencia?'agencia':(retirada?'retirada':tipo))+'-'+p.id+'-'+waRand5(), rotulo:agencia?'aviso de retirada na agência':(retirada?'aviso de retirada da entrega':'pedido de referência da entrega')}; }
+    montar:function(info){ return {msg:tipo==='real'?entMsgReal(p):agencia?entMsgAgencia(p,agTxt):(retirada?entMsgRetirada(p):(tipo==='parado'?entMsg(p,entAbreParado(p)):entMsg(p))), ref:'ent-'+waDiaSP(new Date())+'-v'+info.vez+'-'+(agencia?'agencia':(retirada?'retirada':tipo))+'-'+p.id+'-'+waRand5(), rotulo:agencia?'aviso de retirada na agência':(retirada?'aviso de retirada da entrega':'pedido de referência da entrega')}; }
   });
   if(r&&r.aberto){ (window.ENT_WA_LOCAL=window.ENT_WA_LOCAL||{})[p.id]=new Date().toISOString(); entGuardarLocal(); entPintarInfo(p.id); entAtualizarAlarme(); }
   return r;
-}
-// ⏳ 19/10 (conserto): "segue em trânsito — ver amanhã" no 'parado': 1 linha em admin_logs (como o "Já resolvi"; nada no pedido muda).
-// Sem pergunta (é só por hoje e o ↩️ desfaz). Erro do banco = avisa e nada muda.
-async function entAdiar(id){
-  const p=entAchar(id);
-  if(!p||entProblema(p)!=='parado'){ alert('O pedido #'+id+' não está mais na lista de entrega atrasada. Nada mudou.'); return {ok:false,motivo:'sem_problema'}; }
-  const cod=entCodigo(p);
-  let g=null;
-  try{ g=await sb.from('admin_logs').insert({acao:'entrega_ver_amanha',detalhe:'Pedido #'+p.id+' · rastreio '+cod+' · posted · conferido no rastreio: segue em trânsito (volta pro aviso amanhã)'}); }catch(e){ g={error:{message:String((e&&e.message)||e)}}; }
-  if(!g||g.error){ alert('⚠️ Não gravei ('+((g&&g.error&&g.error.message)||'o banco não respondeu')+'). Nada mudou.'); return {ok:false,motivo:'erro'}; }
-  (window.ENT_ADIADA=window.ENT_ADIADA||{})[p.id]={cod:cod,dia:waDiaSP(new Date()),em:new Date().toISOString()};
-  try{ renderPedLoja(); }catch(e){}
-  try{ entAtualizarAlarme(); }catch(e){}
-  return {ok:true};
 }
 // "✅ Já resolvi" / "↩️ Reabrir": 1 linha em admin_logs (só admin; nenhuma coluna nova, nada no pedido muda)
 async function entGravarResolucao(p,acao){
@@ -34543,6 +34635,7 @@ function pllPilula(p){
   }
   if(st==='confirmado'){
     var tipo=''; try{ tipo=entProblema(p); }catch(e){}
+    if(tipo==='real'){ var mr=window.ENT_MOT[entReal(p).motivo]; return [mr.pil,mr.cor]; }   // ENTREGA-CLARA-2312
     if(tipo==='parado') return ['📮 Passou da previsão','alerta'];
     if(tipo==='paused') return ['🚨 Entrega parada','perigo'];
     if(tipo==='undelivered'){ var tent=false; try{ tent=entTentativaCorreios(p)&&!entUrgente(p); }catch(e){} return tent?['📮 Tentativa sem sucesso','alerta']:['📮 Não entregue','perigo']; }
@@ -34820,7 +34913,7 @@ function pllTopo(c){
     h+='<div class="pll-falhas-inline" id="pll-falhas-inline"'+(abF?'':' hidden')+'>'+fb+'</div>';
   }
   if(F==='nao_entregue'&&!busca){
-    h+='<div class="pll-linha pll-linha-red">🚨 Entregas com problema (quem falta chamar primeiro) · <button type="button" class="ent-voltar" onclick="filtrarPedLoja(\'aguardando\')">voltar</button></div>';
+    h+='<div class="pll-linha pll-linha-red">🚨 Entregas para resolver, a mais urgente primeiro · <button type="button" class="ent-voltar" onclick="filtrarPedLoja(\'aguardando\')">voltar</button></div>';
     if(c.cancLista&&c.cancLista.length) h+='<div class="ent-canc">⊘ '+c.cancLista.length+(c.cancLista.length>1?' etiquetas canceladas':' etiqueta cancelada')+' sem etiqueta nova nos últimos 30 dias — confira se o pedido foi enviado: '+
       c.cancLista.map(function(x){ var i=String(x.id).replace(/\D/g,''); return '<button type="button" class="ent-canc-btn" onclick="buscarPedLojaInput(\''+i+'\')">#'+i+'</button>'; }).join(' ')+'</div>';
   }
@@ -34835,6 +34928,7 @@ function pllRender(w){
   if(!w||typeof pedLojaTodos==='undefined'||!Array.isArray(pedLojaTodos)) return false;
   pedHistMontar();
   var T=pedLojaTodos;
+  T.forEach(function(p){ var w=p.entrega_real&&waDig(p.entrega_real.whats); if(w) window.WA_INTL[waTelNorm(p.telefone)]=w; });   // ENTREGA-CLARA-2312
   var entProb=entLista(), entCanc=entCanceladas();
   var cntEntAl=entProb.filter(function(p){ return !entChamadaMs(p); }).length;
   try{ entBadge(cntEntAl); }catch(e){}
@@ -35114,7 +35208,9 @@ function waDig(t){ return String(t==null?'':t).replace(/\D/g,''); }
 // só dígitos; tira o 55 do país quando vem com 12 ou 13 dígitos (DDD 55 do RS tem 10/11 dígitos e fica)
 function waTelNorm(t){ var d=waDig(t); return ((d.length===12||d.length===13)&&d.slice(0,2)==='55')?d.slice(2):d; }
 // wa.me SEMPRE 55 + número sem o país: nunca sai '5555…' e nunca perde o DDD 55
-function waLink(tel,msg){ return 'https://wa.me/55'+waTelNorm(tel)+'?text='+encodeURIComponent(String(msg==null?'':msg)); }
+// ENTREGA-CLARA-2312: WA_INTL = cliente com número de fora do Brasil (telefone do pedido → número com país, de entrega_real.whats)
+window.WA_INTL=window.WA_INTL||{};
+function waLink(tel,msg){ return 'https://wa.me/'+(window.WA_INTL[waTelNorm(tel)]||'55'+waTelNorm(tel))+'?text='+encodeURIComponent(String(msg==null?'':msg)); }
 // '' ok · 'curto' (<10: não manda) · 'longo' (>11: não manda) · 'sem9' (10 dígitos: pergunta)
 function waTelProblema(tel){ var n=waTelNorm(tel); if(n.length<10) return 'curto'; if(n.length>11) return 'longo'; return n.length===10?'sem9':''; }
 // 1ª palavra do nome, 1ª letra maiúscula e o resto minúsculo (igual ao pnome do robô). Sem letra → ''.
