@@ -1223,6 +1223,59 @@ details.ch-mais[open] > summary{border-bottom:1px solid #cbd5e1;}
 .pll-tempo{font-size:12px;font-weight:700;white-space:nowrap;margin-left:auto;}
 .pll-l2{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:3px;font-size:13px;color:#334155;line-height:1.35;}
 .pll-sep{color:#64748b;}
+/* 📦 CAIXA-CLARA-2312: o que vai na caixa, à vista no cartão do pedido */
+.cxa{margin:8px 0 6px;padding:10px;border:2px solid #0f172a;border-radius:12px;background:#f8fafc;}
+.cxa-t{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin-bottom:6px;font-size:14px;font-weight:800;color:#0f172a;}
+.cxa-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.cxa-li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;padding:8px 12px;border-radius:9px;border:1.5px solid #94a3b8;background:#fff;color:#0f172a;font-size:18px;font-weight:800;line-height:1.25;}
+.cxa-q{min-width:2.6em;font-size:22px;text-align:right;font-variant-numeric:tabular-nums;}
+.cxa-r{display:block;font-size:13px;letter-spacing:.6px;}
+.cxa-n small{font-size:14px;font-weight:600;}
+.cxa-brinde{background:#fcd34d;border-color:#92400e;color:#451a03;}
+.cxa-gel{background:#1d4ed8;border-color:#1e3a8a;color:#fff;}
+.cxa-spray{background:#0f766e;border-color:#134e4a;color:#fff;}
+.cxa-balm{background:#166534;border-color:#14532d;color:#fff;}
+.cxa-av{margin:0 0 6px;padding:8px 12px;border-radius:9px;font-size:15px;font-weight:800;line-height:1.35;background:#fef3c7;border:2px solid #d97706;color:#78350f;overflow-wrap:anywhere;}
+.cxa-pare{background:#b91c1c;border-color:#7f1d1d;color:#fff;}
+.cxa-sc{background:#6d28d9;border-color:#4c1d95;color:#fff;}
+.cxm .cxa-sc{background:#6d28d9;border-color:#4c1d95;color:#fff;}
+/* ✅ EMBALAR-2312 */
+.cxa-ok{display:block;width:100%;min-height:52px;margin-top:10px;border:none;border-radius:10px;background:#15803d;color:#fff;font:800 17px 'DM Sans',sans-serif;cursor:pointer;}
+.cxa-feita{border-color:#15803d;background:#f0fdf4;}
+.cxa-feita .cxa-t{align-items:center;color:#14532d;}
+.cxa-desf{min-height:44px;padding:0 14px;border:1.5px solid #15803d;border-radius:10px;background:#fff;color:#14532d;font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
+.cxa-ok:disabled,.cxa-desf:disabled{opacity:.6;}
+.pll-chip-emb{border:2px solid #15803d;color:#14532d;background:#f0fdf4;}
+.pll-chip-emb[aria-pressed="true"]{background:#15803d;border-color:#15803d;color:#fff;}
+.emb-nome{font-size:22px;font-weight:800;line-height:1.2;color:#0f172a;overflow-wrap:anywhere;}
+.emb-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:14px;color:#334155;}
+.emb-abrir{min-height:44px;padding:0 4px;border:none;background:none;color:#1d4ed8;font:700 14px 'DM Sans',sans-serif;cursor:pointer;}
+.cxa-ok:focus-visible,.cxa-desf:focus-visible,.emb-abrir:focus-visible,.sc-bt:focus-visible{outline:3px solid #2563eb;outline-offset:2px;}
+@media (max-width:600px){
+  .pll-l1 .pll-nome{flex:1 1 100%;font-size:21px;font-weight:800;line-height:1.2;}
+  .cxa{padding:8px;}
+  .cxa-li{padding:9px 10px;font-size:20px;column-gap:8px;}
+  .cxa-q{font-size:27px;min-width:2.2em;}
+  .cxa-r{font-size:14px;}
+  .cxa-n small{font-size:15px;}
+}
+/* 🧴 SEM-CAIXA-2312 */
+.sc-bt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;box-sizing:border-box;margin-top:8px;padding:8px 12px;border:1.5px solid #64748b;border-radius:12px;background:#fff;color:#0f172a;font-family:'DM Sans',system-ui,sans-serif;text-align:left;cursor:pointer;}
+.pp-lp .sc-bt{grid-column:1 / -1;}
+.sc-bt.on{border:2px solid #15803d;background:#f0fdf4;}
+.sc-q{flex:0 0 24px;height:24px;border:2px solid #475569;border-radius:6px;background:#fff;color:#fff;font-size:16px;font-weight:900;line-height:20px;text-align:center;box-sizing:border-box;}
+.sc-bt.on .sc-q{background:#15803d;border-color:#15803d;}
+.sc-t{min-width:0;font-size:14px;line-height:1.35;}
+.sc-t b{display:block;font-size:15px;}
+.sc-t>span{color:#166534;font-weight:700;}
+.sc-dica{margin-top:2px;font-size:13px;line-height:1.35;font-weight:700;color:#166534;}
+.cxm{display:inline-flex;flex-wrap:wrap;gap:4px;}
+.cxm span{display:inline-block;padding:2px 9px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:700;line-height:1.35;}
+.cxm .cxa-brinde{background:#fcd34d;border-color:#92400e;color:#451a03;}
+.cxm .cxa-gel{background:#1d4ed8;border-color:#1e3a8a;color:#fff;}
+.cxm .cxa-spray{background:#0f766e;border-color:#134e4a;color:#fff;}
+.cxm .cxa-balm{background:#166534;border-color:#14532d;color:#fff;}
+
 .pll-l2-fim{margin-left:auto;display:inline-flex;gap:4px;}
 .pll-pil{display:inline-block;font-size:12px;font-weight:700;line-height:1.3;padding:3px 9px;border-radius:999px;white-space:nowrap;}
 .pll-t-ok{background:#dcfce7;color:#166534;}
@@ -4022,6 +4075,7 @@ function ppHtmlTela1(ctx,st,L,pl){
       '<div class="pp-info"><div class="pp-linha-nome"><span class="pp-nome">'+ppEsc(m.curto)+'</span>'+chip+'</div>'+
       '<div class="pp-detalhe">'+ppDetalhe(m)+'</div>'+
       (nota?'<div class="pp-nota">'+nota+'</div>':'')+
+      (SC_MODELOS.indexOf(m.id)>=0?'<div class="sc-dica">Só a bisnaga, sem caixinha: 10% de desconto</div>':'')+   // SEM-CAIXA-2312
       '<div class="pp-refs"><div class="pp-ref"><span class="pp-ref-q">1 pomada</span><span class="pp-ref-v"><b>'+pmBrl(p1)+'</b></span></div>'+
       '<div class="pp-ref"><span class="pp-ref-q">10 pomadas</span><span class="pp-ref-v"><b>'+pmBrl(p10)+'</b> cada</span></div></div>'+
       '</div></div>';
@@ -4035,7 +4089,7 @@ function ppHtmlTela2(ctx,st,L,pl){
     '<button type="button" class="pp-btn-contorno" data-pp="trocar-alvo" data-id="'+m.id+'">Trocar</button></div>';
   h+='<div class="pp-grade">';
   PP_QTDS.forEach(function(n){
-    var t=outros+n, off=(n>lim)||(t>teto), pu=ppPrecoUn(m.id,t,pl), esc=(agora===n);
+    var t=outros+n, off=(n>lim)||(t>teto), pu=scUn(ctx,m.id,ppPrecoUn(m.id,t,pl))/*SEM-CAIXA-2312*/, esc=(agora===n);
     if(off) algumOff=true;
     h+='<button type="button" class="pp-qtd'+(esc?' escolhido':'')+'" data-pp="qtd" data-id="'+m.id+'" data-n="'+n+'"'+(off?' disabled':'')+' aria-label="'+ppPom(n)+(off?'':', '+pmBrl(pu)+' cada')+'">'+
       '<span class="pp-n"><b>'+n+'</b><span>'+(n===1?'pomada':'pomadas')+'</span></span>'+
@@ -4055,19 +4109,19 @@ function ppPreviaHtml(ctx,id,n,L,pl){
   if(n>999) return {h:'Digite de 1 a 999.',erro:true};
   var outros=L.S-(L.d[id]||0), t=outros+n;
   if(n>modeloLimite(id)||t>ppTetoTotal()) return {h:PP_MSG_SALDO,erro:true};
-  var pu=ppPrecoUn(id,t,pl);
+  var pu=scUn(ctx,id,ppPrecoUn(id,t,pl));   // SEM-CAIXA-2312
   return {h:'<b>'+pmBrl(pu)+'</b> cada · <b>'+pmBrl(Math.round(pu*n*100)/100)+'</b> no total',erro:false};
 }
 function ppHtmlTela3(ctx,st,L,pl){
   if(!L.completo) return '';
-  var c=calcularPrecosDiv(L.d,L.N,pl), h=ppOlho(ctx)+'<h2 class="pp-pergunta">Seu pedido</h2>', tem75=false, tem55=false/* ROLETA-1312 · COR-55 */, temNumb=false/* CAIXA-NUMB-2112 */, ordem=ppModelosOrdem().map(function(m){ return m.id; });
+  var c=calcularPrecosDiv(scDiv(ctx,L.d)/*SEM-CAIXA-2312*/,L.N,pl), h=ppOlho(ctx)+'<h2 class="pp-pergunta">Seu pedido</h2>', tem75=false, tem55=false/* ROLETA-1312 · COR-55 */, temNumb=false/* CAIXA-NUMB-2112 */, ordem=ppModelosOrdem().map(function(m){ return m.id; });
   var linhas=c.linhas.slice().sort(function(a,b){ return ordem.indexOf(a.id)-ordem.indexOf(b.id); }), teto=ppTetoTotal();
   h+='<div class="pp-linhas">';
   linhas.forEach(function(l){
     var m=ppModelo(l.id); if(!m) return;
     if(l.id==='gold'||l.id==='verde') tem75=true;
     if(l.id==='gold55') tem55=true;   // ROLETA-1312 · COR-55
-    if(l.id==='numb') temNumb=true;   // CAIXA-NUMB-2112
+    if(l.id==='numb'&&!scTem(ctx,'numb')/*SEM-CAIXA-2312: sem caixinha, o aviso dela não vale*/) temNumb=true;   // CAIXA-NUMB-2112
     var un=pl?l.un:l.unNormal, sub=pl?l.total:l.totalNormal, lim=modeloLimite(l.id), noTeto=(l.qtd>=lim)||(L.N>=teto);
     h+='<div class="pp-lp" id="pp-'+ctx+'-lp-'+l.id+'" data-modelo="'+l.id+'">'+ppQuadro(m)+
       '<div><div class="pp-nome">'+ppEsc(m.curto)+'</div><div class="pp-un"><b>'+pmBrl(un)+'</b> cada</div></div>'+
@@ -4078,6 +4132,7 @@ function ppHtmlTela3(ctx,st,L,pl){
         '<button type="button" data-pp="mais" data-id="'+l.id+'" aria-label="Pôr mais 1 '+ppEsc(m.curto)+'"'+(noTeto?' disabled':'')+'>+</button></div>'+
         '<button type="button" class="pp-lnk" data-pp="trocar" data-id="'+l.id+'">Trocar</button><button type="button" class="pp-lnk pp-tirar" data-pp="tirar" data-id="'+l.id+'">Tirar</button></div>'+
       ((l.qtd>=lim&&lim!==Infinity)?'<div class="pp-nota">Não temos mais desta agora.</div>':'')+
+      scBotao(ctx,l.id,un)+   // SEM-CAIXA-2312
       '</div>';
   });
   h+='</div>';
@@ -4085,7 +4140,7 @@ function ppHtmlTela3(ctx,st,L,pl){
   try{ if(!tem55&&ctx==='cp'&&typeof window.rlBrindesK==='function'&&window.rlBrindesK()>0) tem55=true; }catch(e){}   // ROLETA-1312 · COR-55: o brinde da roleta é Gold 55%
   if(tem75||tem55){ var a55=tem55, a75=tem75; h+='<div class="pp-aviso pp-aviso75" role="note">'+PP_SVG.aviso+'<div>'+PP_AVISO75.replace('Linha 75%',(a55&&a75?'Gold 55% e Linha 75%':a55?'Gold 55%':'Linha 75%'))+'</div></div>'; }
   if(temNumb) h+='<div class="pp-aviso pp-avisonumb" role="note">'+PP_SVG.aviso+'<div><b>Numb Black 99%:</b> a caixinha pode vir escrita <b>22% ou 99%</b>. É a mesma pomada da Linha 99%: muda só a impressão da caixa. <b>Não fazemos troca por causa da caixinha.</b></div></div>';   // CAIXA-NUMB-2112
-  if(!pl){ var an=calcularPrecosDiv(L.d,L.N,'anual'); h+='<div class="pp-plano"><span>Assinante do Plano Anual paga <b>'+pmBrl(an.totalAss)+'</b> neste pedido.</span><button type="button" class="pp-lnk" data-pp="plano">Ver o plano</button></div>'; }
+  if(!pl){ var an=calcularPrecosDiv(scDiv(ctx,L.d)/*SEM-CAIXA-2312*/,L.N,'anual'); h+='<div class="pp-plano"><span>Assinante do Plano Anual paga <b>'+pmBrl(an.totalAss)+'</b> neste pedido.</span><button type="button" class="pp-lnk" data-pp="plano">Ver o plano</button></div>'; }
   if(modelosDisponiveis().length>1) h+='<button type="button" class="pp-btn-contorno pp-adicionar" data-pp="adicionar">'+PP_SVG.mais+'Adicionar outra pomada</button>';
   return h;
 }
@@ -4098,7 +4153,7 @@ function ppDegrau(ctx,L,pl){
     var ids=Object.keys(L.d), txt, bt='';
     if(ids.length===1){
       var X=ids[0];
-      txt='Leve mais '+K+' e cada uma sai por <b>'+pmBrl(ppPrecoUn(X,prox.min,pl))+'</b>';
+      txt='Leve mais '+K+' e cada uma sai por <b>'+pmBrl(scUn(ctx,X,ppPrecoUn(X,prox.min,pl))/*SEM-CAIXA-2312*/)+'</b>';
       if(L.d[X]+K<=modeloLimite(X)&&prox.min<=ppTetoTotal()) bt='<button type="button" class="pp-btn-verde" data-pp="subir" data-id="'+X+'" data-n="'+K+'" aria-label="Pôr mais '+K+'">+'+K+'</button>';
     }else txt='Leve mais '+K+' e todas ficam mais baratas';
     if(ctx==='cp'){
@@ -4447,7 +4502,7 @@ function ppAcao(ctx,a,id,n,g){
         if(L.d[id]>0){ st.alvo=id; st.modo='trocar'; } else { st.alvo=null; st.modo=(L.N>0?'adicionar':'novo'); }
         ppIr(ctx,1); return;
       case 'tirar':
-        delete P[id];
+        delete P[id]; delete window.SEM_CAIXA[ctx][id];   // SEM-CAIXA-2312
         if(ppAplicar(ctx,P)){ st.modo='novo'; st.alvo=null; ppIr(ctx,ppLer(ctx).completo?3:1); }
         return;
       case 'adicionar':
@@ -10286,6 +10341,7 @@ async function loadMeusPedidos(){
       if(temDivisao){
         html+='<div style="color:#64748b;margin-top:2px;">';
         html+=divTexto(colunasParaDiv(p),true);
+        if(p.sem_caixa) html+='<div><b>'+MODELOS.filter(function(m){ return scPedido(p,m.id); }).map(function(m){ return m.curto; }).join(' e ')+':</b> '+SC_TXT+'</div>';   // SEM-CAIXA-2312
         html+='</div>';
       }
       // === BALM (Aftercare) — só se cliente comprou ===
@@ -15046,6 +15102,9 @@ function renderDivisaoModelo(prefix,total,disabled){
   });
   h+='</div>';
 
+  // SEM-CAIXA-2312: tela de compra antiga (é a que o admin vê)
+  if(prefix==='cp'||prefix==='fp'){ const _pl=pmPlanoDe(prefix); SC_MODELOS.forEach(function(k){ if((d[k]||0)>0){ const _b=scBotao(prefix,k,scUn(prefix,k,ppPrecoUn(k,total,_pl))); h+='<div style="margin-top:10px;font-size:13px;font-weight:800;color:#0f172a;">'+modeloPorId(k).curto+'</div>'+((window.ppOn&&ppOn(prefix))?'':_b); } }); }
+
   // Se faltou alguém, oferece completar com 1 toque
   if(faltam>0&&venda.length){   // 📦 SEM-ESTOQUE-0212: só com modelo à venda em que caiba o que falta
     // 18/09: completa com o que o CLIENTE já escolheu (a pilha maior); só quando não tem nada
@@ -15086,7 +15145,7 @@ function temBrinde(p){ return MODELOS.some(function(m){ return Number(p&&p[m.bri
 function getDivisaoTexto(prefix){
   const d=divisaoModelo[prefix]||divZero();
   const partes=[];
-  MODELOS.forEach(function(m){ const q=Number(d[m.id]||0); if(q>0) partes.push(q+'x '+m.nome); });
+  MODELOS.forEach(function(m){ const q=Number(d[m.id]||0); if(q>0) partes.push(q+'x '+m.nome+(scTem(prefix,m.id)?' ('+SC_TXT+')':'')/*SEM-CAIXA-2312*/); });
   return partes.join(' + ')||'—';
 }
 
@@ -16277,6 +16336,7 @@ function showComprar(){
   try{ window._ppEntrada={q:cpQtd,s:JSON.stringify(divisaoModelo.cp),t:Date.now()}; if(window.ppEntrarCp) ppEntrarCp(); }catch(e){ try{console.warn('pp:',e);}catch(_){} }   // PASSO-1212: começa vazio (só o que ninguém mexeu); admin = tela de hoje
   try{seoRota('comprar');}catch(e){}
   window._pedidoEnviando=false; // abriu a aba de compra de novo → libera pra fazer um novo pedido
+  window.SEM_CAIXA.cp={};   // SEM-CAIXA-2312: pedido novo começa com caixinha
   try{ pecas3dReset('cp'); }catch(e){}   // 🧩 PEÇAS-BANCADA-1211: pedido novo começa sem peça
   _esconderOutrasAbas('page-comprar');
   document.getElementById('page-comprar').style.display='block';
@@ -18666,6 +18726,31 @@ function vz12Virou(){ try{ if(window.T0112) return false; if(Date.now()<Date.par
 // MODELOS-0112 — a conta por modelo (contrato 26/11/2026, 2.2). Faixa = TOTAL de pomadas do pedido; cada unidade paga o preço
 // do GRUPO do modelo dela nessa faixa. Antes de 01/12 as 2 tabelas são a mesma (FAIXAS_PRECO_99 === FAIXAS_PRECO_BASE), então
 // qualquer divisão dá exatamente o calcularPrecos(qtd,plano) de hoje.
+// 🧴 SEM-CAIXA-2312 (empresa 23/12: "levar Gold plástico 99% ou Black plástico 99% sem a caixinha, apenas a bisnaga, 10% de desconto"):
+// a escolha é por modelo e por tela (cp = /comprar, fp = Fazer Pedido). O banco confere com o mesmo cálculo (_pedido_sem_caixa_desc).
+window.SEM_CAIXA={cp:{},fp:{}};
+var SC_MODELOS=['numb','numbgold'], SC_TXT='só a bisnaga, sem caixinha';
+function scTem(ctx,id){ return SC_MODELOS.indexOf(id)>=0&&!!((window.SEM_CAIXA[ctx]||{})[id]); }
+function scPreco(v){ return Math.round(Number(v)*90)/100; }
+function scUn(ctx,id,v){ return scTem(ctx,id)?scPreco(v):v; }
+function scDe(div){ if(!div) return null; if(div._sc) return div._sc; if(typeof divisaoModelo==='undefined') return null; return div===divisaoModelo.cp?'cp':(div===divisaoModelo.fp?'fp':null); }
+function scDiv(ctx,d){ return Object.assign({},d,{_sc:ctx}); }
+// 'numb,numbgold' do que está no pedido AGORA (coluna sem_caixa); nada marcado = nada vai
+function scColuna(ctx){ var d=divisaoModelo[ctx]||{}, l=SC_MODELOS.filter(function(k){ return scTem(ctx,k)&&Number(d[k])>0; }); return l.length?{sem_caixa:l.join(',')}:{}; }
+function scPedido(p,id){ return String((p&&p.sem_caixa)||'').split(',').indexOf(id)>=0; }
+function scBotao(ctx,id,un){
+  if(SC_MODELOS.indexOf(id)<0||(ctx!=='cp'&&ctx!=='fp')) return '';
+  var on=scTem(ctx,id), cheio=on?null:un, novo=on?un:scPreco(un);
+  return '<button type="button" class="sc-bt'+(on?' on':'')+'" id="sc-'+ctx+'-'+id+'" role="checkbox" aria-checked="'+(on?'true':'false')+'" onclick="scTocar(\''+ctx+'\',\''+id+'\')">'+
+    '<span class="sc-q" aria-hidden="true">'+(on?'✓':'')+'</span><span class="sc-t"><b>Quero só a bisnaga, sem a caixinha</b>'+
+    '<span>'+(on?'Com 10% de desconto: '+pmBrl(novo)+' cada':'10% de desconto: '+pmBrl(novo)+' cada')+'</span></span></button>';
+}
+function scTocar(ctx,id){
+  var S=window.SEM_CAIXA[ctx]; if(!S) return; S[id]=!S[id];
+  try{ if(!(window.ppOn&&ppOn(ctx))){ var w=document.getElementById(ctx+'-divisao-wrap'); if(w) w.innerHTML=renderDivisaoModelo(ctx,ctx==='fp'?window.FP.qtd:cpQtd,false); } }catch(e){}
+  divMudou(ctx);
+  try{ var b=document.getElementById('sc-'+ctx+'-'+id); if(b) b.focus({preventScroll:true}); }catch(e){}
+}
 const GRUPO_MODELO={gold:'base',gold99:'99',numbgold:'99',numb:'99',black:'99',verde:'verde'/*VERDE-0412*/,gold55:'g55'/*GOLD55-1012*/};
 var LINHAS_ORDEM=['g55','verde','base','99'];   /*ORDEM-1212 (empresa 12/12): Gold 55% · Verde 75% · Gold 75% · Linha 99%, sempre nesta ordem*/   // VERDE-0412: a ordem das linhas e das abas (Gold 75% · Verde 75% · Linha 99%)
 function grupoDe(id){ const g=GRUPO_MODELO[id]; return (g==='99'||g==='verde'||g==='g55'/*GOLD55-1012*/)?g:'base'; }   // VERDE-0412: + o grupo verde
@@ -18682,7 +18767,7 @@ function calcularPrecosDiv(div,qtdTotal,plano){
   const b=calcularPrecos(q,plano);
   const out=Object.assign({},b,{plano:plano||null,pendente:0,linhas:[],grupos:[],misto:false,unNormal:(b.faixa?Number(b.faixa.precoUn):0)});
   if(q<1) return out;
-  const qm={}; let soma=0;
+  const qm={}, sc=scDe(div); let soma=0;   // SEM-CAIXA-2312
   MODELOS.forEach(function(m){ const v=Math.max(0,parseInt(div&&div[m.id])||0); qm[m.id]=v; soma+=v; });
   if(soma>q){ let sobra=soma-q; for(let i=MODELOS.length-1;i>=0&&sobra>0;i--){ const k=MODELOS[i].id, t=Math.min(qm[k],sobra); qm[k]-=t; sobra-=t; } soma=q; }
   const pend=q-soma; let alvo=null;
@@ -18690,15 +18775,17 @@ function calcularPrecosDiv(div,qtdTotal,plano){
   let tN=0,tA=0; const gr={};
   MODELOS.forEach(function(m){
     const n=qm[m.id]; if(!(n>0)) return;
-    const fx=faixaModelo(m.id,q), unN=Number(fx.precoUn), unA=Number(precoAssinanteUn(fx,plano));
+    const fx=faixaModelo(m.id,q), sb=scTem(sc,m.id), unN=Number(scUn(sc,m.id,fx.precoUn)), unA=Number(scUn(sc,m.id,precoAssinanteUn(fx,plano)));   // SEM-CAIXA-2312
+    if(sb) out.semCaixa=true;
     gr[grupoDe(m.id)]=1;
-    out.linhas.push({id:m.id,nome:m.nome,curto:m.curto,foto:m.foto,grupo:grupoDe(m.id),qtd:n,pendente:(m.id===alvo?pend:0),un:unA,unNormal:unN,total:_pmR2(n*unA),totalNormal:_pmR2(n*unN)});
+    out.linhas.push({id:m.id,nome:m.nome,curto:m.curto+(sb?' ('+SC_TXT+')':'')/*SEM-CAIXA-2312*/,foto:m.foto,grupo:grupoDe(m.id),qtd:n,pendente:(m.id===alvo?pend:0),un:unA,unNormal:unN,total:_pmR2(n*unA),totalNormal:_pmR2(n*unN)});
     tN+=n*unN; tA+=n*unA;
   });
   out.pendente=pend; out.grupos=Object.keys(gr); out.misto=out.grupos.length>1;
   out.totalNormal=_pmR2(tN); out.totalAss=_pmR2(tA); out.economia=_pmR2(tN-tA);
   if(!out.misto&&out.linhas.length){ out.unNormal=out.linhas[0].unNormal; out.assUn=out.linhas[0].un; }
   else if(out.linhas.length){ out.unNormal=_pmR2(tN/q); out.assUn=_pmR2(tA/q); }
+  if(out.semCaixa) out.misto=true;   // SEM-CAIXA-2312: o preço por modelo (com o "só a bisnaga") sai na mensagem e nas observações
   return out;
 }
 // "10 Gold Alumínio × R$ 35,00 + 5 Gold 99% × R$ 38,00"  (ass = preço com plano; padrão: com plano se c.plano)
@@ -18999,10 +19086,10 @@ function pmCardPreco(m,prefix,total){
 }
 // uma linha por modelo no resumo ("10 × Gold Alumínio · R$ 35,00/un · R$ 350,00"); 1 modelo = nada (fica a linha de hoje)
 function pmLinhasHtml(c,ass){
-  if(!c||!c.linhas||c.linhas.length<2) return '';
+  if(!c||!c.linhas||(c.linhas.length<2&&!c.semCaixa/*SEM-CAIXA-2312*/)) return '';
   return c.linhas.map(function(l){ return '<span class="pm-linha" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px;font-size:13px;line-height:1.35;text-align:left;"><span style="min-width:0;">'+l.qtd+' × '+l.curto+'<span style="display:none;"> · </span><br><span style="font-size:12px;color:#64748b;white-space:nowrap;">'+pmBrl(ass?l.un:l.unNormal)+'/un</span></span><span style="display:none;"> · </span><b style="white-space:nowrap;">'+pmBrl(ass?l.total:l.totalNormal)+'</b></span>'; }).join('');   // DESENHO-0112: nome e total na mesma linha, R$/un embaixo; o texto (textContent) continua o de antes: os separadores ficam escondidos
 }
-function pmResumoPinta(el,c,ass){ try{ if(!window.T0112||!el||!c||!c.linhas||c.linhas.length<2) return; el.innerHTML=c.qtd+' un:'+pmLinhasHtml(c,ass); }catch(e){} }
+function pmResumoPinta(el,c,ass){ try{ if(!window.T0112||!el||!c||!c.linhas||(c.linhas.length<2&&!c.semCaixa/*SEM-CAIXA-2312*/)) return; el.innerHTML=c.qtd+' un:'+pmLinhasHtml(c,ass); }catch(e){} }
 // próxima faixa ("compre mais N e pague…") pelo grupo de cada modelo do pedido. '' = o texto de hoje vale (só Gold Alumínio)
 function pmProxTxt(div,qtd,proxMin,plano){
   try{
@@ -21328,6 +21415,7 @@ async function finalizarPedido(){
           ...pmColG99(divisaoModelo.cp),   // MODELOS-0112: coluna do Gold 99%
           ...pmColVerde(divisaoModelo.cp),   // VERDE-0412: verde_qtd só quando > 0
           ...pmColG55(divisaoModelo.cp),   // GOLD55-1012: gold55_qtd só quando > 0
+          ...scColuna('cp'),   // SEM-CAIXA-2312
           balm_qtd:num(balmQtd),
           valor_balm:num(valorBalm),
           gel_qtd:num(gelQtd),
@@ -21443,7 +21531,7 @@ async function finalizarPedido(){
             ...bancadaCamposPedido()   // 🎯 BANCADA-1811
           };
           // ASSIN-2311 A6: a emergência não perde documento, plano, valor do plano, desconto e conta (menos coluna que o banco recusou)
-          try{ const _extraEm={cpf:str(cpfLimpo),plano:str(cpPlanoSel),valor_plano:num(valorPlano),tem_desconto_assinante:!!usarPrecoAss,assinante_id:(assinanteId||null)}; Object.keys(_extraEm).forEach(function(c){ if(colunasRemovidas.indexOf(c)<0) pedidoEmergencia[c]=_extraEm[c]; }); }catch(e){}
+          try{ const _extraEm={...scColuna('cp')/*SEM-CAIXA-2312*/,cpf:str(cpfLimpo),plano:str(cpPlanoSel),valor_plano:num(valorPlano),tem_desconto_assinante:!!usarPrecoAss,assinante_id:(assinanteId||null)}; Object.keys(_extraEm).forEach(function(c){ if(colunasRemovidas.indexOf(c)<0) pedidoEmergencia[c]=_extraEm[c]; }); }catch(e){}
           // 🧩 PEÇAS-BANCADA-1211: o pedido de emergência leva as peças também (menos a coluna que o banco já recusou acima)
           try{ Object.keys(pecasCamposCp).forEach(function(c){ if(colunasRemovidas.indexOf(c)<0) pedidoEmergencia[c]=pecasCamposCp[c]; }); if(pecasTxtCp) pedidoEmergencia.observacoes=pecasTxtCp; }catch(e){}
           r=await sb.from('pedidos_loja').insert(pedidoEmergencia);
@@ -34347,6 +34435,81 @@ function pllItens(p){
   if(p.plano) ex.push('⭐ Plano '+({mensal:'Mensal',semestral:'Semestral',anual:'Anual'}[p.plano]||p.plano));
   return [t].concat(ex).filter(Boolean).join(' + ')||'—';
 }
+// 📦 CAIXA-CLARA-2312 (empresa 23/12: "quando vou embalar boto o nome da pessoa e vejo o pedido por cima, tem que ficar mais claro"):
+// a lista do que vai na caixa. Uma fonte só para a versão grande (falta embalar) e a pequena (aguardando, já enviado).
+function pllCaixaItens(p,grande){
+  var n=function(v){ return Math.max(0,Number(v)||0); }, r=[], b=[], soma=0;
+  MODELOS.forEach(function(m){ var q=n(p[m.col]), k=n(p[m.brindeCol]); soma+=q;
+    if(q>0) r.push(scPedido(p,m.id)?{q:q,nome:m.curto,det:'só a bisnaga',cls:'cxa-sc',rot:'🚫 SEM CAIXINHA'}/*SEM-CAIXA-2312*/:{q:q,nome:m.curto,det:m.tubo,cls:''});
+    if(k>0) b.push({q:k,nome:m.curto,det:m.tubo,cls:'cxa-brinde',rot:'🎁 BRINDE'}); });
+  var falta=n(p.kit_unidades)-soma;
+  if(falta>0) r.push({q:falta,nome:soma>0?'pomada sem modelo registrado':'pomadas (modelo não registrado)',det:'',cls:''});
+  r=r.concat(b);
+  if(n(p.brinde_balm)>0) r.push({q:n(p.brinde_balm),nome:'Aftercare Balm',det:'',cls:'cxa-brinde',rot:'🎁 BRINDE'});
+  if(n(p.gel_qtd)>0) r.push({q:n(p.gel_qtd),nome:window.gelNomePed?window.gelNomePed(p):'Gel Anestésico 15ml',det:'',cls:'cxa-gel',rot:'🧴 GEL'});
+  if(n(p.spray_qtd)>0) r.push({q:n(p.spray_qtd),nome:'Spray TKTX 30 ml',det:'',cls:'cxa-spray',rot:'💨 SPRAY'});
+  if(n(p.balm_qtd)>0) r.push({q:n(p.balm_qtd),nome:'Aftercare Balm',det:'',cls:'cxa-balm',rot:'🌿 BALM'});
+  if(grande){ try{ pecas3dDoPedido(p).forEach(function(i){ r.push({q:i.qtd,nome:i.nome_produto+(i.nome?' · nome: '+i.nome:'')+(i.variante?' · '+[i.variante.tamanho,i.variante.cor].filter(Boolean).join(' '):''),det:'',cls:''}); }); }catch(e){} return r; }
+  try{ var pc=pecas3dQtdPecasPedido(p), ct=cartQtdPedido(p);
+    if(pc>0) r.push({q:pc,nome:pc===1?'peça 3D':'peças 3D',det:'',cls:''});
+    if(ct>0) r.push({q:ct,nome:ct===1?'cartucho WJX':'cartuchos WJX',det:'',cls:''}); }catch(e){}
+  return r;
+}
+// falta embalar = pago, sem entrega e sem o carimbo de postado (a etiqueta paga dá rastreio ANTES de a caixa sair)
+function pllFaltaEmbalar(p){
+  if(!p||p.status!=='confirmado'||p.entregue_em||p.origem==='balcao') return false;
+  var e=String(p.entrega_status||'');
+  if(e) return e==='released'||e==='pending';
+  if(p.codigo_rastreio){ var r=Date.now()-new Date(p.rastreio_atualizado_em||0).getTime(); return r<=3*24*3600000; }   // etiqueta recém-paga: o robô ainda não leu o estado
+  return Date.now()-new Date(p.confirmado_em||p.criado_em).getTime()<=30*24*3600000;
+}
+// recado escrito na observação do pedido que muda a caixa: "NÃO ENVIAR", "MANDAR JUNTO", "JUNTAR na caixa"
+function pllCaixaRecados(p){
+  var r={pare:'',junto:[]};
+  String(p.observacoes||'').split('\n').forEach(function(l){ l=l.trim(); if(!l) return;
+    if(/n[ãa]o\s+enviar/i.test(l)){ if(!r.pare) r.pare=l.replace(/^⛔\s*/,''); }
+    else if(/mandar\s+junto|juntar\s+na\s+caixa|junto\s+na\s+caixa/i.test(l)) r.junto.push(l.replace(/^📦\s*/,'')); });
+  return r;
+}
+function pllCaixa(p){
+  if(!pllFaltaEmbalar(p)) return '';
+  var it=pllCaixaItens(p,true), rc=pllCaixaRecados(p), pom=qtdCaixaUn(p), h='';
+  if(!it.length&&!rc.pare&&!rc.junto.length) return '';
+  // ✅ EMBALAR-2312: marcada como embalada = faixa verde curta, com Desfazer
+  if(p.embalado_em) return '<div class="cxa cxa-feita" role="group" aria-label="Pedido #'+pllId(p)+' embalado"><div class="cxa-t"><span>✅ Embalado '+pllE(pllDm(p.embalado_em)+' às '+new Date(p.embalado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}))+'</span><button type="button" class="cxa-desf" onclick="pllEmbalei('+pllId(p)+',false,this)">Desfazer</button></div>'+pllCaixaMini(p)+'</div>';
+  if(rc.pare) h+='<div class="cxa-av cxa-pare">⛔ '+pllE(rc.pare)+'</div>';
+  h+='<div class="cxa-t"><span>📦 Colocar na caixa</span>'+(brindePomadaUn(p)>0?'<span>'+pom+' pomadas no total</span>':'')+'</div>';
+  h+='<ul class="cxa-ul">'+it.map(function(x){ return '<li class="cxa-li '+x.cls+'"><span class="cxa-q">'+x.q+'x</span><span class="cxa-n">'+(x.rot?'<span class="cxa-r">'+x.rot+'</span>':'')+pllE(x.nome)+(x.det?' <small>('+pllE(x.det)+')</small>':'')+'</span></li>'; }).join('')+'</ul>';
+  rc.junto.forEach(function(l){ h+='<div class="cxa-av" style="margin:6px 0 0;">⚠️ '+pllE(l)+'</div>'; });
+  if(p.aniversario_status==='solicitado') h+='<div class="cxa-av" style="margin:6px 0 0;">🎂 Pediu o brinde de aniversário: aprove ou recuse em Detalhes antes de fechar a caixa.</div>';
+  if(!rc.pare) h+='<button type="button" class="cxa-ok" onclick="pllEmbalei('+pllId(p)+',true,this)">✅ Já embalei</button>';   // EMBALAR-2312
+  return '<div class="cxa" role="group" aria-label="O que vai na caixa do pedido #'+pllId(p)+'">'+h+'</div>';
+}
+// EMBALAR-2312 (empresa 23/12: "sempre vejo pelo celular, bota o nome da pessoa e o produto pra eu me organizar"): grava no banco, então vale em todos os aparelhos
+async function pllEmbalei(id,on,btn){
+  var p=pedLojaTodos.find(function(x){ return String(x.id)===String(id); }); if(!p) return;
+  var quer=on?new Date().toISOString():null, r=null;
+  if(btn){ btn.disabled=true; btn.textContent='Salvando…'; }
+  try{ r=await sb.from('pedidos_loja').update({embalado_em:quer}).eq('id',id).select('id,embalado_em'); }catch(e){ r={error:e}; }
+  var l=r&&!r.error&&r.data&&r.data[0];
+  if(!l||!!l.embalado_em!==on){ if(btn){ btn.disabled=false; btn.textContent=on?'✅ Já embalei':'Desfazer'; } alert('Não salvou. Confira a internet e toque de novo.'); return; }
+  p.embalado_em=l.embalado_em; renderPedLoja();
+}
+function pllEmbalarLista(T){
+  var peso=function(p){ return p.embalado_em?2:(pllCaixaRecados(p).pare?1:0); }, t=function(p){ return new Date(p.confirmado_em||p.criado_em).getTime()||0; };
+  return T.filter(function(p){ return pllFaltaEmbalar(p)&&!!pllCaixa(p); }).sort(function(a,b){ return (peso(a)-peso(b))||(t(a)-t(b)); });
+}
+// cartão curto da lista de embalar: nome grande + o que vai na caixa. O resto do pedido fica em "Abrir o pedido"
+function pllCardEmb(p){
+  var id=pllId(p), pil=pllPilula(p), sub=['#'+id,pllTransp(p),pllCidade(p.endereco)].filter(Boolean).join(' · ');
+  return '<article class="pll-card emb" id="pll-card-'+id+'" aria-label="Embalar pedido #'+id+' de '+pllE(p.nome_cliente||'cliente')+'">'+
+    '<div class="emb-nome">'+pllE(p.nome_cliente||'—')+'</div><div class="emb-sub"><span>'+pllE(sub)+'</span><span class="pll-pil pll-t-'+pil[1]+'">'+pllE(pil[0])+'</span></div>'+
+    pecas3dFaixaPecas(p)+pllCaixa(p)+'<button type="button" class="emb-abrir" onclick="buscarPedLojaInput(\'#'+id+'\')">Abrir o pedido ▸</button></article>';
+}
+function pllCaixaMini(p){
+  var it=pllCaixaItens(p); if(!it.length) return '';
+  return '<span class="cxm">'+it.map(function(x){ return '<span class="'+x.cls+'">'+(x.rot==='🎁 BRINDE'?'🎁 +':'')+x.q+' '+pllE(x.nome)+(x.rot==='🎁 BRINDE'?' de brinde':(x.cls==='cxa-sc'?' sem caixinha':''))+'</span>'; }).join('')+'</span>';
+}
 function pllTransp(p){
   if(p.origem==='balcao') return '🏪 Balcão';
   if(p.entrega_motoboy) return '🛵 Motoboy';
@@ -34391,6 +34554,7 @@ function pllPilula(p){
     if(p.origem==='balcao') return ['💵 Pago em mãos','cinza'];
     if(p.entrega_motoboy) return ['🛵 Motoboy','roxo'];
     if(!p.codigo_rastreio) return p.me_cart_id?['📦 Pagar a etiqueta no ME','alerta']:['⏳ Criando a etiqueta','cinza'];
+    if(pllFaltaEmbalar(p)) return p.embalado_em?['📦 Etiqueta paga · postar','info']:['📦 Etiqueta paga · embalar','alerta'];   // CAIXA-CLARA-2312: dizia 'A caminho' antes de sair
     var es=String(p.entrega_status||'');
     if(es==='canceled') return ['⊘ Etiqueta cancelada','cinza'];
     var prev=''; try{ prev=entDataTxt(p.entrega_prevista); }catch(e){}
@@ -34493,7 +34657,7 @@ function pllRoboTxt(p){
 function pllDetalhes(p){
   var id=pllId(p), st=String(p.status||''), h='', sec=function(t,c){ return c?'<div class="pll-sec"><div class="pll-sec-t">'+t+'</div>'+c+'</div>':''; };
   var it='';
-  try{ var dv=divTextoClaroComBrinde(p); if(dv) it+='<div class="pll-forte">📦 '+pllE(dv)+'</div>'; }catch(e){}
+  try{ var dv=divTextoClaroComBrinde(p); if(dv) it+='<div class="pll-forte">📦 '+pllE(dv)+'</div>'; if(p.sem_caixa) it+='<div class="pll-forte">🚫 Sem caixinha: '+pllE(MODELOS.filter(function(m){ return scPedido(p,m.id); }).map(function(m){ return m.curto; }).join(' e '))+'</div>'; }catch(e){}   // SEM-CAIXA-2312
   if(Number(p.valor_kit||p.kit_preco||0)>0) it+='<div>Pomadas: '+pllBRL(p.valor_kit||p.kit_preco)+(p.tem_desconto_assinante?' (preço assinante)':'')+'</div>';
   if((p.balm_qtd||0)>0) it+='<div>🌿 Aftercare Balm: '+Number(p.balm_qtd)+'x — '+pllBRL(p.valor_balm||(p.balm_qtd*60))+'</div>';
   if((p.brinde_balm||0)>0) it+='<div class="pll-brinde">🎁 '+Number(p.brinde_balm)+' Aftercare Balm (brinde) — vai na caixa</div>';
@@ -34555,6 +34719,7 @@ function pllCard(p){
   var cid=pllCidade(p.endereco), tr=pllTransp(p);
   var semEmail=(st==='confirmado'&&!p.email&&p.origem!=='balcao');
   var abM=!!A[id+'|mais'], abD=!!A[id+'|det'];
+  var cx=''; try{ cx=pllCaixa(p); }catch(x){}   // CAIXA-CLARA-2312
   var dica='';
   if(e.chave==='ag_cartao_sem_link') dica='<div class="pll-dica">O link do Mercado Pago sai sozinho em segundos. Não apareceu? Toque em <b>Gerar link do Mercado Pago</b>.</div>';
   else if(st==='aguardando'&&p.mp_status==='cliente_trocou_pra_pix') dica='<div class="pll-dica">💠 O cliente trocou pro Pix: não gere link de cartão, confira o Pix e confirme.</div>';
@@ -34564,11 +34729,12 @@ function pllCard(p){
   var maisBtn=e.mais.length?'<button type="button" class="pll-mais-btn" aria-expanded="'+(abM?'true':'false')+'" aria-controls="pll-mais-'+id+'" aria-label="Mais ações do pedido #'+id+'" onclick="pllAbre(\''+id+'\',\'mais\',this)">⋯ mais</button>':'';
   var detBtn='<button type="button" class="pll-det-btn" aria-expanded="'+(abD?'true':'false')+'" aria-controls="pl-det-'+id+'" onclick="pllAbre(\''+id+'\',\'det\',this)">Detalhes '+(abD?'▾':'▸')+'</button>';
   return '<article class="pll-card pll-k-'+e.chave+(alerta?' pll-alerta':'')+((e.principal&&!e.secundario)?' pll-1b':'')+'" id="pll-card-'+id+'" aria-label="Pedido #'+id+' de '+pllE(p.nome_cliente||'cliente')+'">'+
-    pecas3dFaixaAdmin(p)+   // 🧩 PEÇAS-BANCADA-1211 (18/11 G): "TEM PEÇA PARA FAZER" / "fazer só depois de pago" / "Peças feitas ✓"
+    (cx?pecas3dFaixaPecas(p):pecas3dFaixaAdmin(p))+   // 🧩 PEÇAS-BANCADA-1211 (18/11 G) · CAIXA-CLARA-2312: com a lista da caixa, o cartucho já está nela
     '<div class="pll-l1"><span class="pll-nome">'+pllE(p.nome_cliente||'—')+'</span>'+
       '<span class="pll-tot">'+pllBRL(p.valor_total||p.kit_preco||0)+'</span><span class="pll-forma">'+pllE(pllForma(p))+'</span>'+
       '<span class="pll-tempo" style="color:'+t.cor+';">'+pllE(t.txt)+'</span></div>'+
-    '<div class="pll-l2"><span>'+pllE(pllItens(p))+'</span>'+(tr?'<span class="pll-sep">·</span><span>'+pllE(tr)+'</span>':'')+(cid?'<span class="pll-sep">·</span><span>'+pllE(cid)+'</span>':'')+
+    cx+   // 📦 CAIXA-CLARA-2312: falta embalar = lista grande; nos outros, as etiquetas coloridas na linha de baixo
+    '<div class="pll-l2">'+[cx?'':(pllCaixaMini(p)||(p.plano?'':'<span>'+pllE(pllItens(p))+'</span>')),p.plano?'<span>⭐ Plano '+pllE({mensal:'Mensal',semestral:'Semestral',anual:'Anual'}[p.plano]||p.plano)+'</span>':'',tr?'<span>'+pllE(tr)+'</span>':'',cid?'<span>'+pllE(cid)+'</span>':''].filter(Boolean).join('<span class="pll-sep">·</span>')+
       '<span class="pll-pil pll-t-'+pil[1]+'">'+pllE(pil[0])+'</span>'+(semEmail?'<span class="pll-pil pll-t-alerta">📭 sem e-mail</span>':'')+
       '<span class="pll-l2-fim">'+(temBotao?'':maisBtn)+detBtn+'</span></div>'+
     dica+bloco+
@@ -34627,8 +34793,9 @@ function pllTopo(c){
   var chip=function(f,rot,extra){ var at=(F===f&&!busca); return '<button type="button" class="pll-chip'+(extra||'')+'" aria-pressed="'+(at?'true':'false')+'" onclick="filtrarPedLoja(\''+f+'\')">'+rot+'</button>'; };
   var outroAt=(F==='cancelado'||F==='todos')&&!busca;
   h+='<div class="pll-chips" role="group" aria-label="Filtrar os pedidos">'+
+    ((c.emT>0||F==='embalar')?chip('embalar','📦 Embalar ('+c.em+')',' pll-chip-emb'):'')+   // EMBALAR-2312
     chip('aguardando','⏳ Aguardando'+(c.ag?' ('+c.ag+')':''))+
-    ((c.pe>0||F==='para_enviar')?chip('para_enviar','📦 Para enviar ('+c.pe+')',c.atr?' pll-chip-ent':''):'')+
+    ((c.pe>0||F==='para_enviar')?chip('para_enviar','🚚 Para enviar ('+c.pe+')',c.atr?' pll-chip-ent':''):'')+
     chip('confirmado','✓ Confirmados')+
     ((c.ne>0||c.canc>0||F==='nao_entregue')?chip('nao_entregue','🚨 Entrega ('+c.ne+')'+(c.canc?' · ⊘ '+c.canc:''),' pll-chip-ent'+(c.entAl?' pll-chip-al':'')):'')+
     '<button type="button" class="pll-chip'+(outroAt?' pll-chip-at':'')+'" aria-expanded="false" aria-controls="pll-outros-lista" onclick="pllMenu(this,\'pll-outros-lista\')">'+
@@ -34683,8 +34850,9 @@ function pllRender(w){
     var tp=''; try{ tp=entProblema(p); }catch(e){} if(tp) return false;
     var ms=Date.now()-tConf(p); return ms<=30*24*3600000;
   }).sort(function(a,b){ return tConf(a)-tConf(b); });
-  var F=pedLojaFiltro, lista;
-  if(F==='para_enviar') lista=paraEnviar.slice();
+  var F=pedLojaFiltro, lista, emb=pllEmbalarLista(T);   // EMBALAR-2312
+  if(F==='embalar') lista=emb.slice();
+  else if(F==='para_enviar') lista=paraEnviar.slice();
   else if(F==='rastreio_atrasado') lista=atrasados.slice();
   else if(F==='nao_entregue') lista=entProb.slice();
   else lista=F==='todos'?T:T.filter(function(p){ return p.status===F; });
@@ -34694,18 +34862,19 @@ function pllRender(w){
     lista=T.filter(function(p){ return pedBuscaBate(p,pedLojaBusca); });
     var qId=/^[#\d\s().+\-\/]+$/.test(pedLojaBusca)?pedLojaBusca.replace(/\D/g,''):'';
     if(qId) lista=lista.slice().sort(function(a,b){ return (String(b.id)===qId?1:0)-(String(a.id)===qId?1:0); });
+    else lista=lista.slice().sort(function(a,b){ return (pllFaltaEmbalar(b)?1:0)-(pllFaltaEmbalar(a)?1:0); });   // CAIXA-CLARA-2312: buscou pelo nome = o que falta embalar vem primeiro
   }
   var total=lista.length, paginas=Math.ceil(total/PED_LOJA_POR_PAGINA)||1;
   if(pedLojaPagina>paginas) pedLojaPagina=paginas;
   var pagina=lista.slice(0,pedLojaPagina*PED_LOJA_POR_PAGINA);
   var c={ag:T.filter(function(p){ return p.status==='aguardando'; }).length, ca:T.filter(function(p){ return p.status==='cancelado'; }).length,
-         to:T.length, ne:entProb.length, canc:entCanc.length, cancLista:entCanc, entAl:cntEntAl, atr:atrasados.length, pe:paraEnviar.length};
+         to:T.length, ne:entProb.length, canc:entCanc.length, cancLista:entCanc, entAl:cntEntAl, atr:atrasados.length, pe:paraEnviar.length, em:emb.filter(function(p){ return !p.embalado_em&&!pllCaixaRecados(p).pare; }).length, emT:emb.length};
   var html=pllTopo(c);
   if(!total){
-    var msg=pedLojaBusca?'Nenhum pedido encontrado para "'+pllE(pedLojaBusca)+'" (procurei em todos os pedidos).':F==='rastreio_atrasado'?'Nenhum pedido atrasado — todos os confirmados já têm rastreio! 🎉':F==='para_enviar'?'Nada esperando envio: todos os pagos já têm rastreio. 🎉':F==='aguardando'?'Nenhum pedido aguardando confirmação. 🎉':F==='confirmado'?'Nenhum pedido confirmado ainda.':F==='cancelado'?'Nenhum pedido cancelado.':F==='nao_entregue'?'Nenhuma entrega com problema — tudo chegou ou está a caminho! 🎉':'Nenhum pedido ainda.';
+    var msg=pedLojaBusca?'Nenhum pedido encontrado para "'+pllE(pedLojaBusca)+'" (procurei em todos os pedidos).':F==='rastreio_atrasado'?'Nenhum pedido atrasado — todos os confirmados já têm rastreio! 🎉':F==='embalar'?'Nada para embalar agora. 🎉':F==='para_enviar'?'Nada esperando envio: todos os pagos já têm rastreio. 🎉':F==='aguardando'?'Nenhum pedido aguardando confirmação. 🎉':F==='confirmado'?'Nenhum pedido confirmado ainda.':F==='cancelado'?'Nenhum pedido cancelado.':F==='nao_entregue'?'Nenhuma entrega com problema — tudo chegou ou está a caminho! 🎉':'Nenhum pedido ainda.';
     html+='<div class="es">'+msg+'</div>';
   }else{
-    html+='<div class="pll-lista">'+pagina.map(pllCard).join('')+'</div>';
+    html+='<div class="pll-lista">'+pagina.map((F==='embalar'&&!pedLojaBusca)?pllCardEmb:pllCard).join('')+'</div>';
     if(pagina.length<total){
       var resta=total-pagina.length;
       html+='<div class="pll-mais-pag"><button type="button" class="pll-chip" onclick="maisPedLoja()">⬇️ Mostrar mais '+Math.min(resta,PED_LOJA_POR_PAGINA)+' (faltam '+resta+')</button></div>';
@@ -40184,6 +40353,7 @@ async function loadFazerPedido(){
   
   // Reseta estado
   try{ pecas3dReset('fp'); }catch(e){}   // 🧩 PEÇAS-BANCADA-1211: pedido novo começa sem peça
+  window.SEM_CAIXA.fp={};   // SEM-CAIXA-2312
   window.FP={qtd:1,gold:1,numb:0,balmQtd:0,gelQtd:0,sprayQtd:0,frete:null,modeloLock:false,
     brindeSaldo:Number(CU.brinde_saldo||0),brindeUsar:0,brindeModelo:MODELO_SUGERIDO,
     nome:CU.nome,telefone:tel,cpf:dadosCliente.cpf||'',email:dadosCliente.email||'',
@@ -40846,7 +41016,7 @@ function fpAtualizar(){
   if(res){
     let h='';
     if(fp.qtd>0) h+='<div style="display:flex;justify-content:space-between;"><span>'+fp.qtd+' pomada(s)</span><span>R$ '+p.total.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></div>';
-    {const _t=divTexto(divisaoModelo.fp||divZero(),true); if(window.T0112&&p.c&&p.c.linhas&&p.c.linhas.length>1) h+='<div style="color:#475569;padding-left:12px;">'+pmLinhasHtml(p.c,!!p.dentroDoDesconto)+'</div>'; else if(_t) h+='<div style="font-size:10px;color:#64748b;padding-left:12px;">'+_t+'</div>';}   // MODELOS-0112: uma linha por modelo
+    {const _t=divTexto(divisaoModelo.fp||divZero(),true); if(window.T0112&&p.c&&p.c.linhas&&(p.c.linhas.length>1||p.c.semCaixa/*SEM-CAIXA-2312*/)) h+='<div style="color:#475569;padding-left:12px;">'+pmLinhasHtml(p.c,!!p.dentroDoDesconto)+'</div>'; else if(_t) h+='<div style="font-size:10px;color:#64748b;padding-left:12px;">'+_t+'</div>';}   // MODELOS-0112: uma linha por modelo
     // === BALM (Aftercare) — linha extra se cliente adicionou ===
     const balmQtdR=Number(fp.balmQtd||0);
     const balmValor=window.balmValorTotal(balmQtdR);
@@ -41437,6 +41607,7 @@ async function fpFinalizar(){
       brinde_numb:brindeNumbF,
       ...pmColsG99(divisaoModelo.fp,_bPor.gold99),   // MODELOS-0112: gold99_qtd + brinde_gold99
       ...pmColsVerde(divisaoModelo.fp,_bPor.verde),   // VERDE-0412: verde_qtd + brinde_verde só quando > 0
+      ...scColuna('fp'),   // SEM-CAIXA-2312
       ...pmColsG55(divisaoModelo.fp,_bPor.gold55),   // GOLD55-1012: gold55_qtd + brinde_gold55 só quando > 0
       brinde_resgatado:brindeUsarF,
       brinde_motivo:brindeUsarF>0?('🎁 '+brindeUsarF+' pomada(s) de brinde por indicação'):null,
