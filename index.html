@@ -31906,6 +31906,7 @@ function renderCheckoutPlano(rolarTela){
 
   if(temKit){
     html+='<div style="display:flex;justify-content:space-between;"><div>Kit '+qtdKit+' un (preço assinante)</div><div>R$ '+valorKit.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div></div>';
+    if(divTotal(divisaoModelo.pl||divZero())<qtdKit) html+='<div style="background:#fef9c3;border:1px solid #facc15;border-radius:8px;padding:8px 10px;font-size:12px;color:#713f12;line-height:1.45;"><b>Escolha o modelo das pomadas lá em cima.</b> O valor do kit muda conforme o modelo.</div>';   // PLANO-BOTAO-2612
   }
   if(valorFrete>0){
     html+='<div style="display:flex;justify-content:space-between;"><div>Frete '+(window.PLANO_FRETE?.nome||'')+'</div><div>R$ '+valorFrete.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div></div>';
@@ -32178,9 +32179,23 @@ function planoSelFrete(preco,prazo,nome){
   renderCheckoutPlano();
 }
 
+// PLANO-BOTAO-2612 (cliente 26/12: "já fiz umas 10 vezes, só diz FINALIZAR"): faltando um campo, a trava anti dedo-duplo ficava
+// presa 25 s e o toque seguinte dizia "já está sendo enviado". Agora solta a trava, avisa e leva a pessoa até o campo.
+function plFalta(id,msg){
+  window._planoEnviando=false;
+  try{clearTimeout(window._planoEnviandoTimer);}catch(e){}
+  try{cpToast(msg,'erro');}catch(e){ alert(msg); }
+  try{
+    const el=document.getElementById(id); if(!el) return;
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+    if(id!=='pl-frete-area') el.focus({preventScroll:true});
+    el.style.outline='2px solid #dc2626'; el.style.outlineOffset='2px';
+    setTimeout(function(){ try{ el.style.outline=''; el.style.outlineOffset=''; }catch(e){} },4000);
+  }catch(e){}
+}
 async function finalizarPlanoCheckout(){
   // 🚦 trava anti dedo-duplo (05/08) — mesmo padrão do /comprar; solta sozinha em 25s
-  if(window._planoEnviando){ alert('⏳ Seu pedido já está sendo enviado — aguarde um instante.'); return; }
+  if(window._planoEnviando){ try{cpToast('⏳ Seu pedido já está sendo enviado — aguarde um instante.','erro');}catch(e){ alert('⏳ Seu pedido já está sendo enviado — aguarde um instante.'); } return; }
   window._planoEnviando=true;
   try{clearTimeout(window._planoEnviandoTimer);}catch(e){}
   window._planoEnviandoTimer=setTimeout(function(){window._planoEnviando=false;},25000);
@@ -32217,18 +32232,18 @@ async function finalizarPlanoCheckout(){
   if(!senha && !_mantemSenhaAtual && _telDig.length>=4){ senha='tktx'+_telDig.slice(-4); }
 
   // Validações dados
-  if(!nome){alert('⚠️ Digite seu nome.');return;}
-  if(!cpf||!validarDoc(cpf)){alert('⚠️ Digite seu CPF ou CNPJ (confira os números).');return;}
-  if(!tel||tel.length<14){alert('⚠️ Digite seu WhatsApp.');window._planoEnviando=false;return;}
+  if(!nome){plFalta('pl-nome','⚠️ Digite seu nome.');return;}
+  if(!cpf||!validarDoc(cpf)){plFalta('pl-cpf','⚠️ Digite seu CPF ou CNPJ (confira os números).');return;}
+  if(!tel||tel.length<14){plFalta('pl-tel','⚠️ Digite seu WhatsApp.');return;}
   // 🔁 07/08: já tem pedido esperando pagamento? mostra ELE em vez de criar outro
   if(await pedidoPendenteTrava(_telDig, finalizarPlanoCheckout)){ window._planoEnviando=false; return; }
-  if(!email||!emailValido(email)){alert('⚠️ Digite seu e-mail (pra receber a confirmação da assinatura).');return;}
-  if(!user){alert('⚠️ Crie um login.');return;}
-  if(user==='admin'){alert('⚠️ "admin" é reservado, escolha outro.');return;}
-  if(user.length<4){alert('⚠️ Login precisa ter 4+ caracteres.');return;}
-  if(!/^[a-z0-9_]+$/.test(user)){alert('⚠️ Login: só letras, números e _ (sem acentos/espaços).');return;}
-  if(!_mantemSenhaAtual && (!senha||senha.length<6)){alert('⚠️ Senha precisa ter 6+ caracteres.');return;}
-  if(senha==='tktxsc2025'){alert('⚠️ Essa senha é reservada.');return;}
+  if(!email||!emailValido(email)){plFalta('pl-email','⚠️ Digite seu e-mail (pra receber a confirmação da assinatura).');return;}
+  if(!user){plFalta('pl-tel','⚠️ Crie um login.');return;}
+  if(user==='admin'){plFalta('pl-tel','⚠️ "admin" é reservado, escolha outro.');return;}
+  if(user.length<4){plFalta('pl-tel','⚠️ Login precisa ter 4+ caracteres.');return;}
+  if(!/^[a-z0-9_]+$/.test(user)){plFalta('pl-tel','⚠️ Login: só letras, números e _ (sem acentos/espaços).');return;}
+  if(!_mantemSenhaAtual && (!senha||senha.length<6)){plFalta('pl-tel','⚠️ Senha precisa ter 6+ caracteres.');return;}
+  if(senha==='tktxsc2025'){plFalta('pl-tel','⚠️ Essa senha é reservada.');return;}
 
   const qtdKit=window.PLANO_QTD_KIT||0;
   const temKit=qtdKit>0;
@@ -32242,12 +32257,12 @@ async function finalizarPlanoCheckout(){
   const bairro=document.getElementById('pl-bairro').value.trim();
   const cidade=document.getElementById('pl-cidade').value.trim();
   const comp=document.getElementById('pl-comp').value.trim();
-  if(!cep||cep.replace(/\D/g,'').length<8){alert('⚠️ Digite o CEP pra entregarmos sua pomada de brinde 🎁');return;}
-  if(!rua){alert('⚠️ Digite a rua.');return;}
-  if(!num){alert('⚠️ Digite o número.');return;}
-  if(!bairro){alert('⚠️ Digite o bairro.');return;}
-  if(!cidade){alert('⚠️ Digite a cidade.');return;}
-  if(!window.PLANO_FRETE){alert('⚠️ Selecione uma opção de frete.');return;}
+  if(!cep||cep.replace(/\D/g,'').length<8){plFalta('pl-cep','⚠️ Digite o CEP pra entregarmos sua pomada de brinde 🎁');return;}
+  if(!rua){plFalta('pl-rua','⚠️ Digite a rua.');return;}
+  if(!num){plFalta('pl-num','⚠️ Digite o número.');return;}
+  if(!bairro){plFalta('pl-bairro','⚠️ Digite o bairro.');return;}
+  if(!cidade){plFalta('pl-cidade','⚠️ Digite a cidade.');return;}
+  if(!window.PLANO_FRETE){plFalta('pl-frete-area','⚠️ Selecione uma opção de frete.');return;}
   const endereco=rua+', '+num+(comp?' - '+comp:'')+'\n'+bairro+'\n'+cidade+'\nCEP: '+cep;
   
   // Calcula valores
