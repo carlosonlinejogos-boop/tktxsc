@@ -11627,7 +11627,7 @@ async function _repetirConfirmar(){
   // aberta, o que está nos campos ainda não foi salvo nem conferido: pede pra salvar.
   if(!s._editandoEndereco&&(s._cepEndPend||cepEndRepetirPrecisa(s))){ const _p=s._cepEndPend||cepEndRepetirConferir(s); if(_p){ try{ await Promise.race([_p,new Promise(function(r){ setTimeout(r,4500); })]); }catch(_){} } }
   if(s._editandoEndereco){_repetirMostrarErro('Confira o endereço e toque em 💾 Salvar endereço');return;}
-  if(!s.rua||!s.num||!s.bairro||!s.cidade){_repetirMostrarErro('Endereço incompleto — clique em ✏️ Editar acima');return;}
+  if(!s.rua||!s.num||!s.bairro||!s.cidade||/^\s*cep\b/i.test(s.cidade)/*CEP-REPETIDO-2712*/){_repetirMostrarErro('Endereço incompleto — clique em ✏️ Editar acima');return;}
   {const _e3=pecas3dErroNome('rp'); if(_e3){_repetirMostrarErro(_e3);return;}}   // 🧩 PEÇAS-BANCADA-1211: "Com seu nome" sem nome não fecha pedido
   if(!(await cartConferir('rp'))) return;   // 🔩 CARTUCHO-1911: estoque dos cartuchos lido de novo
   
@@ -20016,13 +20016,37 @@ function cepEndSegsFim(resto){
 //   "Rua X, 123 - Apto 4\nBairro\nCidade - UF\nCEP: 00000-000"  (Fazer Pedido, kit, Renovar)
 //   "Rua X 123, Bairro, Cidade - UF"                             (número grudado na rua)
 // devolve {cep, rua, num, comp, bairro, cidade} (cep só dígitos)
+// 📍 CEP-REPETIDO-2712: o texto que vem antes de `alvo` (palavras inteiras, sem ligar pra acento e traço); null = não está lá
+function cepEndAntesDe(txt,alvo){
+  var a=cepEndNorm(alvo).split(' ').filter(Boolean), w=String(txt||'').split(/\s+/).filter(Boolean), n=[];
+  if(!a.length) return null;
+  w.forEach(function(x,i){ cepEndNorm(x).split(' ').filter(Boolean).forEach(function(y){ n.push([y,i]); }); });
+  for(var i=0;i+a.length<=n.length;i++){ var ok=true; for(var j=0;j<a.length;j++) if(n[i+j][0]!==a[j]){ ok=false; break; }
+    if(ok) return w.slice(0,n[i][1]).join(' ').replace(/[\s,\-]+$/,'').trim(); }
+  return null;
+}
+// "281 Jardim São Jorge Valinhos - SP" no número (bairro e cidade repetidos): fica só o 281
+function cepEndTiraRepetido(o){
+  if(!o.cidade) return;
+  var m=String(o.num||'').match(/^(\d+[A-Za-z]?)\s+(.+)$/), r=m?cepEndAntesDe(m[2],o.cidade):null;
+  if(r!==null){
+    var s=o.bairro?cepEndAntesDe(r,o.bairro):null;
+    o.num=m[1];
+    if(!o.bairro) o.bairro=r; else { s=(s===null?r:s); if(s) o.comp=o.comp?s+', '+o.comp:s; }
+  }
+  if(o.comp&&o.bairro){ var c=cepEndAntesDe(o.comp,o.bairro+' '+o.cidade); if(c!==null) o.comp=c; }
+}
 function cepEndParseTexto(s){
   var out={cep:'',rua:'',num:'',comp:'',bairro:'',cidade:''};
   if(!s) return out;
   try{
     var t=String(s).replace(/\r/g,'').replace(/\s*\n+\s*/g,', ');
     var m=t.match(/CEP[:\s]*([\d.\-]+)/i);
-    if(m){ out.cep=m[1].replace(/\D/g,''); t=t.replace(/,?\s*CEP[:\s]*[\d.\-]+/i,''); }
+    // 📍 CEP-REPETIDO-2712 (#3302): cadastro antigo com o CEP escrito 2x: só o 1º saía e a cidade virava "CEP" (a Loggi parou a caixa).
+    // Endereço inteiro antes do 1º CEP = vale só ele; senão tira TODOS os CEPs e a palavra solta.
+    var repet=(t.match(/(^|[\s,])CEP(?=[:\s,]|$)/ig)||[]).length>1;
+    if(m&&repet){ var ant=t.slice(0,m.index).split(',').map(function(x){ return x.trim(); }).filter(Boolean); if(ant.length>=4&&cepEndCidade(ant[ant.length-1]).uf) t=ant.join(', ')+', CEP '+m[1]; }
+    if(m){ out.cep=m[1].replace(/\D/g,''); t=t.replace(/,?\s*CEP[:\s]*[\d.\-]+/ig,'').replace(/(^|,)\s*CEP\s*:?\s*(?=,|$)/ig,''); }
     else{ var m2=t.match(/,?\s*(\d{5}-?\d{3})\s*$/); if(m2){ out.cep=m2[1].replace(/\D/g,''); t=t.slice(0,m2.index); } }
     var segs=cepEndSegsLimpar(t.split(',').map(function(x){ return x.trim(); }).filter(Boolean));
     if(!segs.length) return out;
@@ -20040,7 +20064,9 @@ function cepEndParseTexto(s){
     }
     var f=cepEndSegsFim(resto);
     out.bairro=f.bairro; out.cidade=f.cidade;
+    if(repet&&!out.cidade&&cepEndCidade(out.bairro).uf){ out.cidade=out.bairro; out.bairro=''; }   // CEP-REPETIDO-2712
     if(f.meio) out.comp=out.comp?out.comp+', '+f.meio:f.meio;
+    cepEndTiraRepetido(out);
   }catch(e){ try{ console.warn('parseEnd:',e); }catch(_){} }
   return out;
 }
