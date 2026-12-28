@@ -5803,6 +5803,7 @@ window.PP_OK=true;
       <div style="font-size:26px;line-height:1;">🎁</div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:21px;color:#15803d;letter-spacing:0.5px;line-height:1.1;margin-top:4px;">CADASTRE-SE E GERE SEU LINK DE INDICAÇÃO</div>
       <div style="font-size:12px;color:#475569;line-height:1.5;margin-top:4px;">Leva <b>30 segundos</b> e é grátis. Você ganha um <b>link exclusivo</b>: cada amigo que comprar por ele te dá <b style="color:#16a34a;">1 pomada TKTX grátis</b> — e ele ganha desconto. Com 3, 5 e 10 amigos tem bônus: <b style="color:#16a34a;">10 amigos = 25 pomadas grátis</b>.<!-- IND-1612 --></div>
+      <button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:800 15px 'DM Sans',sans-serif;cursor:pointer;" onclick="indVideoAbrir()">▶ Ver como funciona (32 segundos)</button><!-- IND-VIDEO-2712 -->
     </div>
     <div class="auth-card">
       <h2>Criar conta grátis</h2><p>Acompanhe seus pedidos e indique amigos pra ganhar pomadas 🎁</p>
@@ -39141,7 +39142,7 @@ function indCss(){
   document.head.appendChild(s);
 }
 function indEscadaHtml(pr){
-  var deg=indDegraus(pr), n=(pr&&pr.amigos!=null)?(Number(pr.amigos)||0):null, h='<div class="ind-esc">';
+  var deg=indDegraus(pr), n=(pr&&pr.amigos!=null)?(Number(pr.amigos)||0):null, h='<div class="ind-esc"><button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 14px;background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:800 15px \'DM Sans\',sans-serif;cursor:pointer;" onclick="indVideoAbrir()">▶ Ver como funciona (32 segundos)</button>';
   if(n!==null){
     h+='<div class="ind-esc-n">'+(n===0?'Nenhum amigo comprou ainda.':(n===1?'<b>1 amigo</b> já comprou pelo seu link.':'<b>'+n+' amigos</b> já compraram pelo seu link.'))+'</div>';
     var px=pr.proximo;
@@ -39158,6 +39159,21 @@ function indEscadaHtml(pr){
   var tp=indTopo(pr);
   h+='</div><div class="ind-esc-total">'+tp.amigos+' amigos = <b>'+tp.pomadas+' pomadas grátis</b></div></div>';
   return h;
+}
+/* IND-VIDEO-2712: vídeo "indique e ganhe". Só baixa quando a pessoa toca no botão. */
+function indVideoAbrir(){
+  if(document.getElementById('ind-video')) return;
+  var foco=document.activeElement, o=document.createElement('div'); o.id='ind-video';
+  o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Vídeo: como funciona a indicação');
+  o.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(5,11,31,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;';
+  o.innerHTML='<video src="/video-indique.mp4" poster="/video-indique.jpg" controls playsinline autoplay style="display:block;height:min(78vh,150vw);max-width:100%;aspect-ratio:9/16;border-radius:16px;background:#050b1f;"></video>'+
+    '<button type="button" style="width:100%;max-width:340px;min-height:50px;background:#fbbf24;color:#0b1430;border:0;border-radius:12px;font:800 16px \'DM Sans\',sans-serif;cursor:pointer;">Fechar vídeo</button>';
+  var v=o.querySelector('video'), b=o.querySelector('button');
+  function fecha(){ try{v.pause();}catch(e){} document.removeEventListener('keydown',tecla,true); o.remove(); try{foco&&foco.focus();}catch(e){} }
+  function tecla(e){ if(e.key==='Escape'){ e.stopPropagation(); fecha(); } }
+  b.onclick=fecha; o.onclick=function(e){ if(e.target===o) fecha(); };
+  v.onerror=function(){ var p=document.createElement('p'); p.style.cssText='color:#fff;font:600 17px/1.5 \'DM Sans\',sans-serif;text-align:center;max-width:320px;margin:0;'; p.textContent='O vídeo não abriu agora. É simples: mande o seu link, o amigo compra com desconto e você ganha 1 grátis.'; v.replaceWith(p); };
+  document.addEventListener('keydown',tecla,true); document.body.appendChild(o); b.focus();
 }
 function indPintaProgresso(){ try{ indCss(); var h=indEscadaHtml(window.IND_PROG); [].forEach.call(document.querySelectorAll('[data-ind-prog]'),function(e){ e.innerHTML=h; }); }catch(e){} }
 async function indCarregaProgresso(){
