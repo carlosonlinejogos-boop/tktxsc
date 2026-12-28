@@ -5778,6 +5778,7 @@ window.PP_OK=true;
       <!-- 🔗 07/09: aviso de quando o link "Acompanhar meu pedido" do email não vale mais.
            Nasce vazio e escondido; quem preenche é avisoLinkMagico(). -->
       <div id="login-aviso-link" style="display:none;background:#fef3c7;border:1px solid #fbbf24;color:#92400e;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:12px;"></div>
+      <div id="login-ind-aviso" style="display:none;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:12px;padding:12px;font-size:14px;line-height:1.45;margin-bottom:12px;text-align:center;"><b>🎁 Entre e o seu link de indicação abre na hora.</b><button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:800 16px 'DM Sans',sans-serif;cursor:pointer;margin-top:10px;" onclick="indEntrar()">Entrar sem senha</button></div><!-- IND-CONTA-2712 -->
       <h2>Bem-vindo de volta</h2><p>Acesso exclusivo para tatuadores parceiros</p>
       <div class="field"><label>CPF, CNPJ, WhatsApp ou e-mail</label><input type="text" id="inp-user" placeholder="Pode ser qualquer um deles" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"/>
         <div style="font-size:11px;color:#64748b;margin-top:4px;line-height:1.5;">👉 Use o <b>CPF</b> (ou <b>CNPJ</b>), o <b>WhatsApp</b> ou o <b>e-mail</b> do seu pedido — o que você lembrar.</div></div>
@@ -5804,11 +5805,17 @@ window.PP_OK=true;
       <div style="font-family:'Bebas Neue',sans-serif;font-size:21px;color:#15803d;letter-spacing:0.5px;line-height:1.1;margin-top:4px;">CADASTRE-SE E GERE SEU LINK DE INDICAÇÃO</div>
       <div style="font-size:12px;color:#475569;line-height:1.5;margin-top:4px;">Leva <b>30 segundos</b> e é grátis. Você ganha um <b>link exclusivo</b>: cada amigo que comprar por ele te dá <b style="color:#16a34a;">1 pomada TKTX grátis</b> — e ele ganha desconto. Com 3, 5 e 10 amigos tem bônus: <b style="color:#16a34a;">10 amigos = 25 pomadas grátis</b>.<!-- IND-1612 --></div>
       <button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:800 15px 'DM Sans',sans-serif;cursor:pointer;" onclick="indVideoAbrir()">▶ Ver como funciona (32 segundos)</button><!-- IND-VIDEO-2712 -->
+      <div style="background:#fef3c7;border:1.5px solid #f59e0b;border-radius:12px;padding:12px;margin-top:12px;"><!-- IND-CONTA-2712 -->
+        <div style="font-size:15px;font-weight:800;color:#78350f;line-height:1.35;">Já comprou com a gente?</div>
+        <div style="font-size:14px;color:#78350f;line-height:1.45;margin:3px 0 10px;"><b>Você já pode ter conta.</b> Não precisa criar outra.</div>
+        <button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:800 16px 'DM Sans',sans-serif;cursor:pointer;" onclick="indEntrar()">Já sou cliente: pegar meu link</button>
+      </div>
+      <div style="font-size:14px;font-weight:700;color:#334155;margin-top:12px;">É novo por aqui? Crie sua conta abaixo 👇</div>
     </div>
     <div class="auth-card">
       <h2>Criar conta grátis</h2><p>Acompanhe seus pedidos e indique amigos pra ganhar pomadas 🎁</p>
       <div class="field"><label>Nome completo</label><input type="text" id="reg-nome" placeholder="Ex: João Silva"/></div>
-      <div class="field"><label>WhatsApp (com DDD)</label><input type="text" id="reg-tel" placeholder="Ex: 47999999999"/></div>
+      <div class="field"><label>WhatsApp (com DDD)</label><input type="text" id="reg-tel" placeholder="Ex: 47999999999" inputmode="tel" onchange="indConfereTel()"/><div id="reg-ja-conta" role="status" aria-live="polite"></div></div>
       <div class="field"><label>E-mail</label><input type="text" id="reg-email" placeholder="Ex: joao@email.com"/></div>
       <div class="field"><label>Escolha um nome de usuário</label><input type="text" id="reg-user" placeholder="Ex: joaosilva (sem espaços)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/></div>
       <div class="field"><label>Senha (mín. 6 caracteres)</label><div class="pwd-wrap"><input type="password" id="reg-senha" placeholder="••••••••"/><button type="button" class="pwd-eye" onclick="togglePwd('reg-senha',this)">👁</button></div></div>
@@ -9713,7 +9720,7 @@ async function carregarContadorPedidos(){
     }
   }catch(e){console.warn('contador:',e);}
 }
-function showLogin(){document.body.classList.remove('app-logado');['page-landing','page-register','page-app','page-comprar','page-rifa','page-quiz','page-provas','page-planos'].forEach(i=>{const el=document.getElementById(i);if(el)el.style.display='none';});document.getElementById('page-login').style.display='block';window.scrollTo(0,0);try{esconderBarraCompra();}catch(e){}try{esconderNavPublico();}catch(e){}}
+function showLogin(){document.body.classList.remove('app-logado');['page-landing','page-register','page-app','page-comprar','page-rifa','page-quiz','page-provas','page-planos'].forEach(i=>{const el=document.getElementById(i);if(el)el.style.display='none';});document.getElementById('page-login').style.display='block';window.scrollTo(0,0);try{esconderBarraCompra();}catch(e){}try{esconderNavPublico();}catch(e){}try{document.getElementById('login-ind-aviso').style.display=indVeio()?'block':'none';}catch(e){}}
 function showRegister(){document.body.classList.remove('app-logado');['page-landing','page-login','page-app','page-comprar','page-rifa','page-quiz','page-provas','page-planos'].forEach(i=>{const el=document.getElementById(i);if(el)el.style.display='none';});document.getElementById('page-register').style.display='block';window.scrollTo(0,0);try{esconderBarraCompra();}catch(e){}try{esconderNavPublico();}catch(e){}
   // Banner "cadastre e gere seu link" — só quando veio do anúncio /indique
   try{const b=document.getElementById('reg-indique-banner');if(b)b.style.display=(sessionStorage.getItem('veio_indique')==='1')?'block':'none';}catch(e){}}
@@ -12241,6 +12248,7 @@ async function loginCodigoEntrar(){
       try{ await sb.from('acessos').insert({assinante_id:d.conta.id}); }catch(e){}
       var o=document.getElementById('login-codigo-ov'); if(o) o.remove();
       showApp(); try{ startCheck(); }catch(e){}
+      if(indAposEntrar()) return;   // IND-CONTA-2712
       try{ setTimeout(pedirEmailPopup,500); }catch(e){}
       return;
     }
@@ -12482,6 +12490,7 @@ async function doLoginReal(){
   limparRateLimit('login');
   await sb.from('acessos').insert({assinante_id:data.id});
   showApp();startCheck();
+  if(indAposEntrar()) return;   // IND-CONTA-2712
   // 📧 Popup pedindo e-mail (só pra assinante logado SEM e-mail cadastrado)
   try{ setTimeout(pedirEmailPopup,500); }catch(e){}
 }
@@ -12559,10 +12568,10 @@ async function fazerCadastro(){
   const restoreBtn=()=>{if(btn){btn.disabled=false;btn.textContent='Criar minha conta';}};
   
   try{
-    const _dt=await sb.rpc('existe_assinante_tel',{p_tel:telLimpo}); const dupTel=_dt.data?[_dt.data]:[];
+    const dupTel=(await indTemConta(telLimpo))?[1]:[];   // IND-CONTA-2712: também acha com ou sem o 55
     if(dupTel&&dupTel.length>0){
       restoreBtn();
-      showErr('⚠️ <b>Já existe uma conta com esse WhatsApp.</b><br><span style="font-size:12px;color:#64748b;">Tente fazer login com sua senha. Esqueceu? Fale com a gente pelo WhatsApp 47 9244-4477 que te ajudamos.</span><br><br><button onclick="showLogin()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;">→ Ir pro login</button>','reg-tel');
+      indConfereTel(); showErr('✅ <b>Você já tem conta com esse WhatsApp.</b> Toque no botão verde logo abaixo do número para entrar.','reg-tel');
       return;
     }
     // Verifica se o usuário escolhido já existe (case-insensitive)
@@ -39174,6 +39183,35 @@ function indVideoAbrir(){
   b.onclick=fecha; o.onclick=function(e){ if(e.target===o) fecha(); };
   v.onerror=function(){ var p=document.createElement('p'); p.style.cssText='color:#fff;font:600 17px/1.5 \'DM Sans\',sans-serif;text-align:center;max-width:320px;margin:0;'; p.textContent='O vídeo não abriu agora. É simples: mande o seu link, o amigo compra com desconto e você ganha 1 grátis.'; v.replaceWith(p); };
   document.addEventListener('keydown',tecla,true); document.body.appendChild(o); b.focus();
+}
+/* IND-CONTA-2712: quem já é cliente e chega pelo /indique entra na conta que já tem, e o link abre sozinho. */
+function indVeio(){ try{ return sessionStorage.getItem('veio_indique')==='1'; }catch(e){ return false; } }
+function indAposEntrar(){
+  if(!indVeio()||(typeof IA!=='undefined'&&IA)) return false;
+  try{ sessionStorage.removeItem('veio_indique'); }catch(e){}
+  setTimeout(function(){ try{ mostrarPainelIndicacao(); }catch(e){} },700);
+  return true;
+}
+function indEntrar(contato){
+  showLogin();
+  if(contato){ var u=document.getElementById('inp-user'); if(u) u.value=contato; }
+  loginCodigoAbrir();
+  var c=document.getElementById('lc-contato'); if(c&&contato) c.value=contato;
+  var f=document.querySelector('#login-codigo-ov > div > button:last-child'); if(f) f.textContent='Prefiro entrar com a minha senha';
+}
+async function indTemConta(tel){
+  var t=String(tel||'').replace(/\D/g,''), l=[t];
+  if(t.length>=12&&t.slice(0,2)==='55') l.push(t.slice(2)); else if(t.length===10||t.length===11) l.push('55'+t);
+  for(var i=0;i<l.length;i++){ var r=await sb.rpc('existe_assinante_tel',{p_tel:l[i]}); if(r&&r.data) return true; }
+  return false;
+}
+async function indConfereTel(){
+  var i=document.getElementById('reg-tel'), b=document.getElementById('reg-ja-conta'); if(!i||!b) return;
+  var v=i.value.trim(); b.innerHTML=''; if(v.replace(/\D/g,'').length<10) return;
+  var tem=false; try{ tem=await indTemConta(v); }catch(e){}
+  if(!tem||i.value.trim()!==v) return;
+  b.innerHTML='<div style="background:#dcfce7;border:1.5px solid #16a34a;border-radius:12px;padding:12px;margin-top:8px;text-align:center;"><div style="font-size:15px;line-height:1.4;color:#14532d;margin-bottom:10px;"><b>Você já tem conta com esse WhatsApp.</b> É só entrar'+(indVeio()?' e pegar o seu link.':'.')+'</div><button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:800 16px \'DM Sans\',sans-serif;cursor:pointer;">'+(indVeio()?'Pegar meu link':'Entrar na minha conta')+'</button></div>';
+  b.querySelector('button').onclick=function(){ indEntrar(v); };
 }
 function indPintaProgresso(){ try{ indCss(); var h=indEscadaHtml(window.IND_PROG); [].forEach.call(document.querySelectorAll('[data-ind-prog]'),function(e){ e.innerHTML=h; }); }catch(e){} }
 async function indCarregaProgresso(){
