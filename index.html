@@ -4117,7 +4117,7 @@ function ppHtmlTela2(ctx,st,L,pl){
     if(off) algumOff=true;
     h+='<button type="button" class="pp-qtd'+(esc?' escolhido':'')+'" data-pp="qtd" data-id="'+m.id+'" data-n="'+n+'"'+(off?' disabled':'')+' aria-label="'+ppPom(n)+(off?'':', '+pmBrl(pu)+' cada')+'">'+
       '<span class="pp-n"><b>'+n+'</b><span>'+(n===1?'pomada':'pomadas')+'</span></span>'+
-      (off?'':'<span class="pp-tot">'+pmBrl(Math.round(pu*n*100)/100)+'</span><span class="pp-cada">'+pmBrl(pu)+' cada</span>')+
+      (off?'':(window.virMeta&&window.virMeta(t)?'<span class="vir-selo">🎁 +'+window.virMeta(t)+'</span>':'')/*VIRADA-2912*/+'<span class="pp-tot">'+pmBrl(Math.round(pu*n*100)/100)+'</span><span class="pp-cada">'+pmBrl(pu)+' cada</span>')+
       (esc?'<span class="pp-marca">'+PP_SVG.check+'</span>':'')+'</button>';
   });
   h+='</div>';
@@ -4160,6 +4160,7 @@ function ppHtmlTela3(ctx,st,L,pl){
       '</div>';
   });
   h+='</div>';
+  try{ if(window.virCartao) h+=window.virCartao(L,teto); }catch(e){}   // VIRADA-2912
   h+=ppDegrau(ctx,L,pl);
   try{ if(!tem55&&ctx==='cp'&&typeof window.rlBrindesK==='function'&&window.rlBrindesK()>0) tem55=true; }catch(e){}   // ROLETA-1312 · COR-55: o brinde da roleta é Gold 55%
   if(tem75||tem55){ var a55=tem55, a75=tem75; h+='<div class="pp-aviso pp-aviso75" role="note">'+PP_SVG.aviso+'<div>'+PP_AVISO75.replace('Linha 75%',(a55&&a75?'Gold 55% e Linha 75%':a55?'Gold 55%':'Linha 75%'))+'</div></div>'; }
@@ -6253,6 +6254,7 @@ html.bancada:not(.bnc-cart):not(.bnc-fin) #cp-sticky-bar{display:none !important
       <div class="cp-resumo-line" id="cp-cupom-line" style="display:none;color:#16a34a;"><div>🎟️ Cupom <span id="cp-cupom-cod" style="font-weight:600;"></span></div><div id="cp-cupom-val">—</div></div>
       <div class="cp-resumo-line" id="cp-indic-line" style="display:none;color:#16a34a;"><div>🎁 Indicação <span id="cp-indic-pct"></span></div><div id="cp-indic-val">—</div></div>
       <div class="cp-resumo-line" id="cp-taxa-line" style="display:none;color:#64748b;"><div>💳 Taxa do cartão</div><div id="cp-taxa-val">—</div></div>
+      <div class="cp-resumo-line" id="cp-virada-line" style="display:none;color:#15803d;font-weight:700;"><div>🎁 Brinde da Virada</div><div id="cp-virada-val"></div></div>
       <div class="cp-resumo-line total"><div>Total</div><div class="v" id="cp-total">R$ 0,00</div></div>
     </div>
 
@@ -19898,7 +19900,8 @@ function atualizaCpResumo(){
     }
     if(window.cpBalmQtd>0) parts.push(window.cpBalmQtd+' Aftercare Balm');
     if(typeof cpBrindeVale==='function'&&cpBrindeVale()) parts.push('🎁 1 Balm de brinde');
-    if(typeof vipCpVale==='function'&&vipCpVale()) parts.push('🎁 +'+vipUnN()+' de brinde');
+    const virN=(window.virPinta?window.virPinta(cpQtd):0); if(virN) parts.push('🎁 +'+virN+' de brinde');   // VIRADA-2912
+    if(!virN&&typeof vipCpVale==='function'&&vipCpVale()) parts.push('🎁 +'+vipUnN()+' de brinde');
     if(Number(window.cpGelQtd||0)>0) parts.push(Number(window.cpGelQtd)+' Gel 15ml');
     if(Number(window.cpSprayQtd||0)>0) parts.push(Number(window.cpSprayQtd)+' Spray');
     if(pecas3dValorPecas('cp')>0){ const _pnB=pecas3dQtdDe(pecas3dItensPecas('cp')); parts.push(_pnB+' peça'+(_pnB!==1?'s':'')+' de bancada'); } if(cartQtd('cp')>0){ const _cnB=cartQtd('cp'); parts.push(_cnB+' cartucho'+(_cnB!==1?'s':'')+' WJX'); }/*🔩 CARTUCHO-1911*/   // 🧩 PEÇAS-BANCADA-1211
@@ -51882,7 +51885,7 @@ window.rvFinalizar=async function(){
 #vir[hidden]{display:none}
 #vir .c{position:relative;box-sizing:border-box;width:100%;max-width:390px;max-height:calc(100dvh - 32px);overflow:auto;padding:26px 20px 20px;border-radius:20px;border:1px solid #d9b45a;background:linear-gradient(165deg,#17130a,#0b0b0b 55%,#0c1f13);color:#fff;text-align:center;font-family:inherit;animation:virE .35s ease-out}
 #vir .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:28px;line-height:44px;cursor:pointer}
-#vir .k{font-size:13px;font-weight:700;letter-spacing:.12em;color:#f0cd78}
+#vir .k{padding:0 30px;font-size:17px;font-weight:700;color:#f0cd78}
 #vir h2{margin:6px 0 4px;font-size:27px;line-height:1.12;font-weight:800;color:#fff}
 #vir p{margin:0;font-size:15px;line-height:1.4;color:#e6e6e6}
 #vir ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:7px}
@@ -51891,33 +51894,88 @@ window.rvFinalizar=async function(){
 #vir .a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:14px;border:0;border-radius:13px;background:#f0cd78;color:#17130a;font:inherit;font-size:17px;font-weight:800;text-decoration:none;cursor:pointer}
 #vir .n{margin-top:10px;font-size:13px}
 #vir button:focus-visible,#vir a:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@keyframes virE{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#vir .c{animation:none}}
+#vir canvas{position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none}
+#vir .c{border:2px solid #e9c46a;background:radial-gradient(120% 60% at 50% 0,#4a3510 0,#17130a 45%,#0a0a0a 75%,#0c2416 100%);box-shadow:0 0 0 5px rgba(233,196,106,.14),0 18px 60px rgba(233,196,106,.28);animation:virE .6s cubic-bezier(.2,1.4,.4,1) both}
+#vir .k{padding:0;font-size:16px;white-space:nowrap}
+#vir .g{display:block;font-size:46px;line-height:1;margin:0 auto 4px;animation:virG 1.1s .5s ease-in-out both,virB 2.6s 2s ease-in-out infinite}
+#vir h2{font-size:32px;margin:2px 0;background:linear-gradient(100deg,#f6d482 20%,#fff 45%,#f6d482 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:virS 3.2s linear infinite}
+#vir ul{gap:6px;margin:12px 0}
+#vir li{position:relative;overflow:hidden;min-height:40px;border:1px solid rgba(233,196,106,.3);animation:virL .45s calc(.55s + var(--i)*.13s) cubic-bezier(.2,1.2,.4,1) both}
+#vir li b{justify-self:center;min-width:112px;padding:3px 0;border-radius:99px;background:linear-gradient(180deg,#ffe3a0,#e2ae3f);color:#17130a;font-size:18px;animation:virP .4s calc(.85s + var(--i)*.13s) cubic-bezier(.2,2,.4,1) both}
+#vir .a{position:relative;overflow:hidden;margin-top:10px;background:linear-gradient(180deg,#ffe3a0,#e2ae3f);animation:virB 1.8s 1.8s ease-in-out infinite}
+#vir .a:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:virA 2.6s 1.6s ease-in-out infinite}
+@keyframes virE{from{opacity:0;transform:scale(.7) translateY(40px)}to{opacity:1;transform:none}}
+@keyframes virG{0%{transform:scale(0) rotate(-40deg)}45%{transform:scale(1.35) rotate(14deg)}65%{transform:scale(.95) rotate(-10deg)}82%{transform:scale(1.08) rotate(6deg)}100%{transform:none}}
+@keyframes virB{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes virS{to{background-position:-220% 0}}
+@keyframes virL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes virP{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes virA{0%{left:-40%}45%,100%{left:120%}}
+@media (prefers-reduced-motion:reduce){#vir *,#vir .a:after{animation:none!important}}
+@media (max-height:640px){#vir .g{font-size:32px}#vir li{min-height:34px}#vir .c{padding-top:16px}}
+.pp-qtd{position:relative;overflow:visible!important}
+.vir-selo{position:absolute;right:8px;top:-9px;z-index:1;padding:0 9px;border-radius:99px;background:#15803d;color:#fff;font-size:15px;line-height:22px;font-weight:800;white-space:nowrap}
+.vir-ct{margin-top:10px;padding:14px;border:2px solid #16a34a;border-radius:14px;background:linear-gradient(135deg,#ecfdf3,#fffbea);color:#14532d;text-align:left;animation:virC .5s cubic-bezier(.2,1.5,.4,1)}
+.vir-ct .t{display:flex;align-items:center;gap:10px;font-size:19px;line-height:24px;font-weight:800}
+.vir-ct .t span{font-size:28px;line-height:1;animation:virB 1.6s ease-in-out infinite}
+.vir-ct .s{margin-top:6px;font-size:15px;line-height:21px;color:#1f2937}
+.vir-ct .b{height:8px;margin-top:10px;border-radius:99px;background:#d1e7d8;overflow:hidden}
+.vir-ct .b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#e2ae3f)}
+.vir-ct button{width:100%;min-height:46px;margin-top:10px;border:0;border-radius:11px;background:#15803d;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.vir-ct .n{margin-top:8px;font-size:12px;line-height:17px;color:#475569}
+.vir-com #cp-ver-conquista{display:none!important}
+@keyframes virC{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.vir-ct,.vir-ct *{animation:none!important}}
 </style>
-<div id="vir" role="dialog" aria-modal="true" aria-labelledby="vir-t" hidden><div class="c">
+<div id="vir" role="dialog" aria-modal="true" aria-labelledby="vir-t" hidden><canvas aria-hidden="true"></canvas><div class="c">
 <button class="x" type="button" aria-label="Fechar promoção">×</button>
-<div class="k">NOSSO OBRIGADO POR 2026</div>
-<h2 id="vir-t">Levou, ganhou! 🎁</h2>
+<span class="g" aria-hidden="true">🎁</span>
+<div class="k">Nosso agradecimento por 2026</div>
+<h2 id="vir-t">Levou, ganhou!</h2>
 <p>O brinde já entra sozinho no pedido.</p>
-<ul><li><span>Leve 10</span><b>ganhe +2</b></li><li><span>Leve 15</span><b>ganhe +4</b></li><li><span>Leve 25</span><b>ganhe +7</b></li><li><span>Leve 50</span><b>ganhe +12</b></li><li><span>Leve 100</span><b>ganhe +25</b></li></ul>
-<p><strong>Brinde: Verde 75%. Só até 04/01.</strong></p>
+<ul><li style="--i:0"><span>Leve 10</span><b>ganhe +2</b></li><li style="--i:1"><span>Leve 15</span><b>ganhe +4</b></li><li style="--i:2"><span>Leve 25</span><b>ganhe +7</b></li><li style="--i:3"><span>Leve 50</span><b>ganhe +12</b></li><li style="--i:4"><span>Leve 100</span><b>ganhe +25</b></li></ul>
+<p><strong>Só até 04/01!</strong></p>
 <a class="a" href="/comprar">Escolher minhas pomadas</a>
-<p class="n">Ou enquanto durarem os brindes. Não acumula com cupom de desconto nem com outros brindes.</p>
+<p class="n">Brindes em pomada TKTX, modelo escolhido pela loja, enquanto durarem. Não acumula com cupom, conquista nem outros brindes, e o pedido não conta para a conquista.</p>
 </div></div>
 <script>
 (function(){ try{
   if(Date.now()>=Date.parse('2027-01-05T00:00:00-03:00')) return;
   window.VIRADA_ON=true;
+  var T=[[10,2],[15,4],[25,7],[50,12],[100,25]];
+  function cupom(){ try{ var l=document.getElementById('cp-cupom-line'); return !!(l&&l.style.display!=='none'&&!/^RODA-/.test((document.getElementById('cp-cupom-cod')||{}).textContent||'')); }catch(e){ return false; } }
+  function meta(n){ var r=0; if(window.VIRADA_ON) T.forEach(function(x){ if(n>=x[0]) r=x[1]; }); return r; }
+  window.virMeta=meta;
+  window.virPinta=function(n){ var k=cupom()?0:meta(Number(n)||0),l=document.getElementById('cp-virada-line'); document.documentElement.classList.toggle('vir-com',k>0);
+    if(l){ l.style.display=k?'':'none'; document.getElementById('cp-virada-val').textContent='+'+k+' pomadas grátis'; } return k; };
+  window.virCartao=function(L,teto){ if(!window.VIRADA_ON) return ''; var n=L.N,k=meta(n),p=null,id=null,h;
+    T.some(function(x){ if(x[0]>n){ p=x; return true; } }); if(p&&p[0]>teto) p=null; if(!k&&!p) return '';
+    Object.keys(L.d).forEach(function(m){ if(L.d[m]>0&&(id===null||L.d[m]>L.d[id])) id=m; });
+    h='<div class="vir-ct" role="status"><div class="t"><span aria-hidden="true">🎁</span><div>'+(k?'Você ganhou +'+k+' pomadas grátis!':'Leve '+p[0]+' e ganhe +'+p[1]+' pomadas grátis!')+'</div></div>';
+    if(k) h+='<div class="s">Você paga '+n+' e recebe <b>'+(n+k)+'</b>. O brinde entra sozinho no pedido.</div>';
+    if(p){ var f=p[0]-n; h+='<div class="s">'+(f===1?'Falta':'Faltam')+' só <b>'+f+'</b> para '+(k?'o brinde subir para':'você ganhar')+' <b>+'+p[1]+'</b>.</div><div class="b"><i style="width:'+Math.round(n/p[0]*100)+'%"></i></div>';
+      if(id&&L.d[id]+f<=modeloLimite(id)) h+='<button type="button" data-pp="qtd" data-id="'+id+'" data-n="'+(L.d[id]+f)+'">Levar '+p[0]+' e ganhar +'+p[1]+'</button>'; }
+    return h+'<div class="n">Até 04/01 ou enquanto durarem os brindes. Modelo do brinde escolhido pela loja. Não acumula com cupom, conquista nem outros brindes.</div></div>'; };
+  try{ sb.rpc('virada_ativa').then(function(r){ if(r&&r.data===false){ window.VIRADA_ON=false; document.getElementById('vir').hidden=true; window.virPinta(0); try{ cpAtualizar&&cpAtualizar(); }catch(e){} } },function(){}); }catch(e){}
   var p=location.pathname.replace(/\/+$/,'')||'/'; if(p!=='/'&&p!=='/comprar') return;
   var m=document.getElementById('vir'),k='tk_virada_2912',antes=null;
   try{ if(Date.now()-Number(localStorage.getItem(k)||0)<432e5) return; }catch(e){}
+  function fogos(){ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var c=m.querySelector('canvas'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,P=[],ini=0,ult=0,prox=0,cor=['#ffe3a0','#e2ae3f','#ffffff','#5fd38a','#ff8f5a'];
+    function q(t){ if(m.hidden) return; if(!ini){ ini=t; ult=t; } var d=t-ini,f=Math.min(4,(t-ult)/16.7); ult=t;
+      if(d<7000&&d>=prox){ prox=d+380; var a=w*(.05+Math.random()*.9),b=h*(.05+Math.random()*.4),k=cor[Math.random()*5|0]; for(var i=0;i<46;i++){ var r=Math.random()*6.283,v=1.2+Math.random()*4.4; P.push([a,b,Math.cos(r)*v,Math.sin(r)*v,1,k]); } }
+      x.clearRect(0,0,w,h);
+      for(var j=P.length-1;j>=0;j--){ var o=P[j],z=Math.pow(.975,f); o[0]+=o[2]*f; o[1]+=o[3]*f; o[2]*=z; o[3]=o[3]*z+.045*f; o[4]-=.011*f; if(o[4]<=0){P.splice(j,1);continue;} x.globalAlpha=o[4]; x.fillStyle=o[5]; x.beginPath(); x.arc(o[0],o[1],2.8,0,6.283); x.fill(); }
+      if(d<7000||P.length) requestAnimationFrame(q); }
+    requestAnimationFrame(q); }
   function fecha(){ m.hidden=true; try{localStorage.setItem(k,String(Date.now()));}catch(e){} document.removeEventListener('keydown',tecla,true); if(antes&&antes.focus) antes.focus(); }
   function tecla(e){ if(e.key==='Escape'){e.stopPropagation();fecha();} else if(e.key==='Tab'){ var x=m.querySelector('.x'),a=m.querySelector('.a'); e.preventDefault(); (document.activeElement===x?a:x).focus(); } }
   m.querySelector('.x').onclick=fecha;
-  m.onclick=function(e){ if(e.target===m) fecha(); };
+  m.onclick=function(e){ if(e.target===m||e.target.tagName==='CANVAS') fecha(); };
   m.querySelector('.a').onclick=function(e){ if(p==='/comprar') e.preventDefault(); fecha(); };
-  setTimeout(function(){ if((typeof IA!=='undefined'&&IA===true)||document.querySelector('[role=dialog]:not([hidden]):not(#vir),[aria-modal=true]:not([hidden]):not(#vir)')&&[].some.call(document.querySelectorAll('[aria-modal=true]:not([hidden]):not(#vir)'),function(d){return d.offsetHeight>0;})) return;
-    antes=document.activeElement; m.hidden=false; m.querySelector('.x').focus({preventScroll:true}); document.addEventListener('keydown',tecla,true); },1200);
+  setTimeout(function(){ if(!window.VIRADA_ON||(typeof IA!=='undefined'&&IA===true)||document.querySelector('[role=dialog]:not([hidden]):not(#vir),[aria-modal=true]:not([hidden]):not(#vir)')&&[].some.call(document.querySelectorAll('[aria-modal=true]:not([hidden]):not(#vir)'),function(d){return d.offsetHeight>0;})) return;
+    antes=document.activeElement; m.hidden=false; fogos(); m.querySelector('.x').focus({preventScroll:true}); document.addEventListener('keydown',tecla,true); },2000);
 }catch(e){} })();
 </script>
 <!-- /VIRADA-2912 -->
