@@ -84,6 +84,8 @@ const JT_PAUSADA = true;     // 25/08 — pausada de manhã e RELIGADA à tarde;
 const LOGGI_LIGADA = true;   // 05/11 religada (SÓ o serviço Express). Reserva: quem manda é site_config.frete_loggi.
 // 05/11, a TKTX: "só vejo a possibilidade de tirar de SC mesmo, o resto compensa bem mais o cliente pagar Loggi".
 // Em SC o SEDEX sai mais barato e chega antes (cotação 05/11: SEDEX R$ 13,18 / 1-2 d × Loggi R$ 16,16 / 2-3 d).
+// 📦 31/12/2026 (empresa): pedido grande só com Correios (PAC e SEDEX). Mais de 50 pomadas = sem transportadora privada.
+const SO_CORREIOS_ACIMA_DE = 50;
 const LOGGI_FORA_UF = ['SC', 'CE'];   // 12/11: CE entrou — a Loggi recusa Declaração de Conteúdo para o Ceará (pedido #2551 ficou sem etiqueta)
 // 12/11, a TKTX: "preciso que o frete Loggi bote +2 dias úteis de entrega, eles estão demorando demais".
 // Soma no prazo que o cliente vê (mínimo e máximo) ANTES de escolher os 3 fretes — a comparação com os Correios
@@ -257,9 +259,9 @@ export default async function handler(req, res) {
     if (!Array.isArray(data)) return res.status(200).json({ servicos: [] });
 
     const ctx = {
-      jtBloqueada: bloqueadaNoCep(cep),     // vale só pra J&T, quando ela voltar
+      jtBloqueada: bloqueadaNoCep(cep) || qPomada > SO_CORREIOS_ACIMA_DE,     // vale só pra J&T, quando ela voltar
       mini: qPomada >= 1 && qPomada <= MINI_MAX_POMADAS && qBalm === 0 && qGel === 0 && qSpray === 0 && gPecas === 0,   // 🧩 peça não cabe no envelope do Mini Envios
-      loggi: await loggiP,
+      loggi: (await loggiP) && qPomada <= SO_CORREIOS_ACIMA_DE,
       loggiForaUf: LOGGI_FORA_UF.indexOf(ufDoCep(cep)) >= 0,   // SC: só Correios
     };
 
